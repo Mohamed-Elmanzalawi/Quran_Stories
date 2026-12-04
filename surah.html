@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>قصص القرآن | Quran Stories</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='9' fill='%23e8c26e'/%3E%3Cg stroke='%23e8c26e' stroke-width='2'%3E%3Cpath d='M20 2v7M20 31v7M2 20h7M31 20h7'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <header class="topbar">
+    <a class="brand" href="./" data-i18n="site_title">قصص القرآن</a>
+    <span class="spacer"></span>
+    <button class="btn" id="play-surah-btn">▶ <span class="label-text" data-i18n="play_surah"></span></button>
+    <button class="btn" id="lang-btn" data-i18n="lang_switch">English</button>
+  </header>
+
+  <div id="app"><div class="loading" data-i18n="loading">بيحمّل…</div></div>
+
+  <div class="player" id="player" role="region" aria-label="audio player">
+    <div class="progress"><span></span></div>
+    <button class="btn icon" id="pl-prev" aria-label="previous">⏮</button>
+    <button class="btn gold icon" id="pl-toggle" aria-label="play/pause">⏸</button>
+    <button class="btn icon" id="pl-next" aria-label="next">⏭</button>
+    <div class="now"><div class="title" id="pl-title"></div><div class="sub" data-i18n="reciter"></div></div>
+    <button class="btn icon" id="pl-repeat" aria-pressed="false" title="repeat">🔁</button>
+    <button class="btn icon" id="pl-close" aria-label="close">✕</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/stars.js"></script>
+  <script src="assets/js/draw.js"></script>
+  <script src="assets/js/anims.js"></script>
+  <script src="assets/js/scenes.js"></script>
+  <script src="assets/js/player.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

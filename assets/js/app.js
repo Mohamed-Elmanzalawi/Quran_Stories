@@ -1,0 +1,249 @@
+// Surah story page: loads data/<NN>/quran.json + story.json and renders chapters,
+// ayah cards (animation, text, translation, tafsir, simple meaning) and wires the player.
+(async function () {
+  const app = document.getElementById("app");
+  const params = new URLSearchParams(location.search);
+  const surahNum = parseInt(params.get("s") || "24", 10);
+  const dir = `data/${String(surahNum).padStart(2, "0")}`;
+
+  const arDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const paras = (arr) => (Array.isArray(arr) ? arr : [arr]).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
+
+  let quran, story;
+  try {
+    [quran, story] = await Promise.all([fetch(`${dir}/quran.json`).then((r) => r.json()), fetch(`${dir}/story.json`).then((r) => r.json())]);
+  } catch (e) {
+    I18N.apply();
+    app.innerHTML = `<p class="loading">${esc(I18N.t("load_error"))}</p>`;
+    return;
+  }
+
+  if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  const mounted = new Map(); // element -> {tl}
+  let animObserver, chapterObserver;
+
+  const chapterOf = (n) => story.chapters.find((c) => n >= c.from && n <= c.to);
+  const ayahLabel = (n) =>
+    I18N.lang === "ar" ? `${quran.name_ar} · الآية ${arDigits(n)}` : `${quran.name_en} · Ayah ${n}`;
+
+  function ayahCard(a) {
+    const st = story.ayat[a.n] || {};
+    const en = I18N.lang === "en";
+    const caption = I18N.pick(st, "caption");
+    const simple = I18N.pick(st, "simple");
+    return `
+    <article class="ayah" id="a${a.n}" data-n="${a.n}">
+      <div class="ayah-anim" data-anim="${esc(st.anim || "fallback")}" data-opts='${esc(JSON.stringify(st.opts || {}))}'>
+        <button class="btn replay" data-act="replay">↻ ${esc(I18N.t("replay_anim"))}</button>
+      </div>
+      ${caption ? `<div class="ayah-caption">${esc(caption)}</div>` : ""}
+      <div class="ayah-body">
+        <p class="ayah-text">${esc(a.text)} <span class="ayah-num">${arDigits(a.n)}</span></p>
+        ${en ? `<p class="ayah-translation">${esc(a.translation_en)}</p>` : ""}
+        ${simple ? `<div class="simple-block"><div class="label">${esc(I18N.t("simple"))}</div><p>${esc(simple)}</p></div>` : ""}
+        <details class="block tafsir"><summary>${esc(I18N.t("tafsir"))}</summary><div class="content">${esc(a.tafsir_muyassar)}</div></details>
+        ${en ? "" : `<details class="block"><summary>${esc(I18N.t("translation"))}</summary><div class="content"><p class="ayah-translation">${esc(a.translation_en)}</p></div></details>`}
+        <div class="ayah-tools">
+          <button class="btn gold" data-act="play">▶ <span>${esc(I18N.t("play_ayah"))}</span></button>
+          <button class="btn" data-act="copy">🔗 <span>${esc(I18N.t("copy_link"))}</span></button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function chapterBlock(c, i) {
+    const ayat = quran.ayat.filter((a) => a.n >= c.from && a.n <= c.to);
+    const range = I18N.lang === "ar" ? `الآيات ${arDigits(c.from)}–${arDigits(c.to)}` : `Ayat ${c.from}–${c.to}`;
+    const num = I18N.lang === "ar" ? `الفصل ${arDigits(i + 1)}` : `CHAPTER ${i + 1}`;
+    return `
+    <section class="chapter" id="${c.id}" data-from="${c.from}" data-to="${c.to}">
+      <div class="chapter-head">
+        <div class="chapter-scene" data-scene="${esc(c.scene)}"></div>
+        <div class="chapter-text">
+          <div class="chapter-num">${num}</div>
+          <h2 class="chapter-title">${esc(I18N.pick(c, "title"))}</h2>
+          <div class="chapter-range">${range}</div>
+          <div class="chapter-intro">${paras(I18N.pick(c, "intro"))}</div>
+          <div class="chapter-actions"><button class="btn gold" data-act="play-chapter" data-from="${c.from}" data-to="${c.to}">▶ ${esc(I18N.t("play_chapter"))}</button></div>
+        </div>
+      </div>
+      ${ayat.map(ayahCard).join("")}
+    </section>`;
+  }
+
+  function render() {
+    // tear down previous animations
+    mounted.forEach((m) => m.tl && m.tl.kill());
+    mounted.clear();
+    animObserver && animObserver.disconnect();
+    chapterObserver && chapterObserver.disconnect();
+    if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill());
+
+    const name = I18N.lang === "ar" ? quran.name_ar : `${quran.name_en} · ${quran.name_en_meaning}`;
+    const rev = quran.revelation === "madinah" ? I18N.t("medinan") : I18N.t("meccan");
+    const count = I18N.lang === "ar" ? arDigits(quran.verses_count) : quran.verses_count;
+    document.title = `${I18N.lang === "ar" ? "سورة " + quran.name_ar : "Surah " + quran.name_en} | ${I18N.t("site_title")}`;
+
+    app.innerHTML = `
+      <section class="surah-hero">
+        <div class="hero-scene" style="position:absolute;inset:0"></div>
+        <div class="hero-text">
+          <div class="surah-name">${esc(quran.name_ar)}</div>
+          <div class="surah-sub">${esc(I18N.lang === "ar" ? "" : name)} ${I18N.lang === "ar" ? "" : "·"} ${rev} · ${count} ${esc(I18N.t("ayat"))}</div>
+          <div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div>
+          <div class="scroll-cue">⌄</div>
+        </div>
+      </section>
+      <nav class="chapter-nav" id="chapter-nav">
+        ${story.chapters.map((c) => `<a href="#${c.id}" data-id="${c.id}">${esc(I18N.pick(c, "short") || I18N.pick(c, "title"))}</a>`).join("")}
+      </nav>
+      <main class="surah">
+        ${surahNum !== 9 && surahNum !== 1 ? `<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : ""}
+        ${story.chapters.map(chapterBlock).join("")}
+      </main>
+      <footer class="site">
+        <div class="note">${esc(I18N.t("review_note"))}</div>
+        <div>${esc(I18N.t("credits"))}</div>
+        <div class="designer">${esc(I18N.t("designed_by"))}</div>
+      </footer>`;
+    I18N.apply();
+
+    // hero scene
+    const hero = app.querySelector(".hero-scene");
+    const h = SCENES.mount(hero, "hero", false);
+    h.svg.classList.add("hero-svg");
+    h.tl && h.tl.play();
+    if (window.gsap && !ANIMS.reduce) {
+      gsap.from(".surah-name", { opacity: 0, scale: 0.85, duration: 1.6, ease: "power2.out" });
+      gsap.from(".surah-sub, .surah-intro p, .scroll-cue", { opacity: 0, y: 20, duration: 1, stagger: 0.2, delay: 0.6 });
+    }
+
+    // lazily mount + play animations only while on screen
+    animObserver = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target;
+          if (e.isIntersecting) {
+            if (!mounted.has(el)) {
+              const replay = el.querySelector(".replay");
+              const m = el.dataset.scene
+                ? SCENES.mount(el, el.dataset.scene)
+                : ANIMS.mount(el, { name: el.dataset.anim, opts: JSON.parse(el.dataset.opts || "{}") });
+              if (replay) el.appendChild(replay);
+              m.svg.classList.add(el.dataset.scene ? "scene" : "anim");
+              mounted.set(el, m);
+            }
+            const m = mounted.get(el);
+            m.tl && !ANIMS.reduce && m.tl.play();
+          } else if (mounted.has(el)) {
+            const m = mounted.get(el);
+            m.tl && m.tl.pause();
+          }
+        }
+      },
+      { threshold: 0.3 }
+    );
+    app.querySelectorAll(".ayah-anim, .chapter-scene").forEach((el) => animObserver.observe(el));
+
+    // gentle entrance for cards
+    if (window.ScrollTrigger && !ANIMS.reduce) {
+      app.querySelectorAll(".ayah, .chapter-head").forEach((el) =>
+        gsap.from(el, { opacity: 0, y: 40, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } }));
+    }
+
+    // active chapter in the nav
+    const nav = document.getElementById("chapter-nav");
+    chapterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          nav.querySelectorAll("a").forEach((a) => a.classList.toggle("active", a.dataset.id === e.target.id));
+          const active = nav.querySelector("a.active");
+          active && active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px" }
+    );
+    app.querySelectorAll(".chapter").forEach((c) => chapterObserver.observe(c));
+
+    if (PLAYER.current) highlight(PLAYER.current);
+  }
+
+  function highlight(n) {
+    app.querySelectorAll(".ayah.playing").forEach((el) => el.classList.remove("playing"));
+    if (!n) return;
+    const card = document.getElementById(`a${n}`);
+    if (!card) return;
+    card.classList.add("playing");
+    const r = card.getBoundingClientRect();
+    if (r.top < 60 || r.top > innerHeight * 0.5) card.scrollIntoView({ behavior: ANIMS.reduce ? "auto" : "smooth", block: "start" });
+    const animEl = card.querySelector(".ayah-anim");
+    const m = mounted.get(animEl);
+    m && m.tl && !ANIMS.reduce && m.tl.restart();
+  }
+
+  function syncPlayButtons(playing, current) {
+    app.querySelectorAll('[data-act="play"]').forEach((b) => {
+      const n = +b.closest(".ayah").dataset.n;
+      const on = playing && n === current;
+      b.firstChild.textContent = on ? "⏸ " : "▶ ";
+      b.querySelector("span").textContent = I18N.t(on ? "pause" : "play_ayah");
+    });
+  }
+
+  // clicks (delegated)
+  app.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const card = btn.closest(".ayah");
+    const n = card ? +card.dataset.n : 0;
+    switch (btn.dataset.act) {
+      case "play":
+        if (PLAYER.current === n) PLAYER.toggle();
+        else PLAYER.play(n);
+        break;
+      case "play-chapter":
+        PLAYER.play(+btn.dataset.from, +btn.dataset.to);
+        break;
+      case "replay": {
+        const m = mounted.get(btn.closest(".ayah-anim"));
+        m && m.tl && m.tl.restart();
+        break;
+      }
+      case "copy": {
+        const url = `${location.origin}${location.pathname}?s=${surahNum}#a${n}`;
+        navigator.clipboard && navigator.clipboard.writeText(url);
+        const span = btn.querySelector("span");
+        span.textContent = I18N.t("copied");
+        setTimeout(() => (span.textContent = I18N.t("copy_link")), 1600);
+        break;
+      }
+    }
+  });
+
+  PLAYER.init({
+    surah: surahNum,
+    count: quran.verses_count,
+    titleFor: ayahLabel,
+    onAyah: highlight,
+    onState: syncPlayButtons,
+  });
+
+  document.getElementById("lang-btn").onclick = () => I18N.toggle();
+  document.getElementById("play-surah-btn").onclick = () => PLAYER.play(1, quran.verses_count);
+
+  document.addEventListener("langchange", () => {
+    // keep the reader at the same ayah after re-rendering
+    const visible = [...app.querySelectorAll(".ayah")].find((el) => el.getBoundingClientRect().bottom > 120);
+    render();
+    if (PLAYER.current) document.getElementById("pl-title").textContent = ayahLabel(PLAYER.current);
+    syncPlayButtons(PLAYER.isPlaying(PLAYER.current), PLAYER.current);
+    if (visible) document.getElementById(visible.id)?.scrollIntoView({ block: "start" });
+  });
+
+  I18N.apply();
+  render();
+  if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ block: "start" }), 300);
+})();
