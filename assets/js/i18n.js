@@ -103,6 +103,11 @@ const I18N = {
     const html = document.documentElement;
     html.lang = this.lang === "ar" ? "ar" : "en";
     html.dir = this.lang === "ar" ? "rtl" : "ltr";
+    // The reader chose Arabic on purpose: ask the browser (Chrome, Safari, Edge…) not to offer
+    // to translate the page. In English, translation into other languages stays possible;
+    // the Quran text itself is always marked translate="no".
+    if (this.lang === "ar") html.setAttribute("translate", "no");
+    else html.removeAttribute("translate");
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = this.t(el.dataset.i18n);
     });

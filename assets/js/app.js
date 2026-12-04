@@ -68,7 +68,7 @@
       </div>
       ${caption ? `<div class="ayah-caption">${esc(caption)}</div>` : ""}
       <div class="ayah-body">
-        <p class="ayah-text">${ayahTextHtml(a)} <span class="ayah-num">﴿${arDigits(a.n)}﴾</span></p>
+        <p class="ayah-text" translate="no">${ayahTextHtml(a)} <span class="ayah-num">﴿${arDigits(a.n)}﴾</span></p>
         ${en ? `<p class="ayah-translation">${esc(a.translation_en)}</p>` : ""}
         ${simple ? `<div class="simple-block"><div class="label">${esc(I18N.t("simple"))}</div><p>${esc(simple)}</p></div>` : ""}
         <details class="block tafsir"><summary>${esc(I18N.t("tafsir"))}</summary><div class="content">${esc(a.tafsir_muyassar)}</div></details>
@@ -120,7 +120,7 @@
       <section class="surah-hero">
         <div class="hero-scene" style="position:absolute;inset:0"></div>
         <div class="hero-text">
-          <div class="surah-name">${esc(quran.name_ar)}</div>
+          <div class="surah-name" translate="no">${esc(quran.name_ar)}</div>
           <div class="surah-sub">${esc(I18N.lang === "ar" ? "" : name)} ${I18N.lang === "ar" ? "" : "·"} ${rev} · ${count} ${esc(I18N.t("ayat"))}</div>
           <div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div>
           <div class="scroll-cue">⌄</div>
@@ -130,7 +130,7 @@
         ${story.chapters.map((c) => `<a href="#${c.id}" data-id="${c.id}">${esc(I18N.pick(c, "short") || I18N.pick(c, "title"))}</a>`).join("")}
       </nav>
       <main class="surah">
-        ${surahNum !== 9 && surahNum !== 1 ? `<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : ""}
+        ${surahNum !== 9 && surahNum !== 1 ? `<div class="basmala" translate="no">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : ""}
         ${story.chapters.map(chapterBlock).join("")}
       </main>
       <footer class="site">
