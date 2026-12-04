@@ -253,56 +253,56 @@
     },
     "11": {
       "anim": "ifk",
-      "caption_ar": "مجموعة من فقاعات الكذب تحيط بالقلادة رمز البريئة، فيغطيها الدخان ثم يطلع الفجر فتظهر أنصع مما كانت. ويقع على كل كاذب ثقل إثمه، ويسقط من تولى كبره في العذاب.",
-      "caption_en": "A group of lying bubbles surrounds the necklace, the symbol of the innocent. Smoke covers it, then dawn shows it brighter than before. Each liar is weighed down by his sin, and the one who led it sinks into the punishment.",
+      "caption_ar": "مجموعة من فقاعات الكذب الداكنة تجتمع حول الإفك، ويغطي الدخان قلادة البراءة المضيئة، ثم يطلع الفجر فتلمع القلادة أكثر. ويقع ثقل الإثم على كل كذبة، ويسقط الإفك الكبير في حفرة العذاب.",
+      "caption_en": "A group of dark lie bubbles gathers around the slander, and smoke covers the shining necklace of innocence. Then dawn breaks and the necklace shines brighter. A weight of sin drops on each lie, and the big slander falls into the pit of punishment.",
       "simple_ar": "الذين جاؤوا بهذه الكذبة على أم المؤمنين عائشة جماعة منكم. لا تظنوا ما حدث شرًّا لكم، بل هو خير: ظهرت به براءتها، وارتفع قدرها، وتميّز الصادق من المنافق. ولكل من تكلّم إثمُ ما قال، والذي تولّى كِبرَه — وهو رأس المنافقين — له عذاب عظيم.",
       "simple_en": "Those who brought this lie against the Mother of the Believers, Aisha, were a group among you. Do not think what happened was bad for you — it was good: it proved her innocence, raised her honour, and showed who was sincere and who was a hypocrite. Everyone who spoke it bears the sin of what they said, and the one who led it — the chief of the hypocrites — will have a great punishment.",
       "reviewed": false
     },
     "12": {
       "anim": "goodThoughts",
-      "caption_ar": "يصل الإفك إلى بيوت المؤمنين فتضيء نوافذها بحسن الظن ببعضهم، ثم يُختم عليه بأنه إفك مبين فيتفتت.",
-      "caption_en": "The slander reaches the believers' homes; their windows light up with good thoughts of one another, then it is stamped an obvious lie and crumbles.",
+      "caption_ar": "يصل الإفك إلى صفٍّ هادئ من المؤمنين والمؤمنات، فتضيء فوقهم قلوب حسن الظن، ويقولون: هذا إفك مبين، فيُختم عليه ويتفتت.",
+      "caption_en": "The slander reaches a calm row of believing men and women. Hearts of good thoughts light up over them, they say \"This is an obvious lie\", and the slander is stamped and crumbles away.",
       "simple_ar": "كان الواجب على المؤمنين والمؤمنات حين سمعوا هذا الكلام أن يظنّوا بإخوانهم خيرًا، وأن يقولوا فورًا: هذا كذب واضح.",
       "simple_en": "When the believing men and women heard this talk, they should have thought well of one another and said at once: this is an obvious lie.",
       "reviewed": false
     },
     "13": {
       "anim": "noWitnesses",
-      "caption_ar": "أربعة مقاعد للشهود تبقى فارغة، فيسقط الاتهام ويُكشف تحت نور الحق أن أصحابه هم الكاذبون، وتبقى البريئة سليمة.",
-      "caption_en": "Four witness places stay empty, so the accusation fails. Under the light of truth its makers are shown to be the liars, and the innocent one is cleared.",
+      "caption_ar": "يحتاج الاتهام إلى أربعة شهود، لكن لا يأتي أحد منهم فتقع علامة ✕ على كل واحد. وتحت نور الحق يُختم على أصحاب الاتهام بأنهم الكاذبون، وتلمع لؤلؤة البراءة.",
+      "caption_en": "Four witnesses are needed for the accusation, but none of them comes: a ✕ falls on each. Under the light of truth the accusers are stamped as the liars, and the pearl of innocence shines.",
       "simple_ar": "هلّا أتى الذين نشروا هذا الكلام بأربعة شهود؟ فإذا لم يأتوا بهم، فهم الكاذبون في حكم الله.",
       "simple_en": "Why did those who spread it not bring four witnesses? Since they did not, it is they who are the liars in Allah's judgment.",
       "reviewed": false
     },
     "14": {
       "anim": "heldBack",
-      "caption_ar": "قبة من فضل الله ورحمته تظلل البيوت، فلما تكلموا بالإفك تجمعت سحب العذاب وضربت بالبرق، لكن الرحمة حجبتها عنهم.",
-      "caption_en": "A dome of Allah's favor and mercy shelters the homes. When the slander spread, clouds of punishment gathered and struck, but mercy held them back.",
+      "caption_ar": "قبة من فضل الله ورحمته تظلل البيوت، فترتفع الأكاذيب التي أشاعوها وتتجمع سحب العاصفة ويضرب البرق، لكن القبة تصمد وتنصرف السحب.",
+      "caption_en": "A dome of Allah's favor and mercy covers the homes. The lies they spread rise up and storm clouds gather; lightning strikes, but the dome holds and the clouds go away.",
       "simple_ar": "ولولا فضل الله عليكم ورحمته في الدنيا والآخرة، لأصابكم عذاب عظيم بسبب ما خضتم فيه من الكلام.",
       "simple_en": "Were it not for Allah's grace and mercy upon you in this world and the next, a great punishment would have struck you for the talk you indulged in.",
       "reviewed": false
     },
     "15": {
       "anim": "rumor",
-      "caption_ar": "الكلام ينتقل من بيت إلى بيت بلا علم، وتراه الحصاة صغيرة في أعين الناس، لكنه عند الله جبل عظيم.",
-      "caption_en": "The talk hops from house to house without knowledge. People see it as a small pebble, but with Allah it is a tremendous mountain.",
+      "caption_ar": "ينتقل الكلام من بيت إلى بيت، وتظهر علامات الاستفهام لما لا علم لهم به. يرونه حصاة صغيرة، لكنه عند الله يكبر جبلًا عظيمًا.",
+      "caption_en": "The talk hops from house to house, with question marks for what no one knows. People see it as a small pebble, but with Allah it grows into a tremendous mountain.",
       "simple_ar": "حين كنتم تتناقلون الكذبة بألسنتكم، وتقولون بأفواهكم ما لا علم لكم به، وتظنونه أمرًا بسيطًا، وهو عند الله عظيم.",
       "simple_en": "You passed the lie from tongue to tongue and said with your mouths what you had no knowledge of, thinking it trivial — while with Allah it was tremendous.",
       "reviewed": false
     },
     "16": {
       "anim": "stopRumor",
-      "caption_ar": "يرتفع حاجز أمام البيت ويقول أهله: لا يحق لنا أن نتكلم بهذا، سبحانك! فيرتطم الإفك بالحاجز ويتفتت.",
-      "caption_en": "A wall rises before the house as its people say: it is not for us to speak of this, glory be to You! The slander hits the wall and crumbles.",
+      "caption_ar": "يطير الإفك نحو بيت، فيقول أهله: ما يكون لنا أن نتكلم بهذا، فيرتفع حاجز، ويقولون: سبحانك! فيرتطم الإفك بالحاجز ويتفتت، ويُختم عليه أنه بهتان عظيم.",
+      "caption_en": "The slander flies towards a house. Its people say \"It is not for us to speak of this\" and a wall rises; they say \"Glory be to You!\", the slander hits the wall and crumbles, stamped a great slander.",
       "simple_ar": "وكان الواجب حين سمعتموه أن تقولوا: لا يليق بنا أن نتكلم بهذا، سبحانك يا رب، هذا بهتان عظيم.",
       "simple_en": "When you heard it you should have said: it is not right for us to speak of this. Glory be to You, our Lord — this is a great slander.",
       "reviewed": false
     },
     "17": {
       "anim": "neverAgain",
-      "caption_ar": "كتاب الله يعظ، والطريق الراجع إلى مثل هذا الذنب يُغلق بحاجز إلى الأبد، ويمضي المصباح بالإيمان نحو باب النور.",
-      "caption_en": "Allah's Book admonishes; the way back to such a sin is closed by a wall forever, and the lamp moves on with faith towards the lit door.",
+      "caption_ar": "ينزل النور على كتاب الله الذي يعظ، ويُغلق الطريق الراجع إلى مثل ذلك الذنب بحاجز إلى الأبد، ويمضي المصباح بالإيمان نحو باب النور.",
+      "caption_en": "Light falls on Allah's Book of admonition. The way back to the like of that sin is shut by a wall forever, and with faith in its heart the lantern goes on to the lit door.",
       "simple_ar": "ينصحكم الله ويحذّركم أن تعودوا لمثل هذا الاتهام أبدًا، إن كنتم مؤمنين حقًا.",
       "simple_en": "Allah advises and warns you never to return to anything like this accusation, if you are truly believers.",
       "reviewed": false
@@ -310,71 +310,71 @@
     "18": {
       "anim": "rulingsClear",
       "caption_ar": "ضباب يغطي الطريق، فإذا أضاءت سطور الكتاب انقشع وظهر طريق واضح مضاء، والله عليم حكيم.",
-      "caption_en": "Fog covers the road; as the lines of the Book light up it clears and a lit, clear way appears. Allah is All-Knowing, All-Wise.",
+      "caption_en": "Fog covers the road; as the lines of the Book light up the fog clears and a lit, clear way appears. Allah is All-Knowing, All-Wise.",
       "simple_ar": "ويوضّح الله لكم الآيات والأحكام، والله عليم بكل شيء، حكيم في شرعه.",
       "simple_en": "Allah makes the verses and rulings clear to you, and Allah is All-Knowing, Wise in His law.",
       "reviewed": false
     },
     "19": {
       "anim": "spread",
-      "caption_ar": "بقعة سوداء تحاول أن تمد خيوطها إلى بيوت المؤمنين، فيحيط بأصحابها عذاب أليم في الدنيا والآخرة. ستار يرمز إلى ما لا نعلمه، ونور يرمز إلى علم الله بكل شيء.",
-      "caption_en": "A dark stain tries to stretch towards the believers' homes; a painful punishment surrounds those behind it, in this world and the Hereafter. A veil stands for what we do not know, and the light for Allah's knowledge of all.",
+      "caption_ar": "بقعة داكنة تمد خيوطها نحو بيوت المؤمنين، فيحيط بها عذاب أليم في الدنيا والآخرة. ستار يرمز إلى ما لا نعلمه، ونور ينزل يرمز إلى علم الله بكل شيء.",
+      "caption_en": "A dark stain stretches its threads towards the believers' homes; a painful punishment glows around it, in this world and the Hereafter. A veil stands for what we do not know, and light falls for Allah's knowledge of all.",
       "simple_ar": "الذين يحبون أن تنتشر الفاحشة والكلام السيئ بين المؤمنين لهم عذاب مؤلم في الدنيا والآخرة. والله يعلم الحقيقة وأنتم لا تعلمون.",
       "simple_en": "Those who love that indecency and evil talk spread among the believers will have a painful punishment in this world and the next. Allah knows the truth, and you do not.",
       "reviewed": false
     },
     "20": {
       "anim": "mercyTransform",
-      "caption_ar": "سحابة مظلمة فوق البيوت تتحول بفضل الله ورحمته إلى سحابة ذهبية تمطر نورًا، فتضيء البيوت وتزهر الأرض.",
-      "caption_en": "A dark cloud over the homes turns, by Allah's favor and mercy, into a golden cloud raining light; the homes light up and flowers bloom.",
+      "caption_ar": "سحب داكنة تتجمع فوق البيوت، فتتحول بفضل الله ورحمته إلى سحب ذهبية تمطر نورًا، فتضيء النوافذ وتتفتح الأزهار.",
+      "caption_en": "Dark clouds gather over the homes, and by Allah's favor and mercy they turn golden and rain down light; the windows light up and flowers bloom.",
       "simple_ar": "ولولا فضل الله عليكم ورحمته، وأنه رؤوف رحيم، لعاجلكم بالعقوبة.",
       "simple_en": "Were it not for Allah's grace and mercy upon you — and that He is Kind and Merciful — He would have hastened punishment upon you.",
       "reviewed": false
     },
     "21": {
       "anim": "footsteps",
-      "caption_ar": "درجات تنزل خطوة بخطوة نحو حفرة فيها أشواك الفحشاء والمنكر، فتتسخ آثار الأقدام، ثم تغسلها موجة من النور فيطهرها الله ويصعد المصباح إلى باب النور.",
-      "caption_en": "Steps go down one by one towards a pit of thorns: indecency and wrong. The footprints darken, then a wave of light washes them clean: Allah purifies, and the lamp rises to the lit door.",
+      "caption_ar": "آثار أقدام تنزل درجات الشيطان نحو حفرة فيها أشواك الفحشاء والمنكر، فتتسخ الآثار ويخفت المصباح، ثم تغسلها موجة من النور ويصعد المصباح إلى باب النور.",
+      "caption_en": "Footprints go down the steps of Satan towards a pit of thorns: indecency and wrong. The prints get dirty and the lantern dims, then a wave of light washes them clean, and the lantern rises to the lit door.",
       "simple_ar": "يا أيها المؤمنون، لا تتبعوا خطوات الشيطان؛ فمن اتبعها جرّه إلى القبيح والمنكر. ولولا فضل الله ورحمته ما طهر منكم أحد أبدًا، لكن الله يطهّر من يشاء، وهو سميع عليم.",
       "simple_en": "O believers, do not follow Satan's footsteps; whoever does, he drags towards what is shameful and wrong. Were it not for Allah's grace and mercy, none of you would ever be purified — but Allah purifies whom He wills, and He is All-Hearing, All-Knowing.",
       "reviewed": false
     },
     "22": {
       "anim": "forgive",
-      "caption_ar": "بئر الخير عند أهل الفضل كاد يُغلق بيمين بسبب إساءة، فيُفتح ويجري العطاء إلى القربى والمساكين والمهاجرين، وتذوب الإساءة بالعفو، وينزل غفران الله على المعطي.",
-      "caption_en": "The well of the generous was nearly shut by an oath over a wrong. It opens and giving flows to relatives, the needy and emigrants; the wrong dissolves in pardon, and Allah's forgiveness falls on the giver.",
+      "caption_ar": "صندوق عطاء أهل الفضل يكاد يُغلق بيمين ألّا يعطي، لكن اليمين تُشطب. ويستمر العطاء إلى أولي القربى والمساكين والمهاجرين، وتذوب الإساءة في قلب العفو، وتنزل مغفرة الله على المعطي.",
+      "caption_en": "The gift box of the people of virtue is almost closed by an oath not to give, but the oath is crossed out. The gifts keep flowing to relatives, the needy and emigrants; the wrong melts into a heart of pardon, and Allah's forgiveness falls on the giver.",
       "simple_ar": "نزلت في أبي بكر رضي الله عنه حين حلف ألا ينفق على قريبه مِسطح لأنه شارك في الكلام. يقول الله: لا يحلف أهل الفضل والغنى على قطع الخير عن أقاربهم والمحتاجين والمهاجرين، وليعفوا وليصفحوا. ألا تحبون أن يغفر الله لكم؟ فقال أبو بكر: بلى والله، وأعاد النفقة.",
       "simple_en": "This was revealed about Abu Bakr (may Allah be pleased with him), who swore to stop supporting his relative Mistah because he had joined in the talk. Allah says: let the people of virtue and means not swear to cut off their relatives, the needy and the emigrants — let them pardon and overlook. Would you not love Allah to forgive you? Abu Bakr said: “Yes, by Allah, I would,” and resumed his support.",
       "reviewed": false
     },
     "23": {
       "anim": "cursedSlander",
-      "caption_ar": "اللؤلؤة رمز المؤمنات العفيفات الغافلات يحميها درع، أما من يقذفهن فيُدفع بعيدًا عن نور الرحمة إلى الظلمة، وينتظره عذاب عظيم.",
-      "caption_en": "The pearl stands for chaste, unaware believing women, protected by a shield. Whoever slanders them is pushed out of the light of mercy into darkness, and a great punishment awaits.",
+      "caption_ar": "اللؤلؤة رمز للمؤمنات المحصنات الغافلات، يُرمى عليها اتهام فيرتد عن الدرع. ويُدفع أصحاب الاتهام بعيدًا عن نور الرحمة إلى الظلمة، ويسقطون في عذاب عظيم.",
+      "caption_en": "The pearl stands for chaste, unaware, believing women. An accusation is thrown at it and bounces off a shield. The accusers are pushed out of the light of mercy into darkness, and fall into a great punishment.",
       "simple_ar": "الذين يتّهمون النساء العفيفات المؤمنات اللاتي لم يخطر الشر ببالهن، ملعونون في الدنيا والآخرة، ولهم عذاب عظيم.",
       "simple_en": "Those who accuse chaste, believing women — women to whom such evil never even occurred — are cursed in this world and the next, and theirs is a great punishment.",
       "reviewed": false
     },
     "24": {
       "anim": "limbsWitness",
-      "caption_ar": "يوم القيامة تشهد الألسنة والأيدي والأرجل واحدة بعد واحدة، فتُكتب شهادتها في صحيفة الأعمال.",
-      "caption_en": "On the Day of Judgment the tongues, hands and feet testify one by one, and their testimony is written into the record of deeds.",
+      "caption_ar": "يوم القيامة تضيء بطاقات الشهود واحدة بعد واحدة: الألسنة والأيدي والأرجل، وتُكتب كل شهادة في صحيفة الأعمال.",
+      "caption_en": "On the Day of Judgment three witness cards light up one by one: the tongues, the hands and the feet. Each testimony is written into the record of deeds.",
       "simple_ar": "ويكون ذلك يوم القيامة، يوم تشهد عليهم ألسنتهم وأيديهم وأرجلهم بما كانوا يعملون.",
       "simple_en": "That will be on the Day when their own tongues, hands and feet testify against them about what they used to do.",
       "reviewed": false
     },
     "25": {
       "anim": "truthScale",
-      "caption_ar": "تُوضع الأعمال في كفتي الميزان فيستقر بالعدل التام، ثم ينزل نور يعلن أن الله هو الحق المبين.",
-      "caption_en": "Deeds fall into the pans of the scale and it settles with perfect justice; then a light descends: Allah is the manifest Truth.",
+      "caption_ar": "تقع الأعمال في كفتي الميزان فيستقر بالعدل التام، ثم ينزل نور: الله هو الحق المبين.",
+      "caption_en": "Deeds fall into the pans of the scale and it settles with perfect justice; then light falls down: Allah is the manifest Truth.",
       "simple_ar": "في ذلك اليوم يعطيهم الله جزاءهم كاملًا بالعدل، ويعلمون يقينًا أن الله هو الحق المبين.",
       "simple_en": "On that Day Allah will repay them in full and with justice, and they will know for certain that Allah is the Manifest Truth.",
       "reviewed": false
     },
     "26": {
       "anim": "pairs",
-      "caption_ar": "الأشواك تجتمع مع الأشواك والزهور مع الزهور، وترتد كلمات السوء عن الطيبين فهم مبرؤون، ولهم هدية المغفرة والرزق الكريم.",
-      "caption_en": "Thorns go with thorns and flowers with flowers. Evil words bounce off the good, who are declared innocent; theirs is the gift of forgiveness and noble provision.",
+      "caption_ar": "الأشواك مع الأشواك والأزهار مع الأزهار. وكلمات السوء التي تُرمى على الطيبين ترتد عن الدرع، فهم مبرؤون، وتنفتح لهم هدية المغفرة والرزق الكريم.",
+      "caption_en": "Thorns go with thorns and flowers with flowers. Evil words thrown at the good bounce off a shield: they are declared innocent. A gift opens with forgiveness and noble provision.",
       "simple_ar": "الخبيث من الناس والكلام يليق بالخبيث، والطيّب يليق بالطيّب. والطيبون — وعلى رأسهم أم المؤمنين — بريئون مما يقوله الكاذبون، ولهم مغفرة ورزق كريم في الجنة.",
       "simple_en": "Wicked people and words suit the wicked, and good suits the good. The good — the Mother of the Believers foremost among them — are innocent of what the liars say, and theirs is forgiveness and a noble provision in Paradise.",
       "reviewed": false
