@@ -72,12 +72,22 @@ const STRINGS = {
   },
 };
 
+// The reader's language choice is remembered on their device (localStorage, one tiny key).
+// Storage can be unavailable (private browsing, blocked cookies), so every access is guarded.
+const LANG_KEY = "qs-lang";
+const store = {
+  get() { try { return localStorage.getItem(LANG_KEY); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(LANG_KEY, v); } catch (e) { /* not saved, still works for this visit */ } },
+};
+
 const I18N = {
-  // ?lang=ar or ?lang=en in a link wins; otherwise the reader's last choice; English by default
+  // Order: a ?lang= link (for this visit), the reader's saved choice, then English.
+  // A link only becomes the saved choice if the reader never chose a language themselves.
   lang: (() => {
     const q = new URLSearchParams(location.search).get("lang");
-    if (q === "ar" || q === "en") { localStorage.setItem("qs-lang", q); return q; }
-    return localStorage.getItem("qs-lang") || "en";
+    const saved = store.get();
+    if (q === "ar" || q === "en") { if (!saved) store.set(q); return q; }
+    return saved === "ar" || saved === "en" ? saved : "en";
   })(),
   t(key) {
     return (STRINGS[this.lang] && STRINGS[this.lang][key]) ?? STRINGS.en[key] ?? key;
@@ -97,7 +107,7 @@ const I18N = {
   },
   set(lang) {
     this.lang = lang;
-    localStorage.setItem("qs-lang", lang);
+    store.set(lang);
     this.apply();
     document.dispatchEvent(new CustomEvent("langchange"));
   },
