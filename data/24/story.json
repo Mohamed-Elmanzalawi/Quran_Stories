@@ -381,64 +381,64 @@
     },
     "27": {
       "anim": "seekLeave",
-      "caption_ar": "المصباح زائرٌ عند بيت ليس بيته: يقف عند الباب ويستأذن ويسلّم، فإذا أُذن له دخل. الاستئذان يحفظ حرمة البيوت.",
-      "caption_en": "The lantern is a visitor at a house that is not his: he stops at the door, asks permission and greets, and enters only when invited. Asking permission guards the privacy of homes.",
+      "caption_ar": "زائر يمشي من بيته إلى بيت ليس بيته، فيقف عند الباب المغلق ويطرقه ويستأذن ويسلّم، ولا يدخل إلا بعد أن يقال له: تفضّل. الاستئذان يحفظ حرمة البيوت.",
+      "caption_en": "A visitor walks from his own house to a house that is not his. He stops at the closed door, knocks, asks \"May I come in?\" and greets with salam, and goes in only after he is told \"Come in!\". Asking permission guards the privacy of homes.",
       "simple_ar": "يا أيها المؤمنون، لا تدخلوا بيوت غيركم حتى تستأذنوا وتسلّموا على أهلها، فذلك خير لكم لعلكم تتذكرون.",
       "simple_en": "O believers, do not enter homes other than your own until you have asked permission and greeted the people inside. That is better for you, so that you may take heed.",
       "reviewed": false
     },
     "28": {
       "anim": "goBack",
-      "caption_ar": "لا أحد في البيت فلا يدخل، ثم يُقال له «ارجعوا» فيرجع بهدوء، فيزداد نوره. الرجوع بأدب أزكى من الإلحاح.",
-      "caption_en": "No one is home, so he does not enter; then he is told \"go back\" and calmly returns, and his light grows. Leaving politely is purer than insisting.",
+      "caption_ar": "يطرق الزائر الباب فلا يجيبه أحد، فلا يدخل. وحين يُقال له «ارجع» يعود إلى بيته بهدوء، وتتحول آثار خطواته إلى ذهب تحت النور. الرجوع بأدب أزكى من الإلحاح.",
+      "caption_en": "The visitor knocks but no one answers, so he does not go in. When he is told \"Please go back\", he walks calmly home, leaving a trail of footsteps that turns to gold under the light. Leaving politely is purer than insisting.",
       "simple_ar": "فإن لم تجدوا فيها أحدًا فلا تدخلوها حتى يُؤذن لكم، وإن قيل لكم ارجعوا فارجعوا ولا تُلحّوا، فهذا أطهر لكم، والله عليم بما تعملون.",
       "simple_en": "If you find no one inside, do not enter until you are given permission. If you are told to go back, then go back without insisting — that is purer for you, and Allah knows what you do.",
       "reviewed": false
     },
     "29": {
       "anim": "inn",
-      "caption_ar": "استراحة للمسافرين لا يسكنها أحد، فيها ماء ومأوى ومتاع، فتُدخل بلا استئذان. والصندوقان المفتوح والمغلق: الله يعلم ما نُظهر وما نُخفي.",
-      "caption_en": "A travellers' rest-house where no one lives, with water, shelter and goods, may be entered without asking. The open and closed chests: Allah knows what we show and what we hide.",
+      "caption_ar": "مسافر يقصد استراحة لا يسكنها أحد، فيدخلها بلا استئذان، وفيها ماء ومأوى ومتاع. وتحت نور نازل صندوق مفتوح وآخر مغلق: الله يعلم ما نُبدي وما نكتم.",
+      "caption_en": "A traveller walks up to a rest-house where no one lives and may go in without asking. Water, shelter and goods are there for him. Under light falling from above, an open chest and a closed chest show that Allah knows what we reveal and what we conceal.",
       "simple_ar": "لا حرج عليكم أن تدخلوا بلا استئذان أماكن غير مخصصة لسكن أحد، كالأماكن المعدّة للمسافرين، ولكم فيها منفعة. والله يعلم ما تُظهرون وما تُخفون.",
       "simple_en": "There is no blame in entering, without permission, places not used as anyone's home — such as rest houses for travellers — where you have some benefit. Allah knows what you show and what you hide.",
       "reviewed": false
     },
     "30": {
       "anim": "gaze",
-      "caption_ar": "العين تُخفض جفنها عمّا لا يحل، والدرع رمز حفظ العفة، فيصفو القلب ويضيء. ذلك أزكى لهم.",
-      "caption_en": "The eye lowers its lid away from what is forbidden, the shield stands for guarding chastity, and the heart becomes pure and bright. That is purer for them.",
+      "caption_ar": "رجل مؤمن يرى ما لا يحل، فيخفض رأسه وينزل بصره إلى الأرض، ودرع يرمز إلى حفظ عفته. فيصفو قلبه ويضيء، وينزل عليه النور: الله خبير بما نصنع.",
+      "caption_en": "A believing man sees what is not allowed. He bows his head and his gaze drops to the ground, and a shield stands for guarding his chastity. His heart turns bright and pure, and light falls on him: Allah is aware of what we do.",
       "simple_ar": "قل للمؤمنين أن يغضّوا أبصارهم عن الحرام، ويحفظوا فروجهم، فذلك أطهر لقلوبهم. والله خبير بما يصنعون.",
       "simple_en": "Tell the believing men to lower their gaze from what is forbidden and guard their chastity; that is purer for them. Allah is fully aware of what they do.",
       "reviewed": false
     },
     "31": {
       "anim": "modesty",
-      "caption_ar": "غضّ البصر والعفة، ثم الزينة تبقى مستورة إلا ما ظهر منها، والخمار يغطي، ولا تظهر الزينة إلا للزوج والمحارم داخل البيت، والخلخال لا يُسمع صوته. ثم يرجع الجميع بالتوبة إلى باب الفلاح.",
-      "caption_en": "Lowering the gaze and chastity; adornment stays covered except what normally shows; the head-cover is drawn over; adornment is shown only to the husband and close family inside the home; the anklet is not made to ring. Then everyone turns in repentance toward the door of success.",
+      "caption_ar": "امرأة مؤمنة بخمارها وعباءتها تغضّ بصرها، وإلى جانبها درع العفة. زينتها مستورة، وتضرب بخمارها على صدرها. وداخل البيت محارمها: الزوج والأب والابن والأخ، وشيخ لا رغبة له، وطفل صغير. والجرس الذي يرنّ عليه علامة منع: لا لفت للأنظار إلى الزينة الخفية. ثم يتوجه المؤمنون جميعًا بالتوبة إلى القوس المضيء فيشرق بالفلاح.",
+      "caption_en": "A believing woman in khimar and abaya lowers her gaze, beside the shield of chastity. Her adornment stays covered, and she draws the khimar down over her chest. Inside the home she is with her close family: husband, father, son, brother, an old man with no desire and a small child. The ringing bell is crossed out: no drawing attention to hidden adornment. Then all the believers turn to the lit arch in repentance, and it shines for their success.",
       "simple_ar": "وقل للمؤمنات أن يغضضن أبصارهن ويحفظن فروجهن، ولا يُظهرن زينتهن إلا ما يظهر منها عادةً، وأن يضعن أغطية رؤوسهن على صدورهن، ولا يُظهرن الزينة إلا للأزواج والمحارم ومن ذكرتهم الآية، ولا يضربن بأرجلهن ليُسمع صوت الزينة الخفية. وتوبوا إلى الله جميعًا أيها المؤمنون لعلكم تفلحون.",
       "simple_en": "Tell the believing women to lower their gaze and guard their chastity, not to show their adornment beyond what normally appears, to draw their head coverings over their chests, and not to reveal their adornment except to their husbands, close relatives and those the verse lists — nor to stamp their feet so hidden ornaments are heard. And turn to Allah in repentance, all of you believers, so that you may succeed.",
       "reviewed": false
     },
     "32": {
       "anim": "marriage",
-      "caption_ar": "المصابيح المنفردة تجتمع في بيوت، والوعاء الفارغ يمتلئ بالعطاء: الفقر لا يمنع الزواج، والله يغني من فضله.",
-      "caption_en": "Single lanterns come together into homes, and the empty bowl fills with provision: poverty need not prevent marriage, for Allah enriches from His bounty.",
+      "caption_ar": "رجل أعزب وامرأة عزباء يجتمعان فيضيء بيت جديد، ويقوم بيت صغير آخر للصالحين من العباد والإماء. ووعاء الفقراء الفارغ يمتلئ بالمال من فضل الله، وينزل النور الواسع على الجميع: الفقر لا يمنع الزواج.",
+      "caption_en": "A single man and a single woman come together and a new home lights up, and a second small home is made for the righteous servants. The empty bowl of the poor fills with coins from Allah's bounty, and wide light falls over all: poverty need not stop marriage.",
       "simple_ar": "زوّجوا من لا زوج له منكم، والصالحين من عبيدكم وإمائكم. وإن كانوا فقراء فلا يمنعكم ذلك؛ فالله يغنيهم من فضله، والله واسع العطاء عليم.",
       "simple_en": "Marry off the single among you and the righteous among your servants. If they are poor, let that not stop you — Allah will enrich them from His bounty. Allah is All-Encompassing, All-Knowing.",
       "reviewed": false
     },
     "33": {
       "anim": "chastityFreedom",
-      "caption_ar": "الدرع والساعة الرملية: الصبر والعفة حتى يغني الله. ثم عقد الحرية والمال الذي يكسر السلسلة فيطير الطائر. والحاجز يمنع الإكراه، والرحمة تنزل على من أُكرهت والإثم على من أكرهها.",
-      "caption_en": "The shield and hourglass: staying chaste and patient until Allah provides. Then the freedom contract and the wealth that breaks the chain so the bird flies free. The barrier blocks coercion; mercy falls on the one forced, and the sin is on the one who forced her.",
+      "caption_ar": "رجل لا يجد مالًا للزواج يستعفف خلف الدرع ويصبر حتى يملأ الله وعاءه. ومملوك مقيّد بسلسلة يكتب عقد حريته، فيُعلم فيه الخير ويصله المال من مال الله، فتنكسر السلسلة ويطير الطائر حرًّا. وامرأة مؤمنة تريد العفة يحميها حاجز ودرع من سهم الإكراه وعليه ختم «لا تُكرهوا»، فتنزل عليها الرحمة، والإثم على من أكره.",
+      "caption_en": "A man who cannot afford to marry keeps chaste behind a shield and waits patiently until Allah fills his bowl. A servant chained to a peg signs a freedom contract; he is seen to be good, coins from Allah's wealth reach him, the chain breaks and a bird flies free. A believing woman wants chastity: a barrier and a shield stop the arrow of coercion, stamped \"never force\". Mercy falls on her, and the sin is on the one who forced.",
       "simple_ar": "ومن لم يستطع الزواج فليحفظ نفسه حتى يغنيه الله. ومن أراد من العبيد أن يشتري حريته بمال يؤدّيه، فاتفقوا معه إن علمتم فيه خيرًا، وأعطوه من مال الله. ولا تُكرهوا الإماء على الفاحشة طلبًا للمال وهنّ يردن العفة، ومن أُكرهت فإن الله غفور رحيم بها.",
       "simple_en": "Whoever cannot marry should stay chaste until Allah enriches them. If a slave wants to buy their freedom by paying an agreed sum, agree to it if you see good in them, and give them from the wealth Allah gave you. Never force slave women into indecency for money when they want to stay chaste — and whoever is forced, Allah is Forgiving and Merciful to her.",
       "reviewed": false
     },
     "34": {
       "anim": "examples",
-      "caption_ar": "كتاب على حامله ينزل عليه النور: آيات واضحات، والأطلال أخبار الأمم السابقة عبرةً لنا، والقلب المضيء موعظة للمتقين.",
-      "caption_en": "A book on its stand under falling light: clear verses. The ruins are the stories of past nations, a lesson for us, and the glowing heart is the admonition for the God-fearing.",
+      "caption_ar": "كتاب مفتوح على حامله ينزل عليه النور: آيات مبيّنات. وعلى الجانبين أطلال أمم سابقة تطير أخبارها إلى الكتاب عبرةً لنا. ومؤمنان متقيان يخفضان رأسيهما بجانبه وقلب يضيء: موعظة للمتقين.",
+      "caption_en": "An open book on its stand under falling light: clear verses. Ruins of past nations stand on both sides, and their stories fly to the book as lessons for us. Two God-fearing believers bow their heads beside it as a heart glows: an admonition for the God-fearing.",
       "simple_ar": "ولقد أنزلنا إليكم آيات واضحات، وأمثلة من أخبار الأمم السابقة، وموعظة ينتفع بها المتقون.",
       "simple_en": "We have sent down to you clear verses, examples from the nations who came before you, and a reminder that benefits the God-conscious.",
       "reviewed": false
