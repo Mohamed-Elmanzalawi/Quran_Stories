@@ -45,7 +45,7 @@
       D.person(s, 432, 226, 0.86, { kind: "woman", color: "#5f5274", scarf: "#857a99" }),
       D.person(s, 494, 226, 0.86, { kind: "man", color: "#9d917e", cap: "#c9c0ae" }),
     ];
-    const smoke = D.cloud(s, 463, 94, 0.5, "#3a3550");
+    const smoke = D.cloud(s, 463, 94, 0.56, "#7d7499");
     const sinTag = K.tag(s, 463, 134, L("الزانية والزاني", "the two who sinned"), 13, "#cdbf9c");
     // the hundred, row by row
     const rows = tallyRows(s, 322, 130, 100);
@@ -194,207 +194,274 @@
   // designed for the taller frame: everything important stays within x 60…540
   A.hadd.tall = A.accuse.tall = true;
 
-  // 24:5 — the door of repentance
+  // ---- local helpers ----
+  // a wedding ring (the symbol of marriage), bright gold; two halves so it can split apart
+  function ring(p, x, y, sc = 1) {
+    const grp = D.place(p, x, y, sc), G = grp.inner;
+    const half = (sweep) => {
+      const h = D.g(G);
+      const d = `M0 -6 A13 12 0 0 ${sweep} 0 18`;
+      D.el("path", { d, fill: "none", stroke: D.OUT, "stroke-width": 8, "stroke-linecap": "round" }, h);
+      D.el("path", { d, fill: "none", stroke: "#ffd36b", "stroke-width": 5.5, "stroke-linecap": "round" }, h);
+      D.el("path", { d, fill: "none", stroke: "#fff3cf", "stroke-width": 1.6, "stroke-linecap": "round", opacity: 0.8 }, h);
+      return h;
+    };
+    grp.halfL = half(0); grp.halfR = half(1);
+    grp.gem = D.el("path", { d: "M-8 -8 L0 -19 L8 -8 L0 -1 Z", fill: "#e9f4ff", stroke: D.OUT, "stroke-width": 1.3, "stroke-linejoin": "round" }, grp.halfR);
+    return grp;
+  }
+  // an oath card with a big number; red = the fifth oath (the invocation). "by Allah" is in the row's label.
+  function oath(p, x, y, n, red = false) {
+    const grp = D.place(p, x, y), G = grp.inner;
+    D.el("rect", { x: -18, y: -22, width: 36, height: 44, rx: 5, fill: red ? "#8a1f26" : "#fff8e2", stroke: red ? "#ffb3a6" : "#e8b54a", "stroke-width": 2.5 }, G);
+    D.text(G, 0, 8, K.digits(n), 23, red ? "#fff0ea" : "#5a3a10");
+    return grp;
+  }
+  // a speech bubble on paper, its tail toward the speaker (side -1 = speaker on the left, 1 = right)
+  function speech(p, x, y, label, side, o = {}) {
+    const grp = K.pill(p, x, y, label, { size: o.size || 13, color: o.color || "#3a2a1a", fill: o.fill || "#f4ecd8", stroke: o.stroke || C.gold, max: o.max || 250 });
+    const tail = D.el("path", { d: `M${side * 18} 9 L${side * 40} 22 L${side * 34} 9 Z`, fill: o.fill || "#f4ecd8", stroke: o.stroke || C.gold, "stroke-width": 1.2, "stroke-linejoin": "round" });
+    grp.inner.insertBefore(tail, grp.inner.firstChild);
+    return grp;
+  }
+  // a big cloud with a light rim and its name on a backing pill. Dashed rim = it falls only on the one who lies.
+  const RED = { fill: "#8a2c36", rim: "#ffb3a6", pill: "rgba(70,12,20,.92)" };
+  const GREY = { fill: "#4a3f66", rim: "#d9cdf2", pill: "rgba(30,22,50,.92)" };
+  function condCloud(p, x, y, label, look = RED, dashed = true, sc = 0.85) {
+    const c = D.cloud(p, x, y, sc, look.fill);
+    c.puffs.setAttribute("stroke", look.rim); c.puffs.setAttribute("stroke-width", 3);
+    if (dashed) c.puffs.setAttribute("stroke-dasharray", "7 5");
+    c.label = K.pill(c, 2, -2, label, { size: 13, color: "#fff4ee", fill: look.pill, stroke: look.rim });
+    return c;
+  }
+
+  // 24:5 — except those who repent and mend their ways
   A.repent = (s, tl, o, ctx) => {
-    D.sky(s, "Dawn"); K.ground(s, "#2a2448", 236);
+    K.backdrop(s, "dawn", { y: 232, seed: 5 });
     const B = K.beats(s, tl, ctx, [
       [1, 3, "Except those who repent"],
       [4, 7, "after that, and set things right"],
       [8, 11, "for Allah is Forgiving, Merciful"],
     ]);
-    const acc = K.darkBubble(s, 140, 104, 110, L("اتهام!", "Accusation!"));
-    const tear = D.drop(s, 140, 128, 1.4, "#bfe3f5");
-    const back = D.el("path", { d: "M200 104 H260 Q290 104 290 134 Q290 164 260 164 H200", fill: "none", stroke: C.teal, "stroke-width": 3, "stroke-dasharray": "6 6" }, s);
-    const backTag = K.tag(s, 300, 92, L("رجع عن قوله", "takes it back"), 13, C.teal);
-    // the stain of the sin, and the good deeds that replace it
+    // the man who accused (as in ayah 4), his words still hanging over him
+    const man = D.person(s, 170, 230, 0.9, { kind: "man", color: "#6c5f82", cap: "#b9b0c9" });
+    const manTag = K.tag(s, 170, 250, L("القاذف", "the accuser"), 12, "#e7defa");
+    const acc = K.darkBubble(s, 236, 104, 110, L("اتهام!", "Accusation!"));
+    const tawba = K.pill(s, 250, 112, L("تاب ورجع عن قوله", "he repents and takes it back"), { size: 12.5, color: C.teal, stroke: C.teal, fill: "rgba(10,40,40,.8)" });
+    // dark marks on the ground (the wrong he did), that become flowers as he mends his ways
     const stains = D.g(s);
-    [[110, 200], [150, 214], [190, 204], [130, 226]].forEach(([x, y]) => D.el("circle", { cx: x, cy: y, r: 11, fill: "#120d1d", opacity: 0.85 }, stains));
-    const sprouts = D.g(s);
-    [100, 170, 240, 310, 380].forEach((x, i) => D.flower(sprouts, x, 216 - (i % 2) * 6, 0.55, i % 2 ? "#f6dfa4" : "#f2a7c3"));
-    const reform = K.tag(s, 240, 252, L("أصلح عمله", "mends his ways"), 13, "#dff5d0");
-    const lamp = D.lantern(s, 140, 112, 0.9);
-    // forgiveness: gentle light rain over the stains, a door of mercy opening
-    const rain = D.g(s);
-    for (let i = 0; i < 16; i++) D.el("line", { x1: 90 + (i % 8) * 18, y1: 140 + Math.floor(i / 8) * 18, x2: 86 + (i % 8) * 18, y2: 152 + Math.floor(i / 8) * 18, stroke: C.goldSoft, "stroke-width": 2, "stroke-linecap": "round", opacity: 0 }, rain);
-    const door = K.litArch(s, 480, 236, 70, 120, 0.95);
-    const leaf = D.el("path", { d: "M445 236 V151 Q445 104 480 104 V236 Z M480 236 V104 Q515 104 515 151 V236 Z", fill: "#5a3b22", stroke: C.gold, "stroke-width": 1.5 }, s);
-    const doorTag = K.tag(s, 480, 94, L("غفور رحيم", "Forgiving · Merciful"), 14, C.goldSoft);
+    [[92, 238], [122, 244], [228, 242], [262, 236], [300, 244]].forEach(([x, y]) => D.el("ellipse", { cx: x, cy: y, rx: 13, ry: 5, fill: "#160f24", opacity: 0.85 }, stains));
+    const flowers = D.g(s);
+    [[92, 222], [122, 228], [228, 226], [262, 220], [300, 228]].forEach(([x, y], i) => D.flower(flowers, x, y, 0.5, i % 2 ? "#f6dfa4" : "#f2a7c3"));
+    const reform = K.pill(s, 250, 112, L("أصلح عمله", "he mends his ways"), { size: 12.5, color: "#dff5d0", stroke: "#8fc88f", fill: "rgba(20,40,20,.8)" });
+    // forgiveness and mercy: light falls on him from above, and the door of mercy opens
+    const bm = K.beam(s, 170, 66, 232, 30, 120, 0.3);
+    const door = K.litArch(s, 450, 232, 64, 108, 0.95);
+    const leafL = D.el("path", { d: "M418 232 V150 Q418 112 450 112 V232 Z", fill: "#5a3b22", stroke: C.gold, "stroke-width": 1.5 }, s);
+    const leafR = D.el("path", { d: "M450 232 V112 Q482 112 482 150 V232 Z", fill: "#5a3b22", stroke: C.gold, "stroke-width": 1.5 }, s);
+    const doorTag = K.pill(s, 450, 82, L("غفور رحيم", "Forgiving · Merciful"), { size: 13, color: C.goldSoft });
+    K.alive(s, man);
 
     gsap.set(door.glow, { opacity: 0 });
     B(0);
-    tl.from(acc, { opacity: 0, duration: 0.4 }, "<")
-      .from(stains, { opacity: 0, duration: 0.4 }, "<")
-      .from(leaf, { opacity: 0, duration: 0.3 }, "<")
-      .fromTo(tear, { opacity: 0, y: 0 }, { opacity: 1, y: 60, duration: 1, ease: "power1.in" }, ">0.2")
-      .to(tear, { opacity: 0, duration: 0.2 });
-    D.drawIn(tl, back, 0.9, "<");
-    tl.from(backTag, { opacity: 0, duration: 0.4 }, "<0.4")
-      .to(acc, { opacity: 0, scale: 0.6, transformOrigin: "50% 50%", duration: 0.6 })
-      .from(lamp, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%", duration: 0.6, ease: "back.out(2)" }, "<0.2");
+    tl.from([man, stains], { opacity: 0, duration: 0.5 }, "<")
+      .from(manTag, { opacity: 0, duration: 0.3 }, "<0.2")
+      .from([door, leafL, leafR], { opacity: 0, duration: 0.5 }, "<");
+    K.act(tl, acc, "popIn", "<0.1", { fy: 1 });
+    // he regrets: his head bows, and his words are pulled back and vanish
+    K.act(tl, man, "droop", ">0.3", { deg: 12 });
+    tl.to(acc, { x: -66, y: 40, scale: 0.2, opacity: 0, transformOrigin: "50% 50%", duration: 0.8, ease: "power2.in" }, "<0.4");
+    K.puff(s, tl, 172, 146, ">-0.1", { color: "#cdbfe0", n: 6, spread: 16 });
+    tl.from(tawba, { opacity: 0, y: 8, duration: 0.4 }, ">0.1");
     B(1);
-    tl.from(D.kids(sprouts), { opacity: 0, scale: 0, transformOrigin: "50% 100%", stagger: 0.2, duration: 0.5, ease: "back.out(2)" }, "<")
-      .from(reform, { opacity: 0, duration: 0.4 }, "<0.4");
+    tl.to(tawba, { opacity: 0, duration: 0.3 }, "<");
+    tl.to(stains.children, { opacity: 0, duration: 0.5, stagger: 0.15 }, "<")
+      .from(D.kids(flowers), { opacity: 0, scale: 0, transformOrigin: "50% 100%", stagger: 0.15, duration: 0.5, ease: "back.out(2)" }, "<0.2")
+      .to(man.robe, { fill: "#8fa8c8", duration: 0.8 }, "<")
+      .from(reform, { opacity: 0, y: 8, duration: 0.4 }, "<0.3");
+    K.sparkle(s, tl, 196, 228, ">-0.2", { color: "#dff5d0" });
     B(2);
-    tl.to(rain.children, { opacity: 0.9, duration: 0.2, stagger: 0.04 }, "<")
-      .to(rain.children, { y: 50, duration: 0.8, stagger: 0.04, ease: "none" }, "<")
-      .to(rain.children, { opacity: 0, duration: 0.2, stagger: 0.04 }, "<0.6")
-      .to(stains.children, { opacity: 0, scale: 0.2, transformOrigin: "50% 50%", stagger: 0.15, duration: 0.5 }, "<")
-      .to(leaf, { scaleX: 0, transformOrigin: "50% 50%", duration: 0.8, ease: "power2.inOut" })
+    tl.to(reform, { opacity: 0, duration: 0.3 }, "<")
+      .to(leafL, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.8, ease: "power2.inOut" }, "<0.1")
+      .to(leafR, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.8, ease: "power2.inOut" }, "<")
       .to(door.glow, { opacity: 0.85, duration: 0.6 }, "<0.3")
-      .from(doorTag, { opacity: 0, duration: 0.4 }, "<")
-      .to(lamp, { x: 300, y: 70, scale: 0.8, duration: 1.4, ease: "power1.inOut" });
+      .from(doorTag, { opacity: 0, y: 8, duration: 0.4 }, "<")
+      .fromTo(bm, { opacity: 0 }, { opacity: 1, duration: 0.8 }, "<0.2");
+    K.act(tl, man, "lift", "<0.2");
+    K.sparkle(s, tl, 170, 120, "<0.3", { color: C.goldSoft });
     K.lesson(s, tl, L("باب التوبة مفتوح لمن رجع وأصلح", "The door of repentance is open to whoever returns and mends"), ">0.1");
   };
-  // ---- local helpers ----
-  // a dimmed, cracked lamp: the symbol used in this chapter for one who committed zina
-  function dimLamp(p, x, y, sc = 0.8) {
-    const l = D.lantern(p, x, y, sc);
-    l.halo.setAttribute("opacity", 0.2);
-    l.inner.querySelector("rect").setAttribute("fill", "#8f8466");
-    D.el("path", { d: "M-6 -16 L2 -4 L-4 4 L4 12", stroke: "#2a1d12", "stroke-width": 2, fill: "none" }, l.inner);
-    return l;
-  }
-  // a small oath card "by Allah" with its number; red = the fifth oath (the invocation)
-  function oath(p, x, y, n, red = false) {
-    const grp = D.place(p, x, y), G = grp.inner;
-    D.el("rect", { x: -14, y: -15, width: 28, height: 30, rx: 4, fill: red ? "#4a1518" : "#f4ecd8", stroke: red ? C.red : C.gold, "stroke-width": 2 }, G);
-    D.text(G, 0, 1, K.digits(n), 13, red ? "#ffb3a6" : "#6b4a2b");
-    D.text(G, 0, 11, K.isAr() ? "بالله" : "by Allah", K.isAr() ? 7.5 : 6, red ? "#ffb3a6" : "#8a6326");
-    return grp;
-  }
 
   // 24:1 — a surah sent down from above, its rulings binding, its verses clear
   A.revelation = (s, tl, o, ctx) => {
-    D.sky(s, "Night"); D.stars(s, 45, 200, 2); K.ground(s, "#121a3f", 238);
+    K.backdrop(s, "night", { y: 232, seed: 1 });
     const B = K.beats(s, tl, ctx, [
       [1, 2, "A surah which We have sent down"],
       [3, 3, "and made its rulings binding"],
       [4, 7, "and sent down in it clear verses"],
       [8, 9, "so that you may remember"],
     ]);
-    const bm = K.beam(s, 300, 56, 200, 24, 170, 0.28);
-    const r = K.rahl(s, 300, 238, 1.35);
+    // light falls from above onto an open book on its stand
+    const bm = K.beam(s, 300, 66, 210, 26, 170, 0.3);
+    const r = K.rahl(s, 300, 232, 1.3);
     const pages = D.g(s);
-    for (let i = 0; i < 4; i++) D.el("rect", { x: 288 + (i % 2 ? 6 : -6), y: 58, width: 24, height: 30, rx: 3, fill: C.goldSoft, stroke: C.gold, opacity: 0 }, pages);
-    const sentTag = K.tag(s, 300, 258, L("من عند الله", "from Allah"), 13, C.goldSoft);
-    // binding: a gold band across the book with a seal
-    const band = D.g(s);
-    D.el("rect", { x: 250, y: 162, width: 100, height: 7, rx: 3, fill: C.gold }, band);
-    D.el("circle", { cx: 300, cy: 165, r: 10, fill: "#b3412f", stroke: C.gold, "stroke-width": 2 }, band);
-    const bindTag = K.pill(s, 300, 112, L("أحكامها واجبة العمل", "its rulings are binding"), { size: 13, color: C.gold });
+    for (let i = 0; i < 4; i++) D.el("rect", { x: 283 + (i % 2 ? 9 : -9), y: 66, width: 34, height: 42, rx: 4, fill: "url(#paper)", stroke: C.gold, "stroke-width": 1.6, opacity: 0 }, pages);
+    const sentTag = K.pill(s, 300, 258, L("سورة من عند الله", "a surah from Allah"), { size: 15, color: C.goldSoft });
+    // binding: a seal stamped onto the book
+    const st = K.stamp(s, 300, 168, L("فرض", "BINDING"), "#ffd36b", -8, 24);
+    const bindTag = K.pill(s, 300, 258, L("أحكامها واجبة العمل", "its rulings must be followed"), { size: 15, color: C.gold });
     // clear verses: three bright cards rise out of the book
+    // big bright pages with a soft glow behind each, so they read at once on a phone
     const cards = D.g(s);
-    [[220, 120], [300, 96], [380, 120]].forEach(([x, y], i) => K.pill(cards, x, y, K.isAr() ? `آية ${K.digits(i + 1)}` : `verse ${i + 1}`, { size: 12, color: "#3a2a1a", fill: C.goldSoft, stroke: C.gold, min: 64 }));
-    const clearTag = K.tag(s, 300, 140, L("آيات واضحات", "clear verses"), 13, C.goldSoft);
-    // remembering: the town's windows light up as the verses reach it
+    // numbered in reading order: left to right in English, right to left in Arabic
+    [[180, 122], [300, 100], [420, 122]].map(([x, y]) => [K.isAr() ? 600 - x : x, y]).forEach(([x, y], i) => {
+      const c = D.place(cards, x, y);
+      D.glow(c, 0, 0, 58, "Gold", 0.75);
+      D.el("rect", { x: -44, y: -30, width: 88, height: 60, rx: 9, fill: "#fff8e2", stroke: "#e8b54a", "stroke-width": 3 }, c);
+      [-12, 14].forEach((ly) => D.el("line", { x1: -30, y1: ly, x2: 30, y2: ly, stroke: "#d9c08a", "stroke-width": 2, "stroke-linecap": "round" }, c));
+      D.text(c, 0, 7, K.isAr() ? `آية ${K.digits(i + 1)}` : `verse ${i + 1}`, 17, "#5a3a10", { "font-weight": 700 });
+    });
+    const clearTag = K.pill(s, 300, 258, L("آيات بيّنات واضحات", "clear, plain verses"), { size: 16, color: "#fff3cf", stroke: "#e8b54a" });
+    // remembering: people come to the book, and the homes light up
     const town = D.g(s);
-    [[70, 238], [140, 238], [460, 238], [530, 238]].forEach(([x, y]) => D.house(town, x, y, 0.62, { dome: x === 140 || x === 460 }));
-    const remTag = K.pill(s, 300, 104, L("ليتذكّروا ويعملوا بها", "to remember and act on them"), { size: 13, color: C.teal, stroke: C.teal });
+    [[104, 232], [496, 232]].forEach(([x, y], i) => D.house(town, x, y, 0.62, { dome: i === 0 }));
+    const folk = [
+      D.person(s, 176, 232, 0.66, { kind: "man", color: "#d9ccae" }),
+      D.person(s, 424, 232, 0.66, { kind: "woman", color: "#4f6f9a", scarf: "#eef0fb" }),
+    ];
+    const remTag = K.pill(s, 300, 258, L("ليتذكّروا ويعملوا بها", "to remember and act on them"), { size: 15, color: C.teal, stroke: C.teal });
+    K.alive(s, folk);
 
     B(0);
-    tl.from(bm, { opacity: 0, duration: 1 }, "<")
+    tl.from(bm, { opacity: 0, duration: 0.9 }, "<")
       .from(D.kids(town), { opacity: 0, duration: 0.6 }, "<")
-      .from(r, { opacity: 0, y: 20, duration: 0.7 }, "<0.3")
+      .from(r, { opacity: 0, duration: 0.6 }, "<0.3")
       .to(pages.children, { opacity: 1, duration: 0.2, stagger: 0.35 }, "<0.3")
-      .to(pages.children, { y: 100, duration: 1.1, stagger: 0.35, ease: "power1.in" }, "<")
-      .to(pages.children, { opacity: 0, duration: 0.25, stagger: 0.35 }, "<0.9")
-      .from(sentTag, { opacity: 0, duration: 0.4 }, "<");
+      .to(pages.children, { y: 92, duration: 1, stagger: 0.35, ease: "power1.in" }, "<")
+      .to(pages.children, { opacity: 0, duration: 0.2, stagger: 0.35 }, "<0.85")
+      .from(sentTag, { opacity: 0, y: 8, duration: 0.4 }, "<");
+    K.sparkle(s, tl, 300, 176, ">-0.2", { color: C.goldSoft });
     B(1);
-    tl.from(band, { opacity: 0, scaleX: 0, transformOrigin: "50% 50%", duration: 0.6 }, "<")
-      .from(bindTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.3");
+    tl.to(sentTag, { opacity: 0, duration: 0.3 }, "<");
+    K.stampIn(tl, st, "<0.1");
+    K.puff(s, tl, 300, 182, ">-0.05", { color: "#f6dfa4", spread: 34 });
+    tl.from(bindTag, { opacity: 0, y: 8, duration: 0.4 }, "<0.1");
     B(2);
-    tl.to(bindTag, { opacity: 0, duration: 0.3 }, "<")
-      .from(D.kids(r.book.lines), { opacity: 0, stagger: 0.08, duration: 0.3 }, "<")
-      .from(D.kids(cards), { opacity: 0, y: 50, scale: 0.4, transformOrigin: "50% 50%", stagger: 0.3, duration: 0.6, ease: "back.out(1.6)" }, "<0.2")
+    tl.to([bindTag, st], { opacity: 0, duration: 0.3 }, "<")
+      .from(D.kids(r.book.lines), { opacity: 0, stagger: 0.06, duration: 0.25 }, "<")
+      .from(D.kids(cards), { opacity: 0, y: 70, scale: 0.4, transformOrigin: "50% 50%", stagger: 0.3, duration: 0.6, ease: "back.out(1.6)" }, "<0.2")
       .from(clearTag, { opacity: 0, duration: 0.4 }, "<0.6");
     B(3);
     tl.to([cards, clearTag], { opacity: 0, duration: 0.4 }, "<")
-      .to(D.kids(town).map((h) => h.win), { opacity: 1, duration: 0.4, stagger: 0.3 }, "<0.2")
-      .from(remTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.3");
+      .from(folk, { opacity: 0, duration: 0.5, stagger: 0.2 }, "<0.1")
+      .to(D.kids(town).map((h) => h.win), { opacity: 1, duration: 0.4, stagger: 0.3 }, "<0.3")
+      .from(remTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.2");
+    K.sparkle(s, tl, 300, 150, ">-0.2", { color: C.teal });
   };
 
   // 24:3 — like goes with like; such a marriage is forbidden to the believers
   A.pureMatch = (s, tl, o, ctx) => {
-    D.sky(s, "Night"); D.stars(s, 30, 120, 5); K.ground(s, "#121a3f", 244);
+    K.backdrop(s, "night", { y: 232, seed: 2 });
     const B = K.beats(s, tl, ctx, [
       [1, 7, "The fornicator marries none but a fornicatress or a polytheist"],
       [8, 14, "and none marries her but a fornicator or a polytheist"],
       [15, 18, "and that is forbidden to the believers"],
     ]);
-    const pair = (cx, l1, l2) => {
+    const dimM = { kind: "man", color: "#6e6a7e", cap: "#9d98ad" }, dimW = { kind: "woman", color: "#5f5a70", scarf: "#8a849c" };
+    const lab = (p, x, label, color = "#cdbfe0") => K.tag(p, x, 250, label, 12, color);
+    // one person, the ring of marriage, and the only two kinds of match they accept
+    const scene = (sx, one, oneTag, xa, xb, other, ta, tb) => {
       const g = D.g(s);
-      const a = dimLamp(g, cx - 34, 135, 0.75), b = dimLamp(g, cx + 34, 135, 0.75);
-      const link = D.chainLink(g, cx, 135);
-      const t1 = K.tag(g, cx, 186, l1, 12.5, "#e7defa");
-      const t2 = K.tag(g, cx, 203, l2, 10.5, "#b8adcf");
-      return { g, a, b, link, t1, t2 };
+      const p = D.person(g, sx, 228, 0.86, one);
+      const pt = lab(g, sx, oneTag, "#e7defa");
+      const a = D.person(g, xa, 228, 0.78, other), b = D.person(g, xb, 228, 0.78, other);
+      const at = lab(g, xa, ta), bt = lab(g, xb, tb);
+      const or = K.tag(g, (xa + xb) / 2, 188, L("أو", "or"), 14, C.goldSoft);
+      const lo = Math.min(xa, xb) - 30, hi = Math.max(xa, xb) + 30;
+      const br = D.el("path", { d: `M${lo} 156 V146 H${hi} V156`, fill: "none", stroke: C.goldSoft, "stroke-width": 3, "stroke-linecap": "round" }, g);
+      const only = K.tag(g, (xa + xb) / 2, 140, L("إلّا", "only"), 15, C.goldSoft);
+      const to = (xa + xb) / 2;
+      const trail = D.el("path", { d: `M${sx} 112 Q${(sx + to) / 2} 82 ${to} 96`, fill: "none", stroke: C.goldSoft, "stroke-width": 2.5, "stroke-dasharray": "5 5", "stroke-linecap": "round", opacity: 0.8 }, g);
+      const rg = ring(g, sx, 112, 1.5);
+      return { g, p, pt, ab: [a, b], abt: [at, bt, or], br, only, rg, to, trail };
     };
-    const p1 = pair(110, L("الزاني", "the fornicator"), L("لا يرضى إلا بزانية أو مشركة", "only a fornicatress or polytheist"));
-    const p2 = pair(300, L("الزانية", "the fornicatress"), L("لا يرضى بها إلا زانٍ أو مشرك", "only a fornicator or polytheist"));
-    // the believers: bright lamps, kept apart by Allah's prohibition
-    const bel = D.g(s);
-    D.lantern(bel, 465, 135, 0.8); D.lantern(bel, 530, 135, 0.8);
-    const belTag = K.tag(s, 497, 186, L("المؤمنون العفيفون", "the chaste believers"), 12.5, C.goldSoft);
-    const link3 = D.el("path", { d: "M334 150 Q392 112 440 140", fill: "none", stroke: "#8f86b0", "stroke-width": 3, "stroke-dasharray": "6 5" }, s);
-    const wall = K.barrier(s, 398, 236, 150);
-    const no = K.mark(s, 398, 128, false, 1.1);
-    const haram = K.pill(s, 410, 228, L("حُرّم ذلك", "forbidden"), { size: 13, color: "#ffb3a6", stroke: C.red, fill: "rgba(60,10,14,.85)" });
+    // mirrored in Arabic so each clause reads in its own direction
+    const m = (x) => (K.isAr() ? 600 - x : x);
+    const s1 = scene(m(130), dimM, L("الزاني", "the fornicator"), m(330), m(440), dimW, L("زانية", "a fornicatress"), L("مشركة", "a polytheist"));
+    const s2 = scene(m(470), dimW, L("الزانية", "the fornicatress"), m(270), m(160), dimM, L("زانٍ", "a fornicator"), L("مشرك", "a polytheist"));
+    // the believers, the barrier of Allah's prohibition, and the one who persists in zina
+    const g3 = D.g(s);
+    const bel = [D.person(g3, 118, 228, 0.86, { kind: "man", color: "#d9ccae" }), D.person(g3, 184, 228, 0.86, { kind: "woman", color: "#4f6f9a", scarf: "#eef0fb" })];
+    const belTag = lab(g3, 151, L("المؤمنون", "the believers"), C.goldSoft);
+    const sin = [D.person(g3, 416, 228, 0.86, dimM), D.person(g3, 482, 228, 0.86, dimW)];
+    const sinTag = lab(g3, 449, L("من أصرّ على الزنى", "who persist in zina"));
+    const wall = K.barrier(s, 300, 232, 118);
+    const rg3 = ring(s, 228, 128, 1.5);
+    const no = K.mark(s, 300, 128, false, 1.1);
+    const haram = K.pill(s, 300, 88, L("حُرِّم ذلك", "forbidden"), { size: 13, color: "#ffb3a6", stroke: C.red, fill: "rgba(60,10,14,.85)" });
+    K.alive(s, bel);
 
+    const play = (sc) => {
+      tl.from([sc.p, sc.pt], { opacity: 0, duration: 0.5 }, "<")
+        .from(sc.rg, { opacity: 0, scale: 0.3, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, "<0.3")
+        .from(sc.ab, { opacity: 0, duration: 0.5, stagger: 0.25 }, ">0.1")
+        .from(sc.abt, { opacity: 0, duration: 0.3, stagger: 0.15 }, "<0.2")
+        .fromTo(sc.br, { opacity: 0 }, { opacity: 1, duration: 0.4 }, ">")
+        .from(sc.only, { opacity: 0, y: 6, duration: 0.3 }, "<");
+      // the ring goes only to that pair
+      K.act(tl, sc.rg, "glide", ">0.1", { path: `M0,0 Q${(sc.to - sc.p._x) / 2},-30 ${sc.to - sc.p._x},-16`, dur: 0.9, dx: sc.to - sc.p._x, dy: -16 });
+      tl.fromTo(sc.trail, { opacity: 0 }, { opacity: 0.8, duration: 0.6 }, "<0.4");
+      K.sparkle(s, tl, sc.to, 96, ">-0.1", { color: C.goldSoft, n: 5 });
+    };
+    s1.p._x = m(130); s2.p._x = m(470);
+    gsap.set([s2.g, g3], { opacity: 0 });
     B(0);
-    tl.from(D.kids(p1.g).slice(0, 2), { opacity: 0, y: -14, duration: 0.5, stagger: 0.2 }, "<")
-      .from(p1.t1, { opacity: 0, duration: 0.3 }, "<")
-      .from(p1.a, { x: -30, duration: 0.9, ease: "power2.out" }, "<")
-      .from(p1.b, { x: 30, duration: 0.9, ease: "power2.out" }, "<")
-      .from(p1.link, { opacity: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, ">-0.1")
-      .from(p1.t2, { opacity: 0, duration: 0.4 }, "<");
+    play(s1);
     B(1);
-    tl.from([p2.a, p2.b], { opacity: 0, y: -14, duration: 0.5, stagger: 0.2 }, "<")
-      .from(p2.t1, { opacity: 0, duration: 0.3 }, "<")
-      .from(p2.a, { x: -30, duration: 0.9, ease: "power2.out" }, "<")
-      .from(p2.b, { x: 30, duration: 0.9, ease: "power2.out" }, "<")
-      .from(p2.link, { opacity: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, ">-0.1")
-      .from(p2.t2, { opacity: 0, duration: 0.4 }, "<");
+    tl.to(s1.g, { opacity: 0, duration: 0.4 }, "<")
+      .set(s2.g, { opacity: 1 }, ">");
+    play(s2);
     B(2);
-    tl.from(D.kids(bel), { opacity: 0, y: -14, duration: 0.5, stagger: 0.2 }, "<")
-      .from(belTag, { opacity: 0, duration: 0.4 }, "<0.3");
-    tl.fromTo(link3, { opacity: 0 }, { opacity: 1, duration: 0.7 }, ">0.1");
-    tl.from(wall, { scaleY: 0, transformOrigin: "50% 100%", duration: 0.5, ease: "back.out(2)" }, "-=0.4");
-    K.pop(tl, no, "<0.3");
-    tl.to(link3, { opacity: 0.25, duration: 0.4 }, "<0.2")
-      .from(haram, { opacity: 0, y: 8, duration: 0.4 }, "<");
-    K.lesson(s, tl, L("لا يُنكَح من أصرّ على الزنى حتى يتوب", "No believer marries one who persists in zina, until they repent"), ">0.2");
+    tl.to(s2.g, { opacity: 0, duration: 0.4 }, "<")
+      .to(g3, { opacity: 1, duration: 0.6 }, ">")
+      .from(rg3, { opacity: 0, scale: 0.3, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, ">0.1");
+    K.act(tl, wall, "popIn", "<0.1");
+    // the ring tries to cross to the other side, hits Allah's barrier and comes back
+    tl.to(rg3, { x: 44, duration: 0.6, ease: "power2.in" }, ">0.2");
+    K.act(tl, wall, "wobble", ">", { deg: 5 });
+    tl.to(rg3, { x: 4, duration: 0.5, ease: "power2.out" }, "<");
+    K.act(tl, no, "popIn", "<0.1", { fy: 0.5 });
+    tl.from(haram, { opacity: 0, y: 8, duration: 0.4 }, "<0.2");
+    K.lesson(s, tl, L("لا يتزوّج المؤمن من أصرّ على الزنى حتى يتوب", "No believer marries one who persists in zina, until they repent"), ">0.2");
   };
 
-  // 24:6–9 — li'an: the husband's five testimonies, then the wife's five. o.step = 1..4 (ayah 6..9)
+  // 24:6–9 — li'an: the husband's five testimonies, then the wife's five. o.step = 1..4 (ayah 6..9).
+  // The husband and the wife stand completely still through all four ayat.
   A.lian = (s, tl, o, ctx) => {
     const step = o.step || 1;
-    D.sky(s, "Night"); D.stars(s, 30, 110, 6 + step); K.ground(s, "#121a3f", 236);
-    const HX = 95, WX = 505;
-    const hus = D.lantern(s, HX, 140, 0.9), wife = D.lantern(s, WX, 140, 0.9);
-    K.tag(s, HX, 182, L("الزوج", "the husband"), 13, C.goldSoft);
-    K.tag(s, WX, 182, L("الزوجة", "the wife"), 13, C.goldSoft);
+    K.backdrop(s, "night", { y: 232, seed: 5 + step });
+    const HX = 104, WX = 496;
+    const hus = D.person(s, HX, 230, 0.88, { kind: "man", color: "#6c7fa8", cap: "#d5dbea" });
+    const wife = D.person(s, WX, 230, 0.88, { kind: "woman", color: "#8a6f9e", scarf: "#e6dcef" });
+    const people = [hus, wife];
+    const pTags = [K.tag(s, HX, 250, L("الزوج", "the husband"), 12.5, C.goldSoft), K.tag(s, WX, 250, L("الزوجة", "the wife"), 12.5, C.goldSoft)];
+    // the oath cards, big and numbered: his on the left half, hers on the right half (they overlap a little)
     const hO = D.g(s), wO = D.g(s);
-    for (let i = 0; i < 5; i++) oath(hO, HX - 64 + i * 32, 214, i + 1, i === 4);
-    for (let i = 0; i < 5; i++) oath(wO, WX - 64 + i * 32, 214, i + 1, i === 4);
-    const hOaths = D.kids(hO), wOaths = D.kids(wO);
-    // which oath cards are already there when this ayah starts
-    const preH = step === 1 ? 0 : step === 2 ? 4 : 5, preW = step <= 2 ? 0 : step === 3 ? 0 : 4;
-    hOaths.forEach((c, i) => i >= preH && c.setAttribute("opacity", 0));
-    wOaths.forEach((c, i) => i >= preW && c.setAttribute("opacity", 0));
-    // a conditional cloud: dashed, it only falls on the one who is lying
-    const condCloud = (x, label, red) => {
-      const c = D.cloud(s, x, 84, 0.55, red ? "#5a1d24" : "#3b2a4a");
-      c.puffs.setAttribute("stroke", red ? "#ff8a80" : "#b09ad6"); c.puffs.setAttribute("stroke-width", 2.5); c.puffs.setAttribute("stroke-dasharray", "6 5");
-      const t = K.pill(s, x + (x < 300 ? 118 : -118), 84, label, { size: 12, color: red ? "#ffb3a6" : "#e7defa", stroke: red ? C.red : "#8f7bb8", fill: "rgba(40,10,20,.85)" });
-      return { c, t };
-    };
-    const say = (x, label, color) => K.pill(s, x, 252, label, { size: 11.5, color: color || C.cream, max: 250 });
-    if (step === 3 || step === 4) {
-      // the punishment that threatened her (lifted by her testimony in ayah 8)
-      var pun = D.cloud(s, WX, 84, 0.55, "#2a1d2e");
-      var punTag = K.pill(s, WX - 118, 84, L("العذاب", "the punishment"), { size: 12, color: "#e7defa", stroke: "#6b648f" });
-      if (step === 4) { pun.setAttribute("opacity", 0); punTag.setAttribute("opacity", 0); }
-    }
+    // numbered in reading order: left to right in English, right to left in Arabic
+    const at = (i) => (K.isAr() ? 4 - i : i) * 31;
+    for (let i = 0; i < 5; i++) oath(hO, 148 + at(i), 208, i + 1, i === 4);
+    for (let i = 0; i < 5; i++) oath(wO, 328 + at(i), 208, i + 1, i === 4);
+    const hC = D.kids(hO), wC = D.kids(wO);
+    const hTag = K.tag(s, 210, 250, L("شهاداته بالله", "his oaths by Allah"), 12, "#f0dfb0");
+    const wTag = K.tag(s, 390, 250, L("شهاداتها بالله", "her oaths by Allah"), 12, "#f0dfb0");
+    // which cards are already there when this ayah starts
+    const preH = [0, 0, 4, 5, 5][step], preW = [0, 0, 0, 0, 4][step];
+    hC.forEach((c, i) => i >= preH && gsap.set(c, { opacity: 0 }));
+    wC.forEach((c, i) => i >= preW && gsap.set(c, { opacity: 0 }));
+    if (!preH) gsap.set(hTag, { opacity: 0 });
+    if (!preW) gsap.set(wTag, { opacity: 0 });
+    const dropCards = (cards, pos, each = 0.45) =>
+      cards.forEach((c, i) => K.act(tl, c, "dropIn", i ? `>${each - 0.98}` : pos, { h: 50 }));
 
     if (step === 1) {
       const B = K.beats(s, tl, ctx, [
@@ -403,137 +470,186 @@
         [10, 14, "the testimony of each is four oaths by Allah"],
         [15, 17, "that he is truthful"],
       ]);
-      const acc = K.darkBubble(s, 200, 104, 90, L("اتهام", "accusation"));
-      const arr = D.arrow(s, 230, 140, 0, "#8f7bb8");
-      const slots = D.g(s);
-      for (let i = 0; i < 4; i++) K.witnessSlot(slots, 228 + i * 48, 140, i + 1, 0.75);
-      const xs = D.g(s);
-      for (let i = 0; i < 4; i++) K.mark(xs, 228 + i * 48, 140, false, 0.7);
-      const self = D.el("path", { d: `M${HX + 26} 120 Q${HX + 70} 90 ${HX + 40} 158 Q${HX + 30} 170 ${HX + 20} 160`, fill: "none", stroke: C.gold, "stroke-width": 2.5, "stroke-dasharray": "5 4" }, s);
-      const selfTag = K.pill(s, 300, 112, L("لا شاهد إلا نفسه", "his only witness is himself"), { size: 12.5, color: C.goldSoft });
-      const truth = say(HX + 20, L("أشهد بالله إني لصادق", "I swear by Allah I am truthful"));
+      const rg = ring(s, 300, 108, 1.3);
+      const rgTag = K.tag(s, 300, 166, L("زوجان", "a married couple"), 13, C.goldSoft);
+      const acc = K.darkBubble(s, 190, 104, 100, L("اتهام!", "Accusation!"));
+      const arrow = D.arrow(s, 170, 192, 0, "#b6a3e0");
+      const slots = [0, 1, 2, 3].map((i) => witnessFigure(s, 222 + i * 52, 198, i + 1));
+      const xs = [0, 1, 2, 3].map((i) => K.mark(s, 222 + i * 52, 182, false, 0.6));
+      const self = K.pill(s, 262, 112, L("لا شاهد له إلا نفسه", "his only witness is himself"), { size: 12.5, color: C.goldSoft });
+      const selfLine = D.el("path", { d: "M172 120 Q140 126 124 144", fill: "none", stroke: C.goldSoft, "stroke-width": 2, "stroke-dasharray": "4 4", "stroke-linecap": "round" }, s);
+      const four = K.tag(s, 210, 174, L("أربع شهادات بالله", "four oaths by Allah"), 13, C.goldSoft);
+      const say = speech(s, 250, 146, L("أشهد بالله إني لمن الصادقين", "By Allah, I am telling the truth"), -1);
       B(0);
-      tl.from([hus, wife], { opacity: 0, duration: 0.5 }, "<")
-        .from(acc, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(2)" }, "<0.2")
-        .fromTo(arr, { opacity: 0, x: 0 }, { opacity: 1, x: 200, duration: 1, ease: "power1.in" })
-        .to(arr, { opacity: 0, duration: 0.3 });
+      tl.from(people, { opacity: 0, duration: 0.6, stagger: 0.2 }, "<")
+        .from(pTags, { opacity: 0, duration: 0.3 }, "<0.3")
+        .from(rg, { opacity: 0, scale: 0.3, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, "<")
+        .from(rgTag, { opacity: 0, duration: 0.3 }, "<0.2");
+      K.act(tl, acc, "popIn", ">0.1", { fy: 1 });
+      K.act(tl, acc, "puffUp", ">", { to: 1.15 });
+      tl.fromTo(arrow, { opacity: 0 }, { opacity: 1, duration: 0.1 }, ">-0.1")
+        .to(arrow, { x: 230, duration: 0.8, ease: "power1.in" }, "<");
+      K.speedLines(s, tl, 380, 192, "<0.4", { dir: 1 });
+      tl.to(arrow, { opacity: 0, duration: 0.3 }, ">");
       B(1);
-      tl.to(acc, { opacity: 0, duration: 0.3 }, "<")
-        .from(D.kids(slots), { opacity: 0, y: 10, stagger: 0.2, duration: 0.35 }, "<")
-        .from(D.kids(xs), { opacity: 0, scale: 0.3, transformOrigin: "50% 50%", stagger: 0.2, duration: 0.3, ease: "back.out(2)" }, ">0.1")
-        .to([slots, xs], { opacity: 0.18, duration: 0.4 }, ">0.3");
-      tl.fromTo(self, { opacity: 0 }, { opacity: 1, duration: 0.6 }, "<");
-      tl.from(selfTag, { opacity: 0, y: 8, duration: 0.4 }, "<0.3");
+      tl.to([acc, rg, rgTag], { opacity: 0, duration: 0.3 }, "<")
+        .from(slots, { opacity: 0, duration: 0.4, stagger: 0.25 }, "<0.2");
+      xs.forEach((x, i) => K.act(tl, x, "dropIn", i ? ">0.1" : ">0.2", { h: 36 }));
+      tl.to(slots.concat(xs), { opacity: 0.4, duration: 0.4 }, ">0.3")
+        .from(self, { opacity: 0, y: 8, duration: 0.4 }, "<")
+        .fromTo(selfLine, { opacity: 0 }, { opacity: 1, duration: 0.4 }, "<0.2");
       B(2);
-      tl.to(selfTag, { opacity: 0, duration: 0.3 }, "<")
-        .to(hOaths.slice(0, 4), { opacity: 1, duration: 0.01 }, "<")
-        .from(hOaths.slice(0, 4), { y: -60, scale: 0.4, transformOrigin: "50% 50%", stagger: 0.45, duration: 0.45, ease: "back.out(1.6)" }, "<");
+      tl.to([self, selfLine].concat(slots, xs), { opacity: 0, duration: 0.3 }, "<")
+        .to(hTag, { opacity: 1, duration: 0.3 }, "<0.2")
+        .from(four, { opacity: 0, duration: 0.3 }, "<");
+      dropCards(hC.slice(0, 4), "<0.1");
       B(3);
-      tl.from(truth, { opacity: 0, y: 8, duration: 0.5 }, "<")
-        .to(hus, { scale: 1.12, transformOrigin: "50% 50%", duration: 0.4, yoyo: true, repeat: 1 }, "<");
+      tl.to(four, { opacity: 0, duration: 0.3 }, "<");
+      K.act(tl, say, "popIn", "<0.1", { fy: 1 });
+      tl.to(hC.slice(0, 4), { filter: "drop-shadow(0 0 4px #ffd36b)", duration: 0.4, stagger: 0.1 }, ">0.1");
+      K.lesson(s, tl, L("وهذا يُسمّى اللِّعان", "This is called li'an"), ">0.2");
     } else if (step === 2) {
       const B = K.beats(s, tl, ctx, [
         [1, 1, "And the fifth"],
         [2, 5, "that Allah's curse be upon him"],
         [6, 9, "if he is among the liars"],
       ]);
-      const cl = condCloud(HX, L("لعنة الله", "Allah's curse"), true);
-      const ifLie = say(HX + 30, L("إن كان من الكاذبين", "only if he is lying"), "#ffb3a6");
+      const fifth = K.tag(s, K.isAr() ? 156 : 272, 176, L("الخامسة", "the fifth"), 14, "#ffb3a6");
+      const cl = condCloud(s, 142, 104, L("لعنة الله", "Allah's curse"));
+      const say = speech(s, 300, 146, L("لعنة الله عليّ…", "Allah's curse be upon me…"), -1);
+      const cond = K.pill(s, 334, 104, L("إن كان من الكاذبين", "only if he is lying"), { size: 13, color: "#ffd0c6", stroke: "#ffb3a6", fill: "rgba(70,12,20,.92)" });
+      K.alive(s, cl);
       B(0);
-      tl.to(hOaths[4], { opacity: 1, duration: 0.01 }, "<")
-        .from(hOaths[4], { y: -60, scale: 1.8, transformOrigin: "50% 50%", duration: 0.6, ease: "back.out(1.6)" }, "<");
+      tl.from(people.concat(pTags), { opacity: 0, duration: 0.4 }, "<");
+      K.act(tl, hC[4], "dropIn", "<0.2", { h: 60 });
+      K.puff(s, tl, K.isAr() ? 148 : 272, 230, ">-0.3", { color: "#ffb3a6", n: 5, spread: 16 });
+      tl.from(fifth, { opacity: 0, y: 6, duration: 0.3 }, "<");
       B(1);
-      tl.from(cl.c, { opacity: 0, y: -20, duration: 0.8 }, "<")
-        .from(cl.t, { opacity: 0, duration: 0.4 }, "<0.3");
+      tl.to(fifth, { opacity: 0, duration: 0.3 }, "<")
+        .from(cl, { opacity: 0, y: -14, duration: 0.7 }, "<0.1");
+      K.act(tl, say, "popIn", ">-0.2", { fy: 1 });
       B(2);
-      tl.from(ifLie, { opacity: 0, y: 8, duration: 0.5 }, "<")
-        .to(cl.c, { y: 10, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, "<0.2");
+      tl.from(cond, { opacity: 0, y: 8, duration: 0.4 }, "<0.1")
+        .to(cl, { scale: 1.06, transformOrigin: "50% 50%", duration: 0.4, yoyo: true, repeat: 1, ease: "sine.inOut" }, ">");
     } else if (step === 3) {
       const B = K.beats(s, tl, ctx, [
         [1, 3, "The punishment is averted from her"],
         [4, 8, "if she testifies four times by Allah"],
         [9, 11, "that he is among the liars"],
       ]);
-      const liar = say(WX - 20, L("أشهد بالله إنه لكاذب", "I swear by Allah he is lying"));
+      const pun = condCloud(s, 458, 104, L("العذاب", "the punishment"), GREY, false);
+      const four = K.tag(s, 390, 174, L("أربع شهادات بالله", "four oaths by Allah"), 13, C.goldSoft);
+      const say = speech(s, 300, 146, L("أشهد بالله إنه لمن الكاذبين", "By Allah, he is lying"), 1);
+      const shd = D.shield(s, 458, 104, 0.75);
+      const safe = K.tag(s, 458, 150, L("دُفع عنها", "averted"), 14, "#bff5ec");
+      K.alive(s, pun);
       B(0);
-      tl.from([pun, punTag], { opacity: 0, y: -20, duration: 0.7 }, "<")
-        .to(pun, { y: 18, duration: 0.8, ease: "power1.in" })
-        .to(wife, { opacity: 0.6, duration: 0.5 }, "<");
+      tl.from(people.concat(pTags, hC, hTag), { opacity: 0, duration: 0.4 }, "<")
+        .from(pun, { opacity: 0, y: -20, duration: 0.8 }, "<0.2");
       B(1);
-      tl.to(wOaths.slice(0, 4), { opacity: 1, duration: 0.01 }, "<")
-        .from(wOaths.slice(0, 4), { y: -60, scale: 0.4, transformOrigin: "50% 50%", stagger: 0.45, duration: 0.45, ease: "back.out(1.6)" }, "<")
-        .to(pun, { y: -10, duration: 1.8, ease: "power1.out" }, "<")
-        .to(wife, { opacity: 1, duration: 0.6 }, "<0.8");
+      tl.to(wTag, { opacity: 1, duration: 0.3 }, "<")
+        .from(four, { opacity: 0, duration: 0.3 }, "<");
+      // each oath she gives pushes the cloud of punishment a little further away
+      wC.slice(0, 4).forEach((c, i) => {
+        K.act(tl, c, "dropIn", i ? ">-0.53" : "<0.1", { h: 50 });
+        tl.to(pun, { y: -3 * (i + 1), opacity: 1 - 0.13 * (i + 1), duration: 0.4 }, "<0.3");
+      });
       B(2);
-      tl.from(liar, { opacity: 0, y: 8, duration: 0.5 }, "<")
-        .to([pun, punTag], { y: -40, opacity: 0, duration: 1 }, "<0.3");
+      tl.to(four, { opacity: 0, duration: 0.3 }, "<");
+      K.act(tl, say, "popIn", "<0.1", { fy: 1 });
+      tl.to(pun, { y: -20, opacity: 0, duration: 0.8, ease: "power1.in" }, ">0.2");
+      K.act(tl, shd, "popIn", ">-0.2", { fy: 0.5 });
+      tl.from(safe, { opacity: 0, duration: 0.4 }, "<0.2");
+      K.lesson(s, tl, L("شهاداتها تدفع عنها العذاب", "Her oaths avert the punishment from her"), ">0.1");
     } else {
       const B = K.beats(s, tl, ctx, [
         [1, 5, "And the fifth: that Allah's wrath be upon her"],
         [6, 9, "if he is among the truthful"],
       ]);
-      const cl = condCloud(WX, L("غضب الله", "Allah's wrath"), true);
-      const ifTrue = say(WX - 30, L("إن كان من الصادقين", "only if he is truthful"), "#ffb3a6");
-      const sep = D.el("path", { d: "M300 70 V236", stroke: C.gold, "stroke-width": 2.5, "stroke-dasharray": "7 6" }, s);
+      const fifth = K.tag(s, K.isAr() ? 336 : 436, 176, L("الخامسة", "the fifth"), 14, "#ffb3a6");
+      const cl = condCloud(s, 458, 104, L("غضب الله", "Allah's wrath"));
+      const say = speech(s, 300, 146, L("غضب الله عليّ…", "Allah's wrath be upon me…"), 1);
+      const cond = K.pill(s, 266, 104, L("إن كان من الصادقين", "only if he is truthful"), { size: 13, color: "#ffd0c6", stroke: "#ffb3a6", fill: "rgba(70,12,20,.92)" });
+      const rg = ring(s, 300, 112, 1.3);
+      const sep = D.el("path", { d: "M300 150 V232", stroke: C.gold, "stroke-width": 2.5, "stroke-dasharray": "7 6" }, s);
+      K.alive(s, cl);
+      gsap.set(rg, { opacity: 0 });
       B(0);
-      tl.to(wOaths[4], { opacity: 1, duration: 0.01 }, "<")
-        .from(wOaths[4], { y: -60, scale: 1.8, transformOrigin: "50% 50%", duration: 0.6, ease: "back.out(1.6)" }, "<")
-        .from(cl.c, { opacity: 0, y: -20, duration: 0.8 }, ">0.1")
-        .from(cl.t, { opacity: 0, duration: 0.4 }, "<0.3");
+      tl.from(people.concat(pTags, hC, hTag, wC.slice(0, 4), wTag), { opacity: 0, duration: 0.4 }, "<");
+      K.act(tl, wC[4], "dropIn", "<0.2", { h: 60 });
+      K.puff(s, tl, K.isAr() ? 328 : 452, 230, ">-0.3", { color: "#ffb3a6", n: 5, spread: 16 });
+      tl.from(fifth, { opacity: 0, y: 6, duration: 0.3 }, "<")
+        .from(cl, { opacity: 0, y: -14, duration: 0.7 }, ">0.2");
+      K.act(tl, say, "popIn", ">-0.2", { fy: 1 });
       B(1);
-      tl.from(ifTrue, { opacity: 0, y: 8, duration: 0.5 }, "<")
-        .to(cl.c, { y: 10, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, "<0.2");
-      tl.fromTo(sep, { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.9 }, ">0.2");
-      tl.to([hus], { x: -20, duration: 1 }, "<")
-        .to([wife], { x: 20, duration: 1 }, "<");
+      tl.to(fifth, { opacity: 0, duration: 0.3 }, "<")
+        .from(cond, { opacity: 0, y: 8, duration: 0.4 }, "<0.1");
+      // then the marriage ends: the ring splits and a line is drawn between them
+      tl.to([say, cond, cl], { opacity: 0, duration: 0.4 }, ">1.2")
+        .to(rg, { opacity: 1, duration: 0.4 }, ">")
+        .to(rg.halfL, { x: -14, rotation: -20, transformOrigin: "50% 50%", duration: 0.6, ease: "power2.out" }, ">0.2")
+        .to(rg.halfR, { x: 14, rotation: 20, transformOrigin: "50% 50%", duration: 0.6, ease: "power2.out" }, "<")
+        .fromTo(sep, { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.8 }, "<0.1");
       K.lesson(s, tl, L("ثم يُفرَّق بين الزوجين", "Then the husband and wife are separated"), ">0.1");
     }
   };
 
   // 24:10 — the favour and mercy in this law; Allah accepts repentance and is Wise
   A.mercyLaw = (s, tl, o, ctx) => {
-    D.sky(s, "Night"); D.stars(s, 40, 130, 11); K.ground(s, "#141b40", 240);
+    K.backdrop(s, "night", { y: 232, seed: 10 });
     const B = K.beats(s, tl, ctx, [
       [1, 5, "Were it not for Allah's favour upon you and His mercy…"],
       [6, 8, "and that Allah accepts repentance"],
       [9, 9, "and is Wise"],
     ]);
+    // the homes, sheltered by Allah's favour and mercy from hardship
     const town = D.g(s);
-    [[95, 240], [185, 240]].forEach(([x, y]) => D.house(town, x, y, 0.8, { dome: x === 185 }));
-    const storm = D.cloud(s, 140, 82, 0.85, "#2a1d2e");
-    const stormTag = K.tag(s, 300, 86, L("ما دعا به الكاذب على نفسه", "what the liar called upon himself"), 10.5, "#cdbfe0");
-    const canopy = D.el("path", { d: "M40 236 Q40 128 140 122 Q240 128 240 236", fill: "rgba(246,223,164,.08)", stroke: C.gold, "stroke-width": 3 }, s);
-    const mercyTag = K.pill(s, 140, 146, L("فضل الله ورحمته", "Allah's favour and mercy"), { size: 12, color: C.goldSoft });
+    [[114, 232], [192, 232]].forEach(([x, y], i) => D.house(town, x, y, 0.68, { dome: i === 1 }));
+    const storm = condCloud(s, 153, 104, L("الحرج والمشقة", "hardship"), GREY, false);
+    const canopy = D.el("path", { d: "M74 232 Q74 138 153 132 Q232 138 232 232", fill: "rgba(246,223,164,.1)", stroke: C.gold, "stroke-width": 3.5 }, s);
+    const mercyTag = K.pill(s, 153, 154, L("فضل الله ورحمته", "His favour and mercy"), { size: 12.5, color: C.goldSoft, stroke: C.gold });
     const rain = D.g(s);
-    for (let i = 0; i < 12; i++) D.el("line", { x1: 60 + i * 15, y1: 160 + (i % 3) * 10, x2: 57 + i * 15, y2: 170 + (i % 3) * 10, stroke: C.goldSoft, "stroke-width": 2, "stroke-linecap": "round", opacity: 0 }, rain);
-    // repentance: a small light walks away, turns, and comes back home
-    const path = D.el("path", { d: "M200 230 H330 Q372 230 372 200 Q372 170 330 170 H215", fill: "none", stroke: C.teal, "stroke-width": 2.5, "stroke-dasharray": "5 5", opacity: 0.8 }, s);
-    const walker = K.dot(s, 200, 230, 6, C.teal);
-    const tawTag = K.pill(s, 400, 140, L("التوّاب يقبل من رجع", "He accepts whoever returns"), { size: 12, color: C.teal, stroke: C.teal });
-    // wisdom: the scale of His law
-    const bal = D.balance(s, 500, 236, 0.75);
-    const wiseTag = K.tag(s, 500, 258, L("حكيم في شرعه", "Wise in His law"), 13, C.goldSoft);
+    for (let i = 0; i < 10; i++) D.el("line", { x1: 86 + i * 15, y1: 160 + (i % 3) * 8, x2: 94 + i * 15, y2: 170 + (i % 3) * 8, stroke: C.goldSoft, "stroke-width": 2, "stroke-linecap": "round", opacity: 0 }, rain);
+    // repentance: a man who did wrong turns to Allah; the door opens and light falls on him
+    const man = D.person(s, 380, 230, 0.86, { kind: "man", color: "#7d7290", cap: "#c9c0d8" });
+    const door = K.litArch(s, 486, 232, 56, 96, 0.95);
+    const bm = K.beam(s, 380, 70, 232, 26, 110, 0.3);
+    const tawTag = K.pill(s, 396, 96, L("التوّاب يقبل من رجع إليه", "He accepts whoever turns back"), { size: 13, color: C.teal, stroke: C.teal });
+    // wisdom: a big balanced scale of His law, between the homes and the man
+    const bal = D.balance(s, 300, 152, 0.64);
+    const wiseTag = K.pill(s, 296, 176, L("حكيم في شرعه", "Wise in His law"), { size: 14, color: C.goldSoft, stroke: C.gold });
+    K.alive(s, storm);
 
+    gsap.set(door.glow, { opacity: 0 });
+    gsap.set(man.head, { rotation: 22, y: 5, transformOrigin: "50% 100%" });
     B(0);
     tl.from(D.kids(town), { opacity: 0, duration: 0.5 }, "<")
-      .from([storm, stormTag], { opacity: 0, y: -20, duration: 0.8 }, "<0.2")
-      .to(storm, { y: 22, duration: 0.8, ease: "power1.in" })
-      .fromTo(canopy, { opacity: 0, scaleY: 0, transformOrigin: "50% 100%" }, { opacity: 1, scaleY: 1, duration: 0.6, ease: "back.out(1.6)" }, "-=0.3")
-      .to(storm, { y: -6, duration: 0.6, ease: "power2.out" })
+      .from(storm, { opacity: 0, y: -8, duration: 0.7 }, "<0.2")
+      .to(storm, { y: 12, duration: 0.7, ease: "power1.in" }, ">")
+      .fromTo(canopy, { opacity: 0, scaleY: 0, transformOrigin: "50% 100%" }, { opacity: 1, scaleY: 1, duration: 0.5, ease: "back.out(1.6)" }, "-=0.45")
+      .to(storm, { y: -4, duration: 0.6, ease: "power2.out" }, ">")
       .from(mercyTag, { opacity: 0, duration: 0.4 }, "<")
       .to(rain.children, { opacity: 0.9, duration: 0.2, stagger: 0.05 }, "<")
-      .to(rain.children, { y: 50, duration: 0.9, stagger: 0.05, ease: "none" }, "<")
+      .to(rain.children, { y: 40, duration: 0.9, stagger: 0.05, ease: "none" }, "<")
       .to(rain.children, { opacity: 0, duration: 0.2, stagger: 0.05 }, "<0.7")
       .to(D.kids(town).map((h) => h.win), { opacity: 1, duration: 0.4, stagger: 0.2 }, "<");
     B(1);
-    tl.fromTo(path, { opacity: 0 }, { opacity: 0.8, duration: 0.6 }, "<")
-      .to(walker, { keyframes: [{ x: 130, y: 0, duration: 0.8 }, { x: 172, y: -30, duration: 0.6 }, { x: 130, y: -60, duration: 0.6 }, { x: 15, y: -60, duration: 0.7 }, { x: 2, y: -23, duration: 0.5 }], ease: "none" }, "<")
-      .from(tawTag, { opacity: 0, y: 8, duration: 0.4 }, "<0.8")
-      .to(walker, { scale: 1.6, transformOrigin: "50% 50%", duration: 0.3, yoyo: true, repeat: 1 })
-      .to(D.kids(town)[1].win, { opacity: 1, fill: "#bff5ec", duration: 0.4 }, "<");
+    tl.from([man, door], { opacity: 0, duration: 0.5 }, "<")
+      .to(door.glow, { opacity: 0.85, duration: 0.6 }, ">0.2")
+      .fromTo(bm, { opacity: 0 }, { opacity: 1, duration: 0.7 }, "<")
+      .from(tawTag, { opacity: 0, y: 8, duration: 0.4 }, "<0.2");
+    K.act(tl, man, "lift", ">0.2");
+    tl.to(man.robe, { fill: "#a9bfd8", duration: 0.7 }, "<");
+    K.sparkle(s, tl, 380, 120, "<0.2", { color: C.teal });
     B(2);
-    tl.from(bal, { opacity: 0, y: 20, duration: 0.6 }, "<")
-      .fromTo(bal.beam, { rotation: -8, svgOrigin: "0 0" }, { rotation: 0, svgOrigin: "0 0", duration: 1.2, ease: "elastic.out(1,0.5)" }, "<0.3")
-      .from(wiseTag, { opacity: 0, duration: 0.4 }, "<");
+    tl.to([tawTag, storm], { opacity: 0, duration: 0.3 }, "<")
+      .to(bm, { opacity: 0.4, duration: 0.3 }, "<")
+      .from(bal, { opacity: 0, y: -10, duration: 0.5 }, "<0.2")
+      .fromTo(bal.beam, { rotation: -10, svgOrigin: "0 0" }, { rotation: 0, svgOrigin: "0 0", duration: 1.2, ease: "elastic.out(1,0.5)" }, "<0.2")
+      .from(wiseTag, { opacity: 0, duration: 0.4 }, "<0.2");
+    K.lesson(s, tl, L("في شرع الله رحمة وحكمة", "Allah's law is full of mercy and wisdom"), ">0.1");
   };
+
+  // designed for the taller frame: everything important stays within x 60…540
+  A.revelation.tall = A.pureMatch.tall = A.repent.tall = A.lian.tall = A.mercyLaw.tall = true;
 })();

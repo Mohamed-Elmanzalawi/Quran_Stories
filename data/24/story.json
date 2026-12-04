@@ -161,8 +161,8 @@
   "ayat": {
     "1": {
       "anim": "revelation",
-      "caption_ar": "شعاع من النور ينزل بصفحات على المصحف: السورة منزلة من عند الله. الشريط والختم يعنيان أن أحكامها واجبة، والآيات المضيئة واضحة، ثم تضيء نوافذ البيوت حين يتذكر الناس ويعملون بها.",
-      "caption_en": "A beam of light brings pages down onto the open book: the surah is sent down by Allah. The band and seal mean its rulings are binding, the glowing cards are its clear verses, and the town's windows light up as people remember and act on them.",
+      "caption_ar": "ينزل نور من السماء وتهبط الصفحات على المصحف المفتوح: السورة منزلة من عند الله. ويُختم عليها بأن أحكامها واجبة، وتخرج منها بطاقات هي آياتها البينات، ثم يقترب رجل وامرأة وتضيء البيوت حين يتذكر الناس ويعملون بها.",
+      "caption_en": "Light falls from above and pages come down onto the open book: the surah is sent down by Allah. A seal stamps its rulings as binding, three cards rise as its clear verses, and a man and a woman come near as the homes light up, remembering and acting on them.",
       "simple_ar": "هذه سورة عظيمة أنزلها الله، وأوجب العمل بأحكامها، وجعل فيها آيات واضحات لعلنا نتذكر ونعمل بها.",
       "simple_en": "This is a great surah that Allah sent down and made its rulings binding. He put clear verses in it so that we remember and act on them.",
       "reviewed": false
@@ -177,8 +177,8 @@
     },
     "3": {
       "anim": "pureMatch",
-      "caption_ar": "المصابيح الخافتة المربوطة ببعضها تمثل الزاني لا يرضى إلا بزانية أو مشركة، والزانية كذلك. والمصابيح المضيئة هم المؤمنون العفيفون، والحاجز يعني أن هذا النكاح حرام عليهم حتى يتوب صاحبه.",
-      "caption_en": "The dim lamps chained together show that one who persists in zina accepts only someone like them or a polytheist. The bright lamps are the chaste believers, and the barrier shows that such a marriage is forbidden to them until the person repents.",
+      "caption_ar": "يذهب خاتم الزواج من الزاني المُصِرّ إلى زانية أو مشركة فقط، ومن الزانية إلى زانٍ أو مشرك فقط. وبين المؤمنين والمؤمنات ومن أصرّ على الزنى حاجزٌ من الله: هذا النكاح محرّم على المؤمنين.",
+      "caption_en": "The ring of marriage goes from a man who persists in zina only to a fornicatress or a polytheist, and from such a woman only to a fornicator or a polytheist. Between the believing men and women and those who persist in zina stands Allah's barrier: such a marriage is forbidden to the believers.",
       "simple_ar": "الزاني لا يرضى إلا بالزواج من زانية أو مشركة، والزانية كذلك، أما العفيفون فلا يرضون بذلك. وقد حرّم الله على المؤمنين الزواج من الزاني أو الزانية حتى يتوبا.",
       "simple_en": "A fornicator is only content to marry a fornicator or an idolater, and the same goes for a female fornicator; chaste people do not accept that. Allah forbade believers from marrying such a person until they repent.",
       "reviewed": false
@@ -193,8 +193,8 @@
     },
     "5": {
       "anim": "repent",
-      "caption_ar": "دمعة الندم، ثم يرجع صاحب الاتهام عن قوله فيتحول إلى نور، وتنبت الأزهار حين يصلح عمله، ويغسل مطر الرحمة البقع السوداء، وينفتح باب المغفرة.",
-      "caption_en": "A tear of regret; the accuser takes his words back and turns into a light. Flowers grow as he mends his ways, a rain of mercy washes the dark stains away, and the door of forgiveness opens.",
+      "caption_ar": "يطأطئ القاذف رأسه ندمًا ويسحب كلمة الاتهام. وتتحول البقع المظلمة حوله إلى أزهار حين يصلح عمله، ثم ينزل عليه النور وينفتح باب المغفرة والرحمة.",
+      "caption_en": "The man who accused bows his head in regret and his words of accusation are taken back. The dark marks around him turn into flowers as he mends his ways, then light falls on him and the door of forgiveness and mercy opens.",
       "simple_ar": "إلا من تاب من هذا الاتهام وندم وأصلح عمله، فإن الله يغفر له ويرحمه.",
       "simple_en": "Except those who repent of the accusation, regret it and mend their ways — Allah forgives them and has mercy on them.",
       "reviewed": false
@@ -204,8 +204,8 @@
       "opts": {
         "step": 1
       },
-      "caption_ar": "المصباح الأيسر هو الزوج والأيمن هو الزوجة. يتهمها ولا شاهد معه إلا نفسه، فيشهد أربع شهادات بالله أنه صادق، وكل بطاقة شهادة منها.",
-      "caption_en": "The left lamp is the husband and the right lamp the wife. He accuses her with no witness but himself, so he swears four times by Allah that he is truthful; each card is one of these testimonies.",
+      "caption_ar": "يتّهم الزوج زوجته ولا يأتي أحد من الشهود الأربعة، فلا شاهد له إلا نفسه. فيشهد أربع شهادات بالله، وهي البطاقات الأربع، أنه من الصادقين. وهذا يُسمّى اللعان.",
+      "caption_en": "A husband accuses his wife, but none of the four witnesses comes: his only witness is himself. So he gives four testimonies by Allah, the four cards, saying he is telling the truth. This is called li'an.",
       "simple_ar": "إذا اتّهم الزوج زوجته بالزنا ولم يكن له شاهد إلا نفسه، فإنه يشهد أمام القاضي أربع مرات بالله أنه صادق في اتهامه. وهذا يُسمّى «اللِّعان».",
       "simple_en": "If a husband accuses his wife of adultery and has no witness but himself, he swears by Allah four times before the judge that he is telling the truth. This procedure is called li'an.",
       "reviewed": false
@@ -215,8 +215,8 @@
       "opts": {
         "step": 2
       },
-      "caption_ar": "البطاقة الخامسة الحمراء يدعو فيها الزوج على نفسه بلعنة الله، والسحابة المنقطة تعني أنها لا تقع عليه إلا إن كان كاذبًا.",
-      "caption_en": "In the fifth, red card the husband calls Allah's curse upon himself; the dashed cloud means it falls on him only if he is lying.",
+      "caption_ar": "البطاقة الخامسة الحمراء: يدعو الزوج على نفسه بلعنة الله، والسحابة المنقطة تعني أنها لا تقع عليه إلا إن كان من الكاذبين.",
+      "caption_en": "The fifth, red card: the husband calls Allah's curse upon himself. The dashed cloud shows it falls on him only if he is lying.",
       "simple_ar": "وفي المرة الخامسة يقول: إن لعنة الله عليه إن كان من الكاذبين.",
       "simple_en": "In the fifth oath he says that Allah's curse be upon him if he is one of the liars.",
       "reviewed": false
@@ -226,8 +226,8 @@
       "opts": {
         "step": 3
       },
-      "caption_ar": "سحابة العقوبة تقترب من الزوجة، فإذا شهدت أربع شهادات بالله أن زوجها كاذب ارتفعت عنها العقوبة.",
-      "caption_en": "The cloud of punishment comes over the wife; when she swears four times by Allah that her husband is lying, the punishment is lifted from her.",
+      "caption_ar": "سحابة العذاب فوق الزوجة، ومع كل شهادة من شهاداتها الأربع بالله أن زوجها كاذب تبتعد السحابة حتى تزول عنها وتصبح في أمان.",
+      "caption_en": "The cloud of punishment hangs over the wife. With each of her four testimonies by Allah that her husband is lying, it moves further away, until it is gone and she is protected.",
       "simple_ar": "وتُدفع العقوبة عن الزوجة إذا شهدت هي أيضًا أربع مرات بالله أن زوجها كاذب في اتهامه.",
       "simple_en": "The punishment is lifted from the wife if she, too, swears by Allah four times that her husband is lying.",
       "reviewed": false
@@ -237,16 +237,16 @@
       "opts": {
         "step": 4
       },
-      "caption_ar": "في شهادتها الخامسة تدعو على نفسها بغضب الله إن كان زوجها صادقًا، ثم يُرسم خط فاصل ويتباعد المصباحان: يُفرَّق بين الزوجين.",
-      "caption_en": "In her fifth testimony she calls Allah's wrath upon herself if her husband is truthful; then a dividing line is drawn and the two lamps move apart: the couple are separated.",
+      "caption_ar": "في بطاقتها الخامسة الحمراء تدعو الزوجة على نفسها بغضب الله إن كان زوجها من الصادقين. ثم ينقسم الخاتم ويُرسم خط بينهما: يُفرَّق بين الزوجين.",
+      "caption_en": "In her fifth, red card the wife calls Allah's wrath upon herself if her husband is truthful. Then the ring splits and a line is drawn between them: the husband and wife are separated.",
       "simple_ar": "وفي المرة الخامسة تقول: إن غضب الله عليها إن كان زوجها من الصادقين. وبعد ذلك يُفرَّق بينهما، وحسابُ الكاذب منهما على الله.",
       "simple_en": "In the fifth oath she says that Allah's wrath be upon her if her husband is truthful. After that the two are separated, and the liar among them must answer to Allah.",
       "reviewed": false
     },
     "10": {
       "anim": "mercyLaw",
-      "caption_ar": "القبة الذهبية هي فضل الله ورحمته بهذا التشريع، تحجب عن البيوت ما دعا به الكاذب على نفسه. والنور الذي يعود إلى بيته يرمز إلى أن الله يقبل توبة من رجع، والميزان إلى حكمته في شرعه.",
-      "caption_en": "The golden dome is Allah's favour and mercy in this law, holding back from the homes what the liar called upon himself. The light that returns home shows Allah accepting whoever repents, and the scale is His wisdom in His law.",
+      "caption_ar": "قبة ذهبية من فضل الله ورحمته تحمي البيوت من سحابة الحرج والمشقة. ورجل أخطأ يطأطئ رأسه ويرجع إلى الله، فينزل عليه النور وينفتح الباب: الله يقبل التوبة. والميزان الكبير المعتدل هو حكمته في شرعه.",
+      "caption_en": "A golden dome of Allah's favour and mercy shelters the homes from the cloud of hardship. A man who did wrong bows his head and turns back, and light falls on him as the door opens: Allah accepts repentance. The big balanced scale is His wisdom in His law.",
       "simple_ar": "لولا فضل الله عليكم ورحمته بهذا الحكم الذي يستر ويحفظ البيوت، لعاجل الكاذبَ بما دعا به على نفسه. والله يقبل توبة التائبين، وهو حكيم في تشريعه.",
       "simple_en": "Were it not for Allah's grace and mercy in giving this ruling, which protects families, He would have hastened upon the liar what they called upon themselves. Allah accepts repentance and is Wise in His law.",
       "reviewed": false
