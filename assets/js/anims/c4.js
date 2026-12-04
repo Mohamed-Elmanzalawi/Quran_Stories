@@ -3,8 +3,6 @@
 (function () {
   const { A } = ANIMS;
   const K = AK, { C, L } = K;
-  // keep the clause pill above everything drawn after it (darkness overlays, clouds…)
-  const front = (s) => { const b = s.querySelector(":scope > .beats"); if (b) s.appendChild(b); };
 
   // a plain glowing sun disk (no rays)
   function sunDisk(p, x, y, r = 18, color = "#ffe08a") {
@@ -21,12 +19,6 @@
     D.el("circle", { r: 9, fill: "#3a2a1a" }, pupil);
     D.el("circle", { cx: -3, cy: -3, r: 2.5, fill: "#fff" }, pupil);
     grp.pupil = pupil;
-    return grp;
-  }
-  function cup(p, x, y, s = 1) {
-    const grp = D.place(p, x, y, s), G = grp.inner;
-    D.el("path", { d: "M-14 -22 H14 L10 6 Q0 10 -10 6 Z", fill: "#a77d4a", stroke: "#5a3b22", "stroke-width": 1.5 }, G);
-    D.el("ellipse", { cx: 0, cy: -22, rx: 14, ry: 3.5, fill: "#3a2512" }, G);
     return grp;
   }
   function stall(p, x, y) {
@@ -76,51 +68,60 @@
     // light over the heavens and the earth
     const heavens = D.el("rect", { x: -20, y: -20, width: 640, height: 200, fill: C.goldSoft, opacity: 0 }, s);
     const earth = D.el("rect", { x: -20, y: 222, width: 640, height: 100, fill: C.goldSoft, opacity: 0 }, s);
-    const hTag = K.tag(s, 470, 92, L("السماوات", "the heavens"), 14, C.goldSoft);
-    const eTag = K.tag(s, 330, 262, L("الأرض", "the earth"), 14, C.goldSoft);
+    // light pours down over everything (falling light only: no circle, no rays)
+    const pour = K.beam(s, 300, 62, 236, 380, 640, 0.42);
+    // the earth: homes and trees that the light reaches, their windows lighting up
+    const land = D.g(s);
+    const homes = [[128, 0.62], [472, 0.62]].map(([x, sc]) => D.house(land, x, 234, sc));
+    [[222, 0.6], [378, 0.6]].forEach(([x, sc]) => D.tree(land, x, 234, sc));
+    const hTag = K.pill(s, 300, 108, L("نورُ السماوات", "the light of the heavens"), { size: 14, color: C.goldSoft });
+    const eTag = K.pill(s, 300, 262, L("ونورُ الأرض", "and of the earth"), { size: 14, color: C.goldSoft });
     // the wall with its niche
     const wall = D.el("rect", { x: 76, y: 34, width: 188, height: 212, rx: 6, fill: "#2b2140", stroke: D.OUT, "stroke-width": 2 }, s);
     const nicheD = "M122 236 V114 Q122 74 170 58 Q218 74 218 114 V236 Z";
     const niche = D.el("path", { d: nicheD, fill: "#0d0a18" }, s);
     const nicheLine = D.el("path", { d: nicheD, fill: "none", stroke: C.gold, "stroke-width": 2.5 }, s);
-    const nTag = K.tag(s, 170, 212, L("مشكاة: كوّة في الجدار", "a niche in the wall"), 11, C.goldSoft);
+    const nTag = K.tag(s, 170, 212, L("مشكاة: كوّة في الجدار", "a niche in the wall"), 12, C.goldSoft);
     // the light layers that will pour down in the niche
     const beamOil = K.beam(s, 170, 140, 236, 30, 92, 0.28);
     const beamFire = K.beam(s, 170, 140, 236, 14, 52, 0.36, "#fff6dc");
     const lamp = mishkatLamp(s, 170, 128, 1);
     const lTag = K.tag(s, 170, 172, L("مصباح", "a lamp"), 12, C.cream);
     const gTag = K.tag(s, 170, 186, L("في زجاجة", "in glass"), 12, C.cream);
-    const sTag = K.pill(s, 246, 112, L("كأنها كوكب دُرّي", "like a pearly star"), { size: 11, color: "#fffbe8" });
+    const sTag = K.pill(s, 236, 112, L("كأنها كوكب دُرّي", "like a pearly star"), { size: 12, color: "#fffbe8" });
     // the olive tree, the sun that reaches it all day
-    const tree = D.tree(s, 440, 234, 0.8, "olive");
-    const tTag = K.tag(s, 440, 252, L("زيتونة مباركة", "a blessed olive tree"), 12, "#dfe8b0");
-    const sun = D.place(s, 360, 150);
+    const tree = D.tree(s, 400, 234, 0.8, "olive");
+    const tTag = K.tag(s, 400, 250, L("زيتونة مباركة", "a blessed olive tree"), 12, "#dfe8b0");
+    const sun = D.place(s, 320, 150);
     D.glow(sun.inner, 0, 0, 40, "Gold", 0.8);
     D.el("circle", { r: 13, fill: "#ffd36b", stroke: D.OUT, "stroke-width": 1.2 }, sun.inner);
-    const east = K.pill(s, 362, 176, L("لا شرقية", "not of the east"), { size: 11 });
-    const west = K.pill(s, 520, 176, L("ولا غربية", "nor of the west"), { size: 11 });
+    const east = K.pill(s, 322, 210, L("لا شرقية", "not of the east"), { size: 12 });
+    const west = K.pill(s, 478, 210, L("ولا غربية", "nor of the west"), { size: 12 });
     // oil glowing by itself; then the flame lights it
-    const oTag = K.pill(s, 170, 186, L("زيتها يكاد يضيء بلا نار", "its oil almost glows by itself"), { size: 10.5 });
-    const loTag = K.tag(s, 248, 150, L("نور الزيت", "light of the oil"), 11, C.goldSoft);
-    const lfTag = K.tag(s, 248, 132, L("نور النار", "light of the flame"), 11, "#fff6dc");
+    const oTag = K.pill(s, 170, 186, L("زيتها يكاد يضيء بلا نار", "its oil almost glows by itself"), { size: 12 });
+    const loTag = K.tag(s, 248, 150, L("نور الزيت", "light of the oil"), 12, C.goldSoft);
+    const lfTag = K.tag(s, 248, 132, L("نور النار", "light of the flame"), 12, "#fff6dc");
     // guidance: a path of light to a home
-    const home = D.house(s, 548, 234, 0.62);
-    const path = "M206 232 C 300 214, 380 250, 528 232";
+    const home = D.house(s, 500, 234, 0.62);
+    const path = "M206 232 C 290 214, 370 250, 478 232";
     const pathLine = D.el("path", { d: path, fill: "none", stroke: C.goldSoft, "stroke-width": 2.5, "stroke-dasharray": "2 7", "stroke-linecap": "round" }, s);
-    const walker = D.lantern(s, 206, 222, 0.32);
-    const guide = K.tag(s, 380, 210, L("يهدي الله لنوره من يشاء", "guided to His light"), 12, C.goldSoft);
+    const walker = D.lantern(s, 206, 220, 0.44);
+    const guide = K.tag(s, 430, 108, L("يهدي الله لنوره من يشاء", "guided to His light"), 12, C.goldSoft);
     K.alive(s, tree, walker);
 
     gsap.set([wall, niche, nicheLine, tree, home, pathLine, sun], { opacity: 0 });
     B(0);
-    tl.to(heavens, { opacity: 0.16, duration: 1.1, ease: "sine.out" }, "<")
+    tl.from(pour, { opacity: 0, duration: 1.2, ease: "sine.out" }, "<")
+      .to(heavens, { opacity: 0.22, duration: 1.1, ease: "sine.out" }, "<")
       .from(hTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.3");
-    K.sparkle(s, tl, 470, 70, "<0.2", { n: 9, r: 80 });
-    tl.to(earth, { opacity: 0.12, duration: 1, ease: "sine.out" }, "<0.4")
-      .from(eTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.3")
-      .to([heavens, earth], { opacity: 0.05, duration: 1 }, ">0.5")
-      .to([hTag, eTag], { opacity: 0, duration: 0.5 }, "<");
+    K.sparkle(s, tl, 300, 150, "<0.2", { n: 9, r: 90 });
+    tl.from(land, { opacity: 0.35, duration: 0.8 }, "<0.3")
+      .to(earth, { opacity: 0.16, duration: 1, ease: "sine.out" }, "<")
+      .to(homes.map((h) => h.win), { opacity: 1, duration: 0.4, stagger: 0.25 }, "<0.3")
+      .from(eTag, { opacity: 0, y: 8, duration: 0.5 }, "<");
     B(1);
+    tl.to([heavens, earth], { opacity: 0.05, duration: 1 }, "<")
+      .to([hTag, eTag, pour, land], { opacity: 0, duration: 0.4 }, "<");
     tl.to([wall, niche], { opacity: 1, duration: 0.6 }, "<")
       .to(nicheLine, { opacity: 1, duration: 0.1 }, "<");
     D.drawIn(tl, nicheLine, 1, "<");
@@ -143,16 +144,16 @@
     K.sparkle(s, tl, 170, 128, "<0.2", { n: 10, r: 40, color: "#fffbe8" });
     B(4);
     tl.to([sTag, nTag], { opacity: 0, duration: 0.3 }, "<");
-    K.camera(tl, s, { x: 450, y: 150, zoom: 1.45 }, "<", 1.2);
+    K.camera(tl, s, { x: 400, y: 165, zoom: 1.45 }, "<", 1.2);
     tl.to(tree, { opacity: 1, duration: 0.01 }, "<");
     K.act(tl, tree, "popIn", "<0.3");
     tl.from(tTag, { opacity: 0, duration: 0.4 }, ">-0.2");
     tl.to(sun, { opacity: 1, duration: 0.3 }, ">");
     K.act(tl, east, "popIn", "<", { fy: 0.5 });
-    K.act(tl, sun, "glide", "<", { path: "M0,0 Q80,-150 160,0", dur: 2.4, dx: 160 });
+    K.act(tl, sun, "glide", "<", { path: "M0,0 Q80,-70 160,0", dur: 2.4, dx: 160 });
     K.act(tl, west, "popIn", ">-0.4", { fy: 0.5 });
     tl.to(tree.fruits, { fill: "#c9b13a", duration: 0.5 }, "<");
-    K.sparkle(s, tl, 440, 140, "<", { color: "#dfe8b0" });
+    K.sparkle(s, tl, 400, 140, "<", { color: "#dfe8b0" });
     B(5);
     tl.to([east, west, tTag, sun], { opacity: 0, duration: 0.3 }, "<");
     K.camera(tl, s, { x: 170, y: 140, zoom: 2.1 }, "<", 1.1);
@@ -176,68 +177,125 @@
     tl.to([home, pathLine], { opacity: 1, duration: 0.5 }, "<0.4");
     D.drawIn(tl, pathLine, 1, "<");
     K.act(tl, walker, "popIn", ">-0.3");
-    K.act(tl, walker, "glide", ">", { path: "M0,0 C94,-18 174,18 322,0", dur: 2.2, dx: 322 });
+    K.act(tl, walker, "glide", ">", { path: "M0,0 C84,-18 164,18 272,0", dur: 2.2, dx: 272 });
     tl.from(guide, { opacity: 0, duration: 0.4 }, "<0.5")
       .to(home.win, { opacity: 1, duration: 0.4 }, ">-0.2");
     K.act(tl, walker, "cheer", ">", { h: 18 });
-    K.sparkle(s, tl, 557, 200, "<");
+    K.sparkle(s, tl, 513, 200, "<");
     B(8);
     tl.to(heavens, { opacity: 0.1, duration: 1 }, "<");
     K.lesson(s, tl, L("مثلٌ لنور الإيمان والقرآن في قلب المؤمن", "A parable of the light of faith and the Quran in a believer's heart"), "<0.3");
   };
 
-  // ---------- 24:36 — the mosques, morning and evening ----------
+  A.lightVerse.tall = true;
+
+  // ---- local helpers for ayat 36–40 ----
+  const MEN = [["#d9ccae", "#f4ecd8"], ["#b8d0c8", "#eef4f1"], ["#e0c38c", "#fff6dc"], ["#cdb8d8", "#f1ebf5"], ["#9db0cf", "#e9eef8"], ["#c9a98a", "#f4ecd8"]];
+  const man = (p, x, y, sc, i) => D.person(p, x, y, sc, { kind: "man", color: MEN[i % MEN.length][0], cap: MEN[i % MEN.length][1] });
+  // hands raised calmly (takbir, du'a, gratitude) and lowered again
+  const raise = (tl, ps, pos, deg = 150, dur = 0.9) =>
+    tl.to(ps.map((p) => p.armL), { rotation: deg, transformOrigin: "50% 6%", duration: dur, ease: "sine.inOut" }, pos)
+      .to(ps.map((p) => p.armR), { rotation: -deg, transformOrigin: "50% 6%", duration: dur, ease: "sine.inOut" }, "<");
+  const lower = (tl, ps, pos, dur = 0.7) => tl.to(ps.flatMap((p) => [p.armL, p.armR]), { rotation: 0, duration: dur, ease: "sine.inOut" }, pos);
+
+  // a mosque with three open arches, so the people inside are seen. Base at (x, y).
+  // Rig: walls, dome, minaret, lits (the warm inside of each arch), lamps (one lantern per arch)
+  function mosqueHall(p, x, y) {
+    const grp = D.place(p, x, y), G = grp.inner;
+    const minaret = D.g(G);
+    D.el("rect", { x: 160, y: -142, width: 18, height: 142, fill: "#e6d6b4", stroke: D.OUT, "stroke-width": 1.5 }, minaret);
+    D.el("rect", { x: 155, y: -112, width: 28, height: 7, rx: 2, fill: "#c9a06a", stroke: D.OUT, "stroke-width": 1.2 }, minaret);
+    D.el("path", { d: "M157 -142 L169 -164 L181 -142 Z", fill: "#3f7a6a", stroke: D.OUT, "stroke-width": 1.3 }, minaret);
+    D.el("path", { d: "M166 -130 V-122 Q169 -126 172 -122 V-130 Z", fill: "#3a2a1a" }, minaret);
+    const dome = D.g(G);
+    D.el("rect", { x: -40, y: -116, width: 80, height: 10, fill: "#e6d6b4", stroke: D.OUT, "stroke-width": 1.3 }, dome);
+    D.el("path", { d: "M-50 -114 Q-54 -150 0 -158 Q54 -150 50 -114 Z", fill: "#3f7a6a", stroke: D.OUT, "stroke-width": 1.6 }, dome);
+    D.el("path", { d: "M-34 -124 Q-34 -144 -10 -151", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", fill: "none", opacity: 0.3 }, dome);
+    D.el("path", { d: "M-3 -170 A 5 5 0 1 0 4 -162 A 4 4 0 1 1 -3 -170 Z", fill: C.gold }, dome);
+    D.el("line", { x1: 0, y1: -158, x2: 0, y2: -163, stroke: C.gold, "stroke-width": 2 }, dome);
+    const walls = D.g(G);
+    D.el("rect", { x: -150, y: -100, width: 300, height: 100, fill: "#efe2c4", stroke: D.OUT, "stroke-width": 1.8 }, walls);
+    D.el("rect", { x: 104, y: -99, width: 45, height: 98, fill: "#d9c49c", opacity: 0.6 }, walls);
+    D.el("rect", { x: -156, y: -108, width: 312, height: 10, rx: 2, fill: "#c9a06a", stroke: D.OUT, "stroke-width": 1.4 }, walls);
+    const lits = [], lamps = [];
+    [-95, 0, 95].forEach((cx) => {
+      const d = `M${cx - 33} 0 V-54 Q${cx - 33} -84 ${cx} -90 Q${cx + 33} -84 ${cx + 33} -54 V0 Z`;
+      D.el("path", { d, fill: "#2e2338" }, walls);
+      lits.push(D.el("path", { d, fill: "#ffe3a0", opacity: 0 }, walls));
+      D.el("path", { d, fill: "none", stroke: "#a77d4a", "stroke-width": 4 }, walls);
+      D.el("path", { d, fill: "none", stroke: D.OUT, "stroke-width": 1.4 }, walls);
+    });
+    [-95, 0, 95].forEach((cx) => {
+      const l = D.lantern(walls, cx, -66, 0.26);
+      l.halo.setAttribute("opacity", 0); l.flame.setAttribute("opacity", 0.25);
+      lamps.push(l);
+    });
+    Object.assign(grp, { walls, dome, minaret, lits, lamps });
+    return grp;
+  }
+
+  // ---------- 24:36 — the mosques, where His name is remembered morning and evening ----------
   A.mosques = (s, tl, o, ctx) => {
-    D.sky(s, "Dawn");
-    const day = D.sky(s, "Day");
-    const dusk = D.sky(s, "Dusk");
+    const bd = K.backdrop(s, "dawn", { y: 232, seed: 36 });
+    // the morning and evening skies wait under the land layers
+    const day = D.sky(s, "Day"), dusk = D.sky(s, "Dusk");
+    s.insertBefore(day, bd.far); s.insertBefore(dusk, bd.far);
     gsap.set([day, dusk], { opacity: 0 });
-    const sunM = sunDisk(s, 70, 150, 16);
-    const sunE = sunDisk(s, 530, 110, 16, "#ffb070");
-    K.ground(s, "#141024", 250);
+    const sunM = sunDisk(s, 104, 150, 15, "#fff1b0");
+    const sunE = sunDisk(s, 500, 150, 15, "#ffb070");
+    s.insertBefore(sunM.parentNode, bd.far); s.insertBefore(sunE.parentNode, bd.far);
     const B = K.beats(s, tl, ctx, [
       [1, 6, "In houses which Allah ordered to be raised"],
       [7, 9, "and His name to be remembered in them,"],
       [10, 12, "He is glorified in them"],
       [13, 14, "in the mornings and the evenings."],
     ]);
-    const bm = K.beam(s, 300, 54, 160, 20, 140, 0.25);
-    const m = D.mosque(s, 290, 250, 1.25);
-    const mTag = K.pill(s, 300, 272, L("المساجد", "the mosques"), { size: 13, color: C.goldSoft });
-    const name = K.pill(s, 120, 100, L("يُذكر فيها اسم الله", "Allah's name is remembered"), { size: 12.5, color: C.goldSoft, max: 210 });
-    const motes = D.g(s);
-    for (let i = 0; i < 10; i++) K.dot(motes, 230 + (i % 5) * 30, 214, 2.6);
-    const tas = K.pill(s, 480, 100, L("التسبيح", "glorification"), { size: 12.5, color: C.goldSoft });
-    const mTagM = K.tag(s, 70, 186, L("الغدو", "morning"), 13, "#fff1c4");
-    const mTagE = K.tag(s, 530, 146, L("الآصال", "evening"), 13, "#ffd9a0");
-
-    front(s);
+    const m = mosqueHall(s, 300, 232);
+    const mTag = K.pill(s, 300, 256, L("بيوت الله: المساجد", "the houses of Allah: the mosques"), { size: 12.5, color: C.goldSoft });
+    // men standing calmly inside, two in each arch
+    const men = [-111, -79, -16, 16, 79, 111].map((dx, i) => man(s, 300 + dx, 230, 0.56, i));
+    const name = K.pill(s, 158, 98, L("يُذكر فيها اسم الله", "Allah's name is remembered"), { size: 12, color: C.goldSoft, max: 176 });
+    const tas = K.pill(s, 158, 98, L("سبحان الله", "Glory be to Allah"), { size: 12.5, color: C.goldSoft });
+    const tM = K.tag(s, 104, 190, L("صباحًا", "morning"), 12, "#fff6d6");
+    const tE = K.tag(s, 500, 190, L("مساءً", "evening"), 12, "#ffe0b8");
+    K.alive(s, men, m.lamps);
 
     B(0);
-    tl.from(m, { y: 130, duration: 1.3, ease: "power2.out" }, "<")
-      .from(mTag, { opacity: 0, duration: 0.4 }, ">-0.3");
+    // the house of Allah is raised: walls go up, then the dome and the minaret
+    tl.from(m.walls, { scaleY: 0, transformOrigin: "50% 100%", duration: 1.1, ease: "power2.out" }, "<");
+    tl.from(m.minaret, { scaleY: 0, transformOrigin: "50% 100%", duration: 0.8, ease: "power2.out" }, ">-0.3");
+    K.act(tl, m.dome, "popIn", "<0.2");
+    tl.from(mTag, { opacity: 0, y: 6, duration: 0.4 }, ">-0.2");
     B(1);
-    tl.from(bm, { opacity: 0, duration: 0.8 }, "<")
-      .to(D.kids(m.windows), { opacity: 1, duration: 0.4, stagger: 0.25 }, "<0.2")
-      .from(name, { opacity: 0, y: 6, duration: 0.4 }, "<0.4");
+    // the lamps are lit inside and the men stand in remembrance
+    tl.to(m.lits, { opacity: 0.75, duration: 0.6, stagger: 0.2 }, "<")
+      .to(m.lamps.map((l) => l.halo), { opacity: 0.7, duration: 0.5, stagger: 0.2 }, "<")
+      .to(m.lamps.map((l) => l.flame), { opacity: 1, duration: 0.3, stagger: 0.2 }, "<")
+      .from(men, { opacity: 0, duration: 0.5, stagger: 0.12 }, "<0.3")
+      .from(name, { opacity: 0, y: 6, duration: 0.4 }, ">-0.3");
     B(2);
-    tl.from(tas, { opacity: 0, y: 6, duration: 0.4 }, "<")
-      .fromTo(D.kids(motes), { opacity: 0, y: 0 }, { opacity: 1, y: -60, duration: 1.2, stagger: { each: 0.12, repeat: 1 }, ease: "sine.out" }, "<")
-      .to(D.kids(motes), { opacity: 0, duration: 0.4 }, ">-0.3");
+    // glorification: hands raised calmly, soft light rises out of the arches
+    tl.to(name, { opacity: 0, duration: 0.3 }, "<");
+    raise(tl, men, "<0.1");
+    tl.from(tas, { opacity: 0, y: 6, duration: 0.4 }, "<0.3");
+    [205, 300, 395].forEach((x, i) => K.sparkle(s, tl, x, 150, i ? "<0.2" : ">-0.3", { n: 6, r: 30, color: C.goldSoft }));
+    lower(tl, men, ">0.2");
     B(3);
-    tl.to([name, tas], { opacity: 0, duration: 0.3 }, "<")
+    // the morning: the sky turns to day and the sun rises on the left…
+    tl.to(tas, { opacity: 0, duration: 0.3 }, "<")
       .to(day, { opacity: 1, duration: 0.8 }, "<")
       .from(sunM, { opacity: 0, y: 40, duration: 0.9 }, "<")
-      .from(mTagM, { opacity: 0, duration: 0.3 }, ">-0.2")
-      .to(dusk, { opacity: 1, duration: 1.2 }, ">0.6")
-      .to([sunM, mTagM], { opacity: 0, duration: 0.6 }, "<")
+      .from(tM, { opacity: 0, duration: 0.3 }, ">-0.2");
+    // …and the evening: dusk comes and the sun sets on the right
+    tl.to(dusk, { opacity: 1, duration: 1.1 }, ">0.5")
+      .to([sunM, tM], { opacity: 0, duration: 0.6 }, "<")
       .from(sunE, { opacity: 0, y: -30, duration: 1 }, "<0.3")
-      .from(mTagE, { opacity: 0, duration: 0.3 }, ">-0.2");
+      .from(tE, { opacity: 0, duration: 0.3 }, ">-0.2");
   };
 
-  // ---------- 24:37 — not distracted by trade ----------
+  // ---------- 24:37 — men whom trade does not distract ----------
   A.tradeVsPrayer = (s, tl, o, ctx) => {
-    D.sky(s, "Day"); K.ground(s, "#7a6a3c", 245);
+    K.backdrop(s, "day", { y: 232, seed: 37 });
     const B = K.beats(s, tl, ctx, [
       [1, 6, "Men whom neither trade nor sale distracts"],
       [7, 9, "from remembering Allah,"],
@@ -245,102 +303,129 @@
       [12, 13, "and giving zakah."],
       [14, 19, "They fear a Day when hearts and eyes will turn about."],
     ]);
-    const st1 = stall(s, 80, 245), st2 = stall(s, 180, 245);
-    const tTrade = K.tag(s, 80, 266, L("تجارة", "trade"), 13, "#fff1c4");
-    const tSale = K.tag(s, 180, 266, L("بيع", "sale"), 13, "#fff1c4");
-    const m = D.mosque(s, 470, 245, 1);
-    const lights = D.g(s);
-    [70, 100, 170, 200].forEach((x) => D.lantern(lights, x, 158, 0.38));
-    const path = D.el("path", { d: "M200 150 Q320 80 440 170", stroke: C.gold, "stroke-width": 3, fill: "none", "stroke-dasharray": "2 9", "stroke-linecap": "round" }, s);
-    const dhikr = K.pill(s, 320, 92, L("ذكر الله", "remembering Allah"), { size: 13, color: "#3a2512", fill: "#f4dcae", stroke: "#8a6a44" });
-    const salah = K.pill(s, 470, 268, L("الصلاة", "prayer"), { size: 13, color: C.goldSoft });
-    const bw = K.bowl(s, 300, 236, 0.8);
-    const zk = K.tag(s, 300, 268, L("الزكاة لمستحقيها", "zakah to those in need"), 12, "#fff1c4");
+    // the market on the left, the mosque on the right, the men between them
+    const st1 = stall(s, 120, 232), st2 = stall(s, 208, 232);
+    const tTrade = K.tag(s, 120, 250, L("تجارة", "trade"), 13, "#3a2512");
+    const tSale = K.tag(s, 208, 250, L("بيع", "sale"), 13, "#3a2512");
+    const call = D.bubble(s, 166, 108, 100, L("تعالَ اشترِ!", "Come and buy!"), { size: 13, fill: "#6b4a2a", stroke: "#e0b070", color: "#fff1c4" });
+    const msq = D.mosque(s, 446, 232, 0.8, "#2c4a5e");
+    const beam = K.beam(s, 320, 66, 232, 30, 160, 0.3);
+    const men = [280, 320, 360].map((x, i) => man(s, x, 230, 0.76, i));
+    const calm = K.pill(s, 320, 142, L("لا تُلهيهم", "not distracted"), { size: 12, color: "#dff5d0", stroke: C.teal });
+    const no = K.mark(s, 250, 118, false, 1);
+    const dhikr = K.pill(s, 320, 98, L("ذكر الله", "remembering Allah"), { size: 13, color: C.goldSoft });
+    const salah = K.pill(s, 446, 92, L("إقام الصلاة", "establishing prayer"), { size: 12.5, color: C.goldSoft });
+    const bw = K.bowl(s, 212, 236, 0.62);
+    const zk = K.pill(s, 212, 258, L("الزكاة لمستحقيها", "zakah to those in need"), { size: 12, color: "#fff1c4", fill: "rgba(58,37,18,.85)", stroke: "#e0b070" });
     const zc = D.g(s);
-    for (let i = 0; i < 3; i++) D.coin(zc, 160 + i * 20, 197, 6);
+    for (let i = 0; i < 3; i++) D.coin(zc, 262, 206, 7);
     const shade = D.el("rect", { x: -20, y: -20, width: 640, height: 340, fill: "#0a0d22", opacity: 0 }, s);
-    const hrt = D.heart(s, 240, 150, 1.3, C.rose);
-    const eye = eyeOpen(s, 360, 150, 1.3);
-    const day = K.pill(s, 300, 222, L("يوم القيامة", "the Day of Judgment"), { size: 14, color: "#ffd0c8", stroke: C.red });
-
-    front(s);
+    const hrt = D.heart(s, 236, 104, 1.1, C.rose);
+    const eye = eyeOpen(s, 404, 104, 1);
+    const day = K.pill(s, 320, 142, L("يومٌ تتقلّب فيه القلوب والأبصار", "the Day hearts and eyes turn about"), { size: 12, color: "#ffd0c8", stroke: C.red });
+    K.alive(s, men);
 
     B(0);
-    tl.from([st1, st2], { opacity: 0, y: 20, stagger: 0.2, duration: 0.5 }, "<")
+    tl.from([st1, st2], { opacity: 0, y: 16, stagger: 0.2, duration: 0.5 }, "<")
       .from([tTrade, tSale], { opacity: 0, duration: 0.3 }, ">-0.2")
-      .from(m, { opacity: 0, duration: 0.5 }, "<")
-      .from(D.kids(lights), { opacity: 0, duration: 0.4, stagger: 0.1 }, ">");
+      .from(msq, { opacity: 0, duration: 0.5 }, "<");
+    tl.from(men, { opacity: 0, duration: 0.5, stagger: 0.15 }, "<0.2");
+    // the market calls… the men stay where they are
+    K.act(tl, call, "popIn", ">", { fy: 1 });
+    K.act(tl, call, "puffUp", ">", { to: 1.12 });
+    K.act(tl, no, "popIn", ">", { fy: 0.5 });
+    tl.from(calm, { opacity: 0, y: 6, duration: 0.4 }, "<0.1");
     B(1);
-    tl.from(path, { opacity: 0, duration: 0.4 }, "<")
-      .from(dhikr, { opacity: 0, y: 6, duration: 0.4 }, "<0.2")
-      .to([st1, st2], { opacity: 0.45, duration: 0.6 }, "<")
-      .to(D.kids(lights), { keyframes: [{ x: (i) => 220 - [70, 100, 170, 200][i] + 60, y: -50, duration: 0.9 }, { x: (i) => 410 - [70, 100, 170, 200][i] + i * 14, y: 40, duration: 0.9 }], stagger: 0.25, ease: "sine.inOut" }, "<0.2");
+    // trade is set aside; light falls on the men who remember Allah
+    tl.to([st1, st2, tTrade, tSale, call, no], { opacity: 0.3, duration: 0.6 }, "<")
+      .to(calm, { opacity: 0, duration: 0.3 }, "<")
+      .from(beam, { opacity: 0, scaleY: 0, transformOrigin: "50% 0%", duration: 0.8 }, "<0.2")
+      .from(dhikr, { opacity: 0, y: 6, duration: 0.4 }, "<0.3");
     B(2);
-    tl.to(D.kids(m.windows), { opacity: 1, duration: 0.4, stagger: 0.12 }, "<")
-      .from(salah, { opacity: 0, y: 6, duration: 0.4 }, "<0.3");
+    // prayer: the mosque lights up and the men raise their hands for the takbir
+    tl.to(dhikr, { opacity: 0, duration: 0.3 }, "<")
+      .to(D.kids(msq.windows), { opacity: 1, duration: 0.4, stagger: 0.12 }, "<");
+    raise(tl, men, "<0.1", 150, 0.8);
+    tl.from(salah, { opacity: 0, y: 6, duration: 0.4 }, "<0.3");
+    lower(tl, men, ">1.2", 0.9);
     B(3);
+    // zakah: the first man holds out his hand and the coins go to the bowl of those in need
     tl.from(bw, { opacity: 0, duration: 0.4 }, "<")
-      .from(D.kids(zc), { opacity: 0, duration: 0.2 }, "<")
-      .to(D.kids(zc), { x: (i) => 300 - (160 + i * 20), y: 26, duration: 0.9, stagger: 0.15, ease: "power1.inOut" }, ">")
+      .to([tTrade, tSale], { opacity: 0, duration: 0.3 }, "<");
+    K.act(tl, men[0], "point", "<", { side: -1, deg: 55, hold: 2.4 });
+    tl.fromTo(D.kids(zc), { opacity: 0 }, { opacity: 1, duration: 0.15, stagger: 0.18 }, "<0.4")
+      .to(D.kids(zc), { keyframes: [{ x: -26, y: -14, duration: 0.3 }, { x: -50, y: 18, duration: 0.35 }], ease: "sine.inOut", stagger: 0.18 }, "<")
       .from(zk, { opacity: 0, duration: 0.3 }, ">-0.2");
     B(4);
-    tl.to(shade, { opacity: 0.8, duration: 0.6 }, "<")
-      .to([dhikr, zk, salah], { opacity: 0, duration: 0.3 }, "<")
-      .from([hrt, eye, day], { opacity: 0, duration: 0.5 }, "<0.3")
-      .to(hrt, { scaleX: -1, transformOrigin: "50% 50%", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, ">")
+    // they fear the Day: the scene darkens, heart and eye turn about; heads bow
+    tl.to(shade, { opacity: 0.55, duration: 0.6 }, "<")
+      .to([salah, zk, call, no], { opacity: 0, duration: 0.3 }, "<")
+      .to(beam, { opacity: 0.3, duration: 0.6 }, "<");
+    K.act(tl, hrt, "popIn", "<0.3", { fy: 0.5 });
+    K.act(tl, eye, "popIn", "<0.1", { fy: 0.5 });
+    tl.from(day, { opacity: 0, y: 6, duration: 0.4 }, "<0.2");
+    men.forEach((p, i) => K.act(tl, p, "droop", i ? "<0.1" : "<", { deg: i === 2 ? -12 : 12 }));
+    tl.to(hrt, { scaleX: -1, transformOrigin: "50% 50%", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, ">-0.4")
       .to(eye.pupil, { keyframes: [{ x: -12, duration: 0.3 }, { x: 12, duration: 0.5 }, { x: -12, duration: 0.5 }, { x: 0, duration: 0.3 }] }, "<");
+    K.lesson(s, tl, L("لا يشغلهم البيع والشراء عن ذكر الله", "Buying and selling do not keep them from Allah"), ">0.1");
   };
 
-  // ---------- 24:38 — reward and bounty without measure ----------
+  // ---------- 24:38 — reward, more, and provision without measure ----------
   A.reward = (s, tl, o, ctx) => {
-    D.sky(s, "Night"); D.stars(s, 40, 260, 21); K.ground(s, "#141b40", 250);
+    K.backdrop(s, "night", { y: 232, seed: 38 });
     const B = K.beats(s, tl, ctx, [
       [1, 5, "That Allah may reward them for the best of what they did"],
       [6, 8, "and give them more from His bounty."],
       [9, 14, "Allah provides for whom He wills without measure."],
     ]);
+    const p = man(s, 104, 230, 0.86, 0);
     const deeds = D.g(s);
     [L("صلاة", "prayer"), L("زكاة", "charity"), L("ذكر", "remembrance")].forEach((w, i) =>
-      K.pill(deeds, 120, 110 + i * 40, w, { size: 13, color: "#3a2512", fill: "#f4dcae", stroke: C.gold, min: 110 }));
-    const dTag = K.tag(s, 120, 226, L("أحسن ما عملوا", "their best deeds"), 13, C.goldSoft);
-    const arrow = D.arrow(s, 230, 160, 0, C.gold);
-    const gb = K.giftBox(s, 330, 240, 1.4);
-    const gGlow = D.glow(s, 330, 180, 50, "Gold", 0);
+      K.pill(deeds, 192, 114 + i * 34, w, { size: 13, color: "#3a2512", fill: "#f4dcae", stroke: C.gold, min: 104 }));
+    const dTag = K.tag(s, 192, 92, L("أحسن ما عملوا", "their best deeds"), 12, C.goldSoft);
+    const arrow = D.arrow(s, 286, 148, 0, C.gold);
+    const gGlow = D.glow(s, 362, 190, 54, "Gold", 0);
+    const gb = K.giftBox(s, 362, 232, 1.4);
+    const gTag = K.tag(s, 362, 252, L("الجزاء", "the reward"), 12, C.goldSoft);
     const more = D.g(s);
-    let k = 0;
-    [1, 2, 4, 8].forEach((n, row) => { for (let i = 0; i < n; i++) D.coin(more, 420 + ((k++ % 5) * 24), 220 - Math.floor((k - 1) / 5) * 22, 9); });
-    const mTag = K.tag(s, 470, 104, L("يزيدهم من فضله", "more from His bounty"), 13, C.goldSoft);
+    for (let k = 0; k < 15; k++) D.coin(more, 430 + (k % 5) * 20 + (Math.floor(k / 5) % 2) * 11, 222 - Math.floor(k / 5) * 18, 9);
+    const mTag = K.tag(s, 471, 152, L("يزيدهم من فضله", "more from His bounty"), 12, C.goldSoft);
     const rain = D.g(s);
-    for (let i = 0; i < 26; i++) D.coin(rain, 20 + i * 22.5, -20 - (i % 4) * 18, 7);
-    const num = D.text(s, 300, 112, "0", 30, C.goldSoft);
-    const beyond = K.pill(s, 300, 104, L("بغير حساب", "beyond any count"), { size: 18, color: C.gold, stroke: C.gold });
-
-    front(s);
+    for (let i = 0; i < 22; i++) D.coin(rain, 84 + i * 20.5, -20 - (i % 4) * 18, 6.5);
+    const num = D.text(s, 334, 102, "0", 30, C.goldSoft);
+    const beyond = K.pill(s, 334, 92, L("بغير حساب", "without measure"), { size: 18, color: C.gold, stroke: C.gold });
+    K.alive(s, p);
 
     B(0);
-    tl.from(D.kids(deeds), { opacity: 0, x: -20, stagger: 0.25, duration: 0.4 }, "<")
+    tl.from(p, { opacity: 0, duration: 0.5 }, "<")
+      .from(D.kids(deeds), { opacity: 0, x: -14, stagger: 0.25, duration: 0.4 }, "<0.2")
       .from(dTag, { opacity: 0, duration: 0.3 }, ">")
-      .from(arrow, { opacity: 0, x: -30, duration: 0.6 }, ">")
-      .from(gb, { opacity: 0, y: 10, duration: 0.5 }, ">")
-      .to(gb.lid, { y: -24, rotation: -18, transformOrigin: "0% 100%", duration: 0.5, ease: "back.out(2)" }, ">0.2")
+      .from(arrow, { opacity: 0, x: -24, duration: 0.5 }, ">");
+    K.act(tl, gb, "dropIn", ">", { h: 60 });
+    tl.from(gTag, { opacity: 0, duration: 0.3 }, ">-0.2")
+      .to(gb.lid, { y: -22, rotation: -18, transformOrigin: "0% 100%", duration: 0.5, ease: "back.out(2)" }, ">0.1")
       .to(gGlow, { opacity: 1, duration: 0.5 }, "<");
+    K.sparkle(s, tl, 362, 186, "<0.1", { n: 8, r: 36 });
     B(1);
-    const rows = [[0], [1, 2], [3, 4, 5, 6], [7, 8, 9, 10, 11, 12, 13, 14]];
-    rows.forEach((r, i) => tl.from(r.map((j) => D.kids(more)[j]), { opacity: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, i ? ">0.15" : "<"));
+    // more and more from His bounty: the pile grows row by row
+    const rows = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14]];
+    rows.forEach((r, i) => tl.from(r.map((j) => D.kids(more)[j]), { opacity: 0, scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.06, ease: "back.out(2)" }, i ? ">0.05" : "<0.1"));
     tl.from(mTag, { opacity: 0, duration: 0.3 }, "<");
     B(2);
-    tl.from(num, { opacity: 0, duration: 0.2 }, "<")
-      .fromTo(D.kids(rain), { y: 0, opacity: 1 }, { y: 420, duration: 2.4, stagger: { each: 0.06, from: "random" }, ease: "none" }, "<");
-    K.counter(tl, num, 9999, "<", 1.6);
-    tl.to(num, { opacity: 0, duration: 0.2 }, ">")
-      .from(beyond, { opacity: 0, scale: 0.5, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(2)" }, "<");
+    // provision without measure: it keeps falling and the count cannot keep up
+    tl.to(arrow, { opacity: 0, duration: 0.3 }, "<")
+      .from(num, { opacity: 0, duration: 0.2 }, "<")
+      .fromTo(D.kids(rain), { y: 0, opacity: 1 }, { y: 230, opacity: 0, duration: 2.2, stagger: { each: 0.06, from: "random" }, ease: "power1.in" }, "<");
+    raise(tl, [p], "<", 140, 0.9);
+    K.counter(tl, num, 9999, "<0.1", 1.5);
+    tl.to(num, { opacity: 0, duration: 0.2 }, ">");
+    K.act(tl, beyond, "popIn", "<", { fy: 0.5 });
   };
 
-  // ---------- 24:39 — deeds like a mirage ----------
+  // ---------- 24:39 — the deeds of the disbelievers are a mirage ----------
   A.mirage = (s, tl, o, ctx) => {
-    D.sky(s, "Desert");
-    const sun = sunDisk(s, 300, 84, 20, "#fff2b0");
-    D.dunes(s, 222);
+    K.backdrop(s, "desert", { y: 236, seed: 39 });
+    const sun = sunDisk(s, 112, 96, 16, "#fff2b0");
     const B = K.beats(s, tl, ctx, [
       [1, 5, "The deeds of those who disbelieve are like a mirage in a plain,"],
       [6, 8, "which the thirsty one thinks is water,"],
@@ -348,23 +433,25 @@
       [15, 19, "and he finds Allah there, who pays him his account in full."],
       [20, 22, "And Allah is swift in reckoning."],
     ]);
+    // the shimmering "water" far away
     const water = D.g(s);
-    for (let i = 0; i < 4; i++) D.el("ellipse", { cx: 460, cy: 236 + i * 6, rx: 80 - i * 12, ry: 3.2, fill: "#8fd0ff", opacity: 0.75 }, water);
-    const mTag = K.pill(s, 460, 196, L("أعمالهم: سراب", "their deeds: a mirage"), { size: 12.5, color: "#3a2512", fill: "#f4dcae", stroke: "#8a6a44" });
-    const c = cup(s, 80, 246, 1.1);
-    const thirsty = K.tag(s, 80, 274, L("الظمآن", "the thirsty one"), 12, "#3a2512");
-    const think = D.bubble(s, 120, 168, 90, L("ماء!", "Water!"), { size: 14, fill: "#2b4a6b", stroke: "#8fd0ff" });
+    for (let i = 0; i < 4; i++) D.el("ellipse", { cx: 455, cy: 219 + i * 7, rx: 70 - i * 11, ry: 4.6, fill: i % 2 ? "#bfe7ff" : "#6fbcf0", opacity: 0.9 }, water);
+    const mTag = K.pill(s, 452, 186, L("أعمالهم كالسراب", "their deeds: a mirage"), { size: 12, color: "#3a2512", fill: "#f4dcae", stroke: "#8a6a44" });
+    // the thirsty man, his footprints behind him
     const steps = D.g(s);
-    for (let i = 0; i < 6; i++) D.footprint(steps, 130 + i * 50, 262 - (i % 2) * 8, 0.7, 90, "#7a5530");
-    const dust = K.dust(s, 460, 238, "#b98a52", 12);
-    const nothing = K.mark(s, 460, 236, false, 1.1);
-    const nTag = K.tag(s, 460, 270, L("لا شيء", "nothing"), 14, "#7a2a20");
-    const bal = D.balance(s, 460, 250, 0.75);
-    const acc = K.pill(s, 460, 92, L("وفّاه حسابه كاملًا", "his account paid in full"), { size: 12.5, color: "#ffd0c8", stroke: C.red });
-    const hg = D.hourglass(s, 170, 160, 0.9);
-    const swift = K.pill(s, 170, 100, L("سريع الحساب", "swift in reckoning"), { size: 12.5, color: C.goldSoft });
-
-    front(s);
+    for (let i = 0; i < 6; i++) D.footprint(steps, 150 + i * 36, 244 - (i % 2) * 5, 0.55, 90, "#8a6036");
+    const p = D.person(s, 110, 232, 0.86, { kind: "man", color: "#c9a98a", cap: "#f4ecd8" });
+    const thirsty = K.tag(s, 110, 252, L("الظمآن", "the thirsty one"), 12, "#3a2512");
+    const think = D.bubble(s, 156, 126, 70, L("ماء!", "Water!"), { size: 14, fill: "#2b4a6b", stroke: "#8fd0ff" });
+    const dust = K.dust(s, 455, 226, "#b98a52", 12);
+    const nothing = K.mark(s, 455, 216, false, 1);
+    const nTag = K.pill(s, 455, 186, L("لا شيء", "nothing"), { size: 13, color: "#ffd0c8", stroke: C.red, fill: "rgba(60,10,14,.8)" });
+    const bal = D.balance(s, 452, 232, 0.66);
+    const acc = K.pill(s, 438, 118, L("فوفّاه حسابه", "his account paid in full"), { size: 12.5, color: "#ffd0c8", stroke: C.red, fill: "rgba(60,10,14,.8)" });
+    const hgBack = D.el("rect", { x: 182, y: 108, width: 64, height: 88, rx: 14, fill: "rgba(58,37,18,.82)", stroke: "#e0b070", "stroke-width": 1.5 }, s);
+    const hg = D.hourglass(s, 214, 152, 0.8);
+    const swift = K.pill(s, 214, 96, L("سريع الحساب", "swift in reckoning"), { size: 12.5, color: C.goldSoft });
+    K.alive(s, p);
 
     B(0);
     tl.from(sun, { opacity: 0, duration: 0.4 }, "<")
@@ -372,31 +459,38 @@
       .to(D.kids(water), { scaleX: 1.15, transformOrigin: "50% 50%", opacity: 0.4, duration: 0.5, repeat: 3, yoyo: true, stagger: 0.1 }, "<")
       .from(mTag, { opacity: 0, y: 6, duration: 0.4 }, "<0.3");
     B(1);
-    tl.from([c, thirsty], { opacity: 0, duration: 0.4 }, "<");
-    K.pop(tl, think, "<0.3");
+    tl.from(p, { opacity: 0, duration: 0.5 }, "<")
+      .from(thirsty, { opacity: 0, duration: 0.3 }, "<0.2");
+    K.act(tl, think, "popIn", ">", { fy: 1 });
     B(2);
-    tl.to(think, { opacity: 0, duration: 0.3 }, "<")
-      .from(D.kids(steps), { opacity: 0, stagger: 0.25, duration: 0.25 }, "<")
-      .to(water, { opacity: 0, duration: 0.5 }, ">");
-    K.dustOut(tl, dust, "<", 50);
-    K.pop(tl, nothing, ">-0.3");
-    tl.from(nTag, { opacity: 0, duration: 0.3 }, "<0.2");
+    // he walks to it, slowly and straight… and it is gone
+    tl.to([think, mTag, thirsty], { opacity: 0, duration: 0.3 }, "<")
+      .to(p, { x: 230, duration: 2.6, ease: "power1.inOut" }, "<")
+      .from(D.kids(steps), { opacity: 0, stagger: 0.38, duration: 0.25 }, "<0.3")
+      .to(water, { opacity: 0, duration: 0.6 }, ">-0.7");
+    K.dustOut(tl, dust, "<", 44);
+    K.act(tl, nothing, "popIn", ">-0.3", { fy: 0.5 });
+    K.act(tl, nTag, "popIn", "<0.15", { fy: 0.5 });
     B(3);
-    tl.to([nothing, nTag, mTag], { opacity: 0, duration: 0.3 }, "<")
-      .from(bal, { opacity: 0, y: 20, duration: 0.6 }, "<0.2")
-      .fromTo(bal.beam, { rotation: -12, svgOrigin: "0 0" }, { rotation: 0, duration: 1.2, ease: "elastic.out(1,0.5)" }, ">")
+    // his account is paid in full; he bows his head
+    tl.to([nothing, nTag], { opacity: 0, duration: 0.3 }, "<");
+    K.act(tl, bal, "popIn", "<0.2");
+    tl.fromTo(bal.beam, { rotation: -12, svgOrigin: "0 0" }, { rotation: 0, duration: 1.2, ease: "elastic.out(1,0.5)" }, ">")
       .from(acc, { opacity: 0, y: 6, duration: 0.4 }, "<0.3");
+    K.act(tl, p, "droop", "<", { deg: 12 });
     B(4);
-    tl.from([hg, swift], { opacity: 0, duration: 0.3 }, "<")
+    tl.from([hgBack, hg, swift], { opacity: 0, duration: 0.3 }, "<")
       .to(hg.top, { scaleY: 0.1, transformOrigin: "50% 100%", duration: 0.5 }, ">")
       .from(hg.bot, { scaleY: 0.2, transformOrigin: "50% 100%", duration: 0.5 }, "<")
       .to(hg, { rotation: 180, transformOrigin: "50% 50%", duration: 0.3 }, ">");
+    K.lesson(s, tl, L("العمل بلا إيمان كالسراب: لا يجد صاحبه شيئًا", "Deeds without faith are a mirage: nothing is found there"), ">0.1");
   };
 
   // ---------- 24:40 — darkness upon darkness ----------
   A.darkSea = (s, tl, o, ctx) => {
-    D.el("rect", { x: -20, y: -20, width: 640, height: 340, fill: "#16203e" }, s);
-    const sea = D.el("rect", { x: -20, y: 110, width: 640, height: 220, fill: "url(#sea)" }, s);
+    D.sky(s, "Storm");
+    D.stars(s, 18, 110, 40, 0.8);
+    const sea = D.el("rect", { x: -20, y: 112, width: 640, height: 220, fill: "url(#sea)" }, s);
     const B = K.beats(s, tl, ctx, [
       [1, 5, "Or like darkness in a deep sea,"],
       [6, 7, "covered by a wave,"],
@@ -406,31 +500,36 @@
       [18, 23, "If one holds out his hand, he can hardly see it."],
       [24, 33, "Whoever Allah gives no light has no light."],
     ]);
-    const depth = D.el("path", { d: "M560 120 V280 M552 270 L560 282 L568 270", stroke: "#8fb6e6", "stroke-width": 2, fill: "none" }, s);
-    const deep = K.tag(s, 520, 200, L("بحر عميق", "a deep sea"), 13, "#bfe3f5");
-    const w2 = D.waveLine(s, 150, 16, 0, "#132c50");
-    const w1 = D.waveLine(s, 200, 18, 0, "#0a1a33");
-    const tW1 = K.tag(s, 120, 232, L("موج", "a wave"), 13, "#8fb6e6");
-    const tW2 = K.tag(s, 120, 180, L("موج فوقه موج", "wave upon wave"), 13, "#8fb6e6");
+    const depth = D.el("path", { d: "M502 132 V258 M492 246 L502 260 L512 246", stroke: "#bfe3f5", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round" }, s);
+    const deep = K.pill(s, 446, 196, L("بحر لُجّيّ عميق", "a deep sea"), { size: 12.5, color: "#bfe3f5", stroke: "#4a6c98", fill: "rgba(4,10,24,.7)" });
+    const w2 = D.waveLine(s, 150, 16, 0, "#245892");
+    const w1 = D.waveLine(s, 196, 18, 0, "#163a6e");
+    [w1, w2].forEach((w) => { w.setAttribute("stroke", "#9cc6f0"); w.setAttribute("stroke-width", 2.5); });
+    const tW1 = K.pill(s, 150, 226, L("موج", "a wave"), { size: 12.5, color: "#bfe3f5", stroke: "#4a6c98", fill: "rgba(4,10,24,.7)" });
+    const tW2 = K.pill(s, 150, 176, L("من فوقه موج", "a wave above it"), { size: 12.5, color: "#bfe3f5", stroke: "#4a6c98", fill: "rgba(4,10,24,.7)" });
     const clouds = D.g(s);
-    [110, 300, 490].forEach((x) => D.cloud(clouds, x, 86, 1.5, "#1c2034"));
-    const tC = K.tag(s, 300, 128, L("سحاب", "clouds"), 13, "#8f9bc0");
+    [130, 300, 470].forEach((x) => {
+      const c = D.cloud(clouds, x, 112, 1.1, "#6a7396");
+      c.inner.querySelector(":scope > ellipse").setAttribute("opacity", 0.1);
+    });
+    const tC = K.pill(s, 300, 158, L("من فوقه سحاب", "clouds above it"), { size: 12.5, color: "#c9d0ea", stroke: "#4a5170", fill: "rgba(4,10,24,.7)" });
     const shades = [0, 1, 2].map(() => D.el("rect", { x: -20, y: -20, width: 640, height: 340, fill: "#000", opacity: 0 }, s));
     const layers = D.g(s);
-    [1, 2, 3].forEach((n, i) => K.pill(layers, 480, 110 + i * 34, L(`ظلمة ${K.digits(n)}`, `darkness ${n}`), { size: 12, color: "#9aa3c4", fill: "rgba(0,0,0,.6)", stroke: "#3a4366", min: 100 }));
-    const hand = D.handprint(s, 300, 186, 1.4, "#e9d8c0");
-    const hTag = K.tag(s, 300, 238, L("لا يكاد يراها", "he can hardly see it"), 13, "#9aa3c4");
-    const lt = D.lantern(s, 300, 186, 0.7);
-    const noLight = K.pill(s, 300, 276, L("الهداية نور من الله، ومن حُرمها بقي في الظلمات", "Guidance is light from Allah; without it, only darkness remains"), { size: 14.5, color: C.goldSoft, max: 560, stroke: "rgba(232,194,110,.6)", fill: "rgba(30,20,10,.75)" });
-
-    front(s);
+    [L("ظلمة البحر", "the dark sea"), L("ظلمة الموج", "the dark waves"), L("ظلمة السحاب", "the dark clouds")].forEach((w, i) =>
+      K.pill(layers, 300, 214 - i * 40, w, { size: 12, color: "#9aa3c4", fill: "rgba(0,0,0,.6)", stroke: "#3a4366", min: 120 }));
+    const hand = D.handprint(s, 300, 178, 1.4, "#e9d8c0");
+    const hTag = K.pill(s, 300, 230, L("لم يكد يراها", "he can hardly see it"), { size: 14, color: "#dfe4f7" });
+    const lt = D.lantern(s, 300, 172, 0.7);
+    const noTag = K.pill(s, 300, 230, L("فما له من نور", "he has no light at all"), { size: 14, color: "#dfe4f7" });
+    K.alive(s, D.kids(clouds));
 
     B(0);
     tl.from(sea, { opacity: 0, y: 40, duration: 0.8 }, "<");
     D.drawIn(tl, depth, 0.8, "<0.3");
     tl.from(deep, { opacity: 0, duration: 0.3 }, ">-0.3");
     B(1);
-    tl.from(w1, { y: 150, duration: 0.9, ease: "power2.out" }, "<")
+    tl.to([deep, depth], { opacity: 0, duration: 0.3 }, "<")
+      .from(w1, { y: 150, duration: 0.9, ease: "power2.out" }, "<")
       .from(tW1, { opacity: 0, duration: 0.3 }, ">-0.3")
       .to(w1, { x: -60, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, "<");
     B(2);
@@ -439,24 +538,30 @@
       .from(tW2, { opacity: 0, duration: 0.3 }, ">-0.3")
       .to(w2, { x: 60, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, "<");
     B(3);
-    tl.from(D.kids(clouds), { y: -110, stagger: 0.15, duration: 0.9, ease: "power2.out" }, "<")
-      .from(tC, { opacity: 0, duration: 0.3 }, ">-0.2");
+    tl.to(tW2, { opacity: 0, duration: 0.3 }, "<");
+    D.kids(clouds).forEach((c, i) => K.act(tl, c, "dropIn", i ? "<0.15" : "<", { h: 90 }));
+    tl.from(tC, { opacity: 0, duration: 0.3 }, ">-0.2");
     B(4);
-    tl.to([deep, tW2, tC, depth], { opacity: 0, duration: 0.3 }, "<");
+    // three darknesses, one on top of the other
+    tl.to(tC, { opacity: 0, duration: 0.3 }, "<");
     shades.forEach((sh, i) => {
       tl.to(sh, { opacity: 0.26, duration: 0.5 }, i ? ">0.2" : "<");
-      tl.from(D.kids(layers)[i], { opacity: 0, x: 10, duration: 0.3 }, "<");
+      tl.from(D.kids(layers)[i], { opacity: 0, y: 8, duration: 0.3 }, "<");
     });
     B(5);
     tl.to(layers, { opacity: 0, duration: 0.3 }, "<")
       .fromTo(hand, { opacity: 0, y: 20 }, { opacity: 0.85, y: 0, duration: 0.6 }, "<0.2")
-      .to(hand, { opacity: 0.07, duration: 1.6 }, ">0.3")
+      .to(hand, { opacity: 0.14, duration: 1.6 }, ">0.3")
       .from(hTag, { opacity: 0, duration: 0.3 }, "<0.4");
     B(6);
+    // a little lamp tries to shine, flickers and goes out: no light but from Allah
     tl.to([hand, hTag], { opacity: 0, duration: 0.3 }, "<")
       .from(lt, { opacity: 0, duration: 0.3 }, "<0.2")
       .to(lt, { opacity: 0.3, duration: 0.1, yoyo: true, repeat: 5 }, ">")
-      .to(lt, { opacity: 0, duration: 0.6 }, ">");
-    tl.from(noLight, { opacity: 0, y: 10, duration: 0.6 }, "<0.2");
+      .to(lt, { opacity: 0, duration: 0.6 }, ">")
+      .from(noTag, { opacity: 0, duration: 0.3 }, "<0.3");
+    K.lesson(s, tl, L("الهداية نور من الله، ومن حُرمها بقي في الظلمات", "Guidance is light from Allah; without it, only darkness remains"), "<0.2");
   };
+
+  A.mosques.tall = A.tradeVsPrayer.tall = A.reward.tall = A.mirage.tall = A.darkSea.tall = true;
 })();

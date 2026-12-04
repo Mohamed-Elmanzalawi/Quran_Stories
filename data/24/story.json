@@ -445,48 +445,48 @@
     },
     "35": {
       "anim": "lightVerse",
-      "caption_ar": "يغمر النور السماوات والأرض، ثم تقترب الكاميرا من مشكاة في جدار فيها مصباح داخل زجاجة تتلألأ كالكوكب الدري. زيته من زيتونة تصلها الشمس طوال النهار، يكاد يضيء بلا نار، ثم يجتمع نور الزيت ونور النار: نور على نور، ويهتدي مصباح صغير على طريق النور إلى بيت.",
-      "caption_en": "Light fills the heavens and the earth; then the camera moves into a niche in a wall holding a lamp inside a glass that shines like a pearly star. Its oil comes from an olive tree that the sun reaches all day; the oil almost glows without fire, then the light of the oil and of the flame join, light upon light, and a small lantern follows the path of light to a home.",
+      "caption_ar": "ينزل النور على السماوات والأرض فتضيء نوافذ البيوت، ثم نقترب من مشكاة في جدار فيها مصباح داخل زجاجة تتلألأ كالكوكب الدري. زيته من زيتونة تصلها الشمس من الصباح إلى المساء، يكاد يضيء بلا نار، ثم يجتمع نور الزيت ونور النار: نور على نور، ويهتدي مصباح صغير على طريق النور إلى بيت.",
+      "caption_en": "Light falls on the heavens and the earth, and the windows of the homes light up; then we move into a niche in a wall holding a lamp inside a glass that shines like a pearly star. Its oil comes from an olive tree that the sun reaches from morning to evening; the oil almost glows without fire, then the light of the oil and of the flame join: light upon light, and a small lantern follows a path of light to a home.",
       "simple_ar": "الله نور السماوات والأرض، به استنارت. ومثل نوره في قلب المؤمن كمشكاة — وهي فتحة في الجدار تجمع الضوء — فيها مصباح، والمصباح في زجاجة صافية كأنها كوكب مضيء، يُوقد من زيت شجرة زيتون مباركة لا تحجبها الشمس صباحًا ولا مساءً، يكاد زيتها يضيء من صفائه ولو لم تمسّه نار. فهو نور الفطرة فوقه نور الوحي: نور على نور. والله يهدي لنوره من يشاء، ويضرب الأمثال للناس ليفهموا، والله بكل شيء عليم.",
       "simple_en": "Allah is the Light of the heavens and the earth — by Him they are lit. The likeness of His light in the believer's heart is a niche (a recess in a wall that gathers the light) holding a lamp; the lamp is in clear glass like a brilliant star, lit from the oil of a blessed olive tree that the sun reaches morning and evening alike, whose oil is so pure it almost glows untouched by fire. It is the light of natural faith with the light of revelation upon it: light upon light. Allah guides to His light whom He wills, and gives examples so people understand. Allah knows all things.",
       "reviewed": false
     },
     "36": {
       "anim": "mosques",
-      "caption_ar": "المسجد يرتفع، وتضيء نوافذه بذكر اسم الله، ويصعد التسبيح منه صباحًا ومساءً.",
-      "caption_en": "The mosque rises, its windows light up with the remembrance of Allah's name, and glorification rises from it morning and evening.",
+      "caption_ar": "يُرفع مسجد: تعلو جدرانه وقبته ومئذنته، وتُضاء مصابيحه، ويقف فيه رجال يذكرون اسم الله ويرفعون أيديهم بالتسبيح، والسماء تتحول من الصباح إلى المساء.",
+      "caption_en": "A mosque is raised: its walls, dome and minaret go up. Its lamps are lit and men stand inside remembering Allah's name, raising their hands to glorify Him, as the sky turns from morning to evening.",
       "simple_ar": "هذا النور يكون في المساجد التي أمر الله أن تُبنى وتُعظَّم ويُذكر فيها اسمه، يسبّحه فيها المصلّون صباحًا ومساءً.",
       "simple_en": "This light is found in the mosques that Allah ordered to be raised and honoured and His name remembered in them; there people glorify Him morning and evening.",
       "reviewed": false
     },
     "37": {
       "anim": "tradeVsPrayer",
-      "caption_ar": "المصابيح تترك التجارة والبيع إلى المسجد للذكر والصلاة، وتذهب الزكاة إلى المحتاج. والقلب والعين يتقلّبان: خوفًا من يوم القيامة.",
-      "caption_en": "The lanterns leave the trade stalls for the mosque to remember Allah and pray, and zakah goes to those in need. The turning heart and eye show their fear of the Day of Judgment.",
+      "caption_ar": "ينادي السوق، لكن الرجال لا تلهيهم التجارة: تخفت الدكاكين وينزل عليهم النور وهم يذكرون الله. يضيء المسجد للصلاة، ويضع أحدهم الزكاة في وعاء المحتاجين، ثم يطأطئون رؤوسهم خوفًا من يوم تتقلب فيه القلوب والأبصار.",
+      "caption_en": "The market calls, but the men are not distracted: the stalls fade and light falls on them as they remember Allah. The mosque lights up for prayer, one of them gives zakah into the bowl of those in need, and they bow their heads in fear of the Day when hearts and eyes turn about.",
       "simple_ar": "رجال لا تشغلهم التجارة ولا البيع عن ذكر الله وإقامة الصلاة وإخراج الزكاة، يخافون يومًا تضطرب فيه القلوب والأبصار.",
       "simple_en": "Men whom neither trade nor selling distracts from remembering Allah, establishing prayer and giving zakah. They fear a Day when hearts and eyes will be turned about.",
       "reviewed": false
     },
     "38": {
       "anim": "reward",
-      "caption_ar": "الأعمال الصالحة تُجزى بهدية، ثم تتضاعف العملات من فضل الله، ثم يتجاوز العطاء كل عدّ: بغير حساب.",
-      "caption_en": "Good deeds are rewarded with a gift, the coins multiply from Allah's bounty, and then the giving goes beyond any count: without measure.",
+      "caption_ar": "تُجزى أحسن أعمال رجل (الصلاة والزكاة والذكر) بهدية تنفتح بالنور، ثم تتراكم العملات من فضل الله، ويتتابع العطاء فوق كل عدّ وهو يرفع يديه شاكرًا: بغير حساب.",
+      "caption_en": "A man's best deeds (prayer, charity, remembrance) are rewarded with a gift that opens with light, then coins pile up from Allah's bounty, and gifts keep falling beyond any count while he raises his hands in thanks: without measure.",
       "simple_ar": "ليجزيهم الله بأحسن ما عملوا، ويزيدهم من فضله، والله يرزق من يشاء بغير حساب.",
       "simple_en": "So that Allah may reward them for the best of what they did and give them more from His bounty. Allah provides for whom He wills without measure.",
       "reviewed": false
     },
     "39": {
       "anim": "mirage",
-      "caption_ar": "الماء البعيد سراب يظنه العطشان ماءً، فإذا وصل إليه لم يجد شيئًا، ووجد الميزان: هكذا أعمال الكافرين، والله سريع الحساب.",
-      "caption_en": "The distant water is a mirage the thirsty one takes for water; when he reaches it he finds nothing, only the scale of reckoning. So are the deeds of those who disbelieve, and Allah is swift in reckoning.",
+      "caption_ar": "في الصحراء يلمع ماء بعيد: أعمال الذين كفروا. يمشي إليه رجل عطشان ببطء، فإذا وصل لم يجد شيئًا، ووجد ميزان حسابه، وتنقلب ساعة رملية: الله سريع الحساب.",
+      "caption_en": "Far away in the desert, water seems to shimmer: the deeds of those who disbelieve. A thirsty man walks slowly to it, and it vanishes into nothing; instead the scale of his account is there, and an hourglass shows how swift the reckoning is.",
       "simple_ar": "أما الكافرون فأعمالهم التي يظنونها نافعة كسراب في أرض مستوية، يظنه العطشان ماءً، فإذا جاءه لم يجد شيئًا، ووجد الله عنده فوفّاه حسابه، والله سريع الحساب.",
       "simple_en": "As for those who disbelieve, the deeds they think will help them are like a mirage on a plain: the thirsty think it water, but when they reach it they find nothing — and they find Allah there, who pays them their account in full. Allah is swift in reckoning.",
       "reviewed": false
     },
     "40": {
       "anim": "darkSea",
-      "caption_ar": "بحر عميق، فوقه موج، فوقه موج، فوقه سحاب: ظلمات بعضها فوق بعض حتى لا تكاد اليد تُرى، والمصباح ينطفئ: من لم يجعل الله له نورًا فما له من نور.",
-      "caption_en": "A deep sea, a wave, another wave above it, then clouds: darkness upon darkness until the hand can hardly be seen, and the little light goes out. Whoever Allah gives no light has no light.",
+      "caption_ar": "بحر عميق، فوقه موج، فوقه موج، فوقه سحاب: ثلاث ظلمات بعضها فوق بعض، حتى لا تكاد اليد تُرى، ومصباح صغير يرتعش ثم ينطفئ: من لم يجعل الله له نورًا فما له من نور.",
+      "caption_en": "A deep sea, a wave, another wave above it, then clouds: three darknesses one upon another, until a hand held out can hardly be seen, and a little lantern flickers and goes out. Whoever Allah gives no light has no light.",
       "simple_ar": "أو أعمالهم كظلمات في بحر عميق، يغطّيه موج فوقه موج فوقه سحاب، ظلمات بعضها فوق بعض، إذا أخرج يده لم يكد يراها. ومن لم يجعل الله له نورًا فما له من نور.",
       "simple_en": "Or their deeds are like darkness in a deep sea, covered by waves upon waves with clouds above — darkness upon darkness — so that if one holds out a hand, they can hardly see it. Whoever Allah gives no light has no light.",
       "reviewed": false
