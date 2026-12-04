@@ -76,6 +76,13 @@
         if (tw > 548) { t.setAttribute("font-size", (17 * 548) / tw); tw = 548; }
         const bw = Math.max(120, tw + 36);
         r.setAttribute("x", 300 - bw / 2); r.setAttribute("width", bw);
+      } else if (r.dataset.fit === "pill") {
+        const base = +r.dataset.size, max = +r.dataset.max;
+        t.setAttribute("font-size", base);
+        let tw = fitWidth(t);
+        if (tw > max - 28) { t.setAttribute("font-size", (base * (max - 28)) / tw); tw = max - 28; }
+        const bw = Math.max(+r.dataset.min, tw + 28);
+        r.setAttribute("x", -bw / 2); r.setAttribute("width", bw);
       } else {
         const need = Math.max(+r.dataset.min, fitWidth(t) + 28);
         r.setAttribute("x", -need / 2); r.setAttribute("width", need);
@@ -101,14 +108,6 @@
     return grp;
   }
 
-  function star8(p, x, y, r, fill = C.gold, stroke) {
-    const grp = place(p, x, y), G = grp.inner;
-    const a = { x: -r * 0.7, y: -r * 0.7, width: r * 1.4, height: r * 1.4, fill, stroke, "stroke-width": stroke ? 2 : 0 };
-    el("rect", a, G);
-    el("rect", { ...a, transform: "rotate(45)" }, G);
-    return grp;
-  }
-
   function moon(p, x, y, r = 22) {
     const grp = place(p, x, y), G = grp.inner;
     glow(G, 0, 0, r * 3, "White", 0.25);
@@ -119,11 +118,8 @@
   function sun(p, x, y, r = 26, color = "#ffd36b") {
     const grp = place(p, x, y), G = grp.inner;
     glow(G, 0, 0, r * 3.2, "Gold", 0.8);
-    const rays = g(G, { class: "rays" });
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6;
-      el("line", { x1: Math.cos(a) * r * 1.3, y1: Math.sin(a) * r * 1.3, x2: Math.cos(a) * r * 1.8, y2: Math.sin(a) * r * 1.8, stroke: color, "stroke-width": 3, "stroke-linecap": "round" }, rays);
-    }
+    const rays = g(G, { class: "rays" }); // kept empty: the sun is a soft disc, no ring of rays
+    el("circle", { r: r * 1.25, fill: color, opacity: 0.25 }, G);
     el("circle", { r, fill: color }, G);
     grp.rays = rays;
     return grp;
@@ -194,7 +190,7 @@
     const grp = place(p, x, y, s), G = grp.inner;
     el("rect", { x: -4, y: -100, width: 8, height: 100, fill: "url(#goldBar)" }, G);
     el("path", { d: "M-34 0 H34 L24 -10 H-24 Z", fill: C.gold }, G);
-    star8(G, 0, -108, 8, C.goldSoft);
+    el("circle", { cx: 0, cy: -104, r: 6, fill: C.goldSoft }, G);
     const beam = g(G, { transform: "translate(0,-96)" });
     el("rect", { x: -90, y: -3, width: 180, height: 6, rx: 3, fill: C.gold }, beam);
     const mkPan = (px) => {
@@ -427,8 +423,9 @@
 
   // stroke-draw helper: animates a path as if being drawn
   function drawIn(tl, path, dur = 1, pos) {
-    const len = path.getTotalLength ? path.getTotalLength() : 300;
-    gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+    let len = 300;
+    try { if (path.getTotalLength) len = path.getTotalLength() || 300; } catch (e) { /* not rendered yet */ }
+    gsap.set(path, { strokeDasharray: `${len} ${len}`, strokeDashoffset: len });
     tl.to(path, { strokeDashoffset: 0, duration: dur, ease: "power1.inOut" }, pos);
     return tl;
   }
@@ -439,7 +436,7 @@
   };
 
   window.D = {
-    C, el, g, svg, sky, glow, stars, star8, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern,
+    C, el, g, svg, sky, glow, stars, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern,
     balance, heart, text, word, quran, bubble, tree, palm, bird, camel, mosque, book, pearl, necklace, drop,
     footprint, handprint, eye, flower, coin, hourglass, scroll, arrow, waveLine, shield, chainLink, smoke,
     drawIn, twinkle, place, fitWidth, kids, refit,

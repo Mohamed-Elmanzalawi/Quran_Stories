@@ -43,6 +43,13 @@
   }
 
   const chapterOf = (n) => story.chapters.find((c) => n >= c.from && n <= c.to);
+  // the ayah's words (pause marks such as ۖ are not words), numbered like the word timings
+  const isWord = (t) => /[\u0621-\u064A\u0671]/.test(t);
+  const wordsOf = (a) => a.text.split(/\s+/).filter(isWord);
+  function ayahTextHtml(a) {
+    let k = 0;
+    return a.text.split(/\s+/).map((t) => (isWord(t) ? `<span class="w" data-w="${++k}">${esc(t)}</span>` : esc(t))).join(" ");
+  }
   const ayahLabel = (n) =>
     I18N.lang === "ar" ? `${quran.name_ar} · الآية ${arDigits(n)}` : `${quran.name_en} · Ayah ${n}`;
 
@@ -58,7 +65,7 @@
       </div>
       ${caption ? `<div class="ayah-caption">${esc(caption)}</div>` : ""}
       <div class="ayah-body">
-        <p class="ayah-text">${esc(a.text)} <span class="ayah-num">${arDigits(a.n)}</span></p>
+        <p class="ayah-text">${ayahTextHtml(a)} <span class="ayah-num">﴿${arDigits(a.n)}﴾</span></p>
         ${en ? `<p class="ayah-translation">${esc(a.translation_en)}</p>` : ""}
         ${simple ? `<div class="simple-block"><div class="label">${esc(I18N.t("simple"))}</div><p>${esc(simple)}</p></div>` : ""}
         <details class="block tafsir"><summary>${esc(I18N.t("tafsir"))}</summary><div class="content">${esc(a.tafsir_muyassar)}</div></details>
@@ -152,9 +159,10 @@
             visible.add(el);
             if (!mounted.has(el)) {
               const replay = el.querySelector(".replay");
+              const n = +el.closest(".ayah")?.dataset.n;
               const m = el.dataset.scene
                 ? SCENES.mount(el, el.dataset.scene)
-                : ANIMS.mount(el, { name: el.dataset.anim, opts: JSON.parse(el.dataset.opts || "{}") });
+                : ANIMS.mount(el, { name: el.dataset.anim, opts: JSON.parse(el.dataset.opts || "{}"), n, words: wordsOf(quran.ayat[n - 1]) });
               if (replay) el.appendChild(replay);
               m.svg.classList.add(el.dataset.scene ? "scene" : "anim");
               mounted.set(el, m);

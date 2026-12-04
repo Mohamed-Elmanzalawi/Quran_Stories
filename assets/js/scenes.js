@@ -1,45 +1,85 @@
 // Chapter opening scenes (bigger, story-setting animations) and the surah hero.
 // Same rule as the ayah scenes: symbols, nature and light only — never people.
+// Light is shown as lamps, lit windows and arches, and light falling downward; no circles of rays or stars.
 (function () {
   const { C } = D;
   const S = {};
 
-  // Hero for the surah page: rays of light around the surah name
+  // The lamp of the Verse of Light: a glass lamp hanging in a niche (mishkat), glowing like a pearl.
+  function glassLamp(p, x, y, s = 1) {
+    const grp = D.place(p, x, y, s), G = grp.inner;
+    const halo = D.glow(G, 0, 10, 70, "Gold", 0.75);
+    const core = D.glow(G, 0, 12, 30, "White", 0.85);
+    D.el("line", { x1: 0, y1: -70, x2: 0, y2: -26, stroke: C.gold, "stroke-width": 1.6, "stroke-dasharray": "3 2" }, G);
+    D.el("path", { d: "M-10 -26 H10 L14 -16 H-14 Z", fill: "url(#goldBar)" }, G);
+    D.el("path", { d: "M-9 -16 Q-30 -2 -24 18 Q-16 36 0 36 Q16 36 24 18 Q30 -2 9 -16 Z", fill: "#fff6dc", "fill-opacity": 0.42, stroke: C.goldSoft, "stroke-width": 1.4 }, G);
+    const flame = D.el("path", { d: "M0 22 Q-7 12 0 -2 Q7 12 0 22 Z", fill: "#fffbe8" }, G);
+    D.el("path", { d: "M-12 36 H12 L7 44 H-7 Z", fill: "url(#goldBar)" }, G);
+    grp.flame = flame; grp.halo = halo; grp.core = core;
+    return grp;
+  }
+
+  // a small olive branch (leaves + olives), drawn along a curve
+  function oliveBranch(p, x, y, s = 1, flip = false) {
+    const grp = D.place(p, x, y, s), G = D.g(grp.inner, flip ? { transform: "scale(-1,1)" } : {});
+    const stem = D.el("path", { d: "M0 0 Q30 -26 70 -34", fill: "none", stroke: "#6b4a2b", "stroke-width": 2.5, "stroke-linecap": "round" }, G);
+    const leaves = D.g(G);
+    [[14, -10, -40], [26, -18, 30], [38, -22, -30], [50, -28, 25], [62, -31, -20], [72, -34, 10]].forEach(([lx, ly, r]) =>
+      D.el("ellipse", { cx: lx, cy: ly, rx: 9, ry: 3.2, fill: C.olive, transform: `rotate(${r} ${lx} ${ly})` }, leaves));
+    [[30, -12], [55, -22]].forEach(([ox, oy]) => D.el("ellipse", { cx: ox, cy: oy, rx: 3.2, ry: 4.2, fill: "#3b4a1e" }, leaves));
+    grp.stem = stem; grp.leaves = leaves;
+    return grp;
+  }
+  S.glassLamp = glassLamp;
+
+  // Hero for the surah page: the niche with its lamp, light falling softly downward (light upon light)
   S.hero = (s, tl) => {
+    s.setAttribute("preserveAspectRatio", "xMidYMin slice");
     D.sky(s, "Night");
-    D.stars(s, 120, 300, 40, 0.45);
-    const rays = D.g(s);
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      D.el("polygon", { points: `300,150 ${300 + Math.cos(a - 0.04) * 520},${150 + Math.sin(a - 0.04) * 520} ${300 + Math.cos(a + 0.04) * 520},${150 + Math.sin(a + 0.04) * 520}`, fill: C.gold, opacity: i % 2 ? 0.05 : 0.09 }, rays);
-    }
-    D.glow(s, 300, 150, 170, "Gold", 0.55);
-    const rosette = D.g(s);
-    for (let i = 0; i < 2; i++) D.star8(rosette, 300, 150, 70 + i * 40, "none", C.gold).setAttribute("opacity", 0.16 - i * 0.06);
-    tl.from(D.kids(rays), { opacity: 0, stagger: 0.03, duration: 1 })
-      .from(D.kids(rosette), { scale: 0, rotation: -45, transformOrigin: "50% 50%", stagger: 0.2, duration: 1.4, ease: "power2.out" }, 0);
+    D.stars(s, 70, 300, 40, 0.4);
+    // the wall and the niche
+    const nicheD = (pad) => `M${232 - pad} 300 V${118 - pad * 0.3} Q${232 - pad} ${30 - pad} 300 ${8 - pad} Q${368 + pad} ${30 - pad} ${368 + pad} ${118 - pad * 0.3} V300`;
+    D.el("path", { d: nicheD(0) + " Z", fill: "#0b0817", opacity: 0.85 }, s);
+    const light = D.g(s);
+    AK.beam(light, 300, 90, 300, 40, 136, 0.26);
+    AK.beam(light, 300, 90, 300, 18, 70, 0.3, "#fff6dc");
+    const lines = D.g(s, { fill: "none", stroke: C.gold, "stroke-linecap": "round" });
+    D.el("path", { d: nicheD(0), "stroke-width": 1.4 }, lines);
+    D.el("path", { d: nicheD(10), "stroke-width": 0.9, opacity: 0.7 }, lines);
+    D.el("path", { d: nicheD(18), "stroke-width": 0.6, "stroke-dasharray": "2 5", opacity: 0.7 }, lines);
+    const lampG = glassLamp(s, 300, 64, 0.8);
+    const branches = D.g(s);
+    oliveBranch(branches, 236, 296, 0.9);
+    oliveBranch(branches, 364, 296, 0.9, true);
+    D.kids(lines).forEach((pth, i) => D.drawIn(tl, pth, 1.6, i * 0.2));
+    tl.from(lampG, { opacity: 0, y: -16, duration: 1.2, ease: "power2.out" }, 0.6)
+      .from(D.kids(light), { opacity: 0, scaleY: 0.2, transformOrigin: "50% 0%", stagger: 0.4, duration: 1.4 }, 1.2)
+      .from(D.kids(branches), { opacity: 0, duration: 1.2 }, 1.6);
     s._loops = [
-      gsap.to(rays, { rotation: 360, svgOrigin: "300 150", duration: 240, repeat: -1, ease: "none" }),
-      gsap.to(rosette, { rotation: -360, svgOrigin: "300 150", duration: 180, repeat: -1, ease: "none" }),
+      gsap.to(lampG.flame, { scaleY: 1.12, scaleX: 0.92, transformOrigin: "50% 100%", duration: 0.45, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+      gsap.to(lampG.halo, { opacity: 0.5, duration: 2.6, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+      gsap.to(lampG, { rotation: 1.5, svgOrigin: "300 8", duration: 4, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+      gsap.to(D.kids(light), { opacity: 0.7, duration: 3.4, stagger: 1.2, repeat: -1, yoyo: true, ease: "sine.inOut" }),
       D.twinkle(s),
     ].filter(Boolean);
   };
 
-  // 1 — the surah descends: a rosette draws itself above an open book
+  // 1 — the surah is sent down: light falls onto an open book resting on its stand
   S.descent = (s, tl) => {
     D.sky(s, "Night"); D.stars(s, 60, 300, 41);
-    const ros = D.g(s);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * 360;
-      D.el("path", { d: "M300 40 L330 110 L300 180 L270 110 Z", fill: "none", stroke: C.gold, "stroke-width": 2, transform: `rotate(${a} 300 110)` }, ros);
-    }
-    D.el("circle", { cx: 300, cy: 110, r: 70, fill: "none", stroke: C.goldSoft, "stroke-width": 1.5 }, ros);
-    const bk = D.book(s, 300, 270, 1.2);
-    const glowB = D.glow(s, 300, 110, 120, "Gold", 0);
-    D.kids(ros).forEach((p, i) => D.drawIn(tl, p, 0.9, i * 0.12));
-    tl.to(glowB, { opacity: 1, duration: 1 }, 0.8)
-      .from(bk, { opacity: 0, y: 30, duration: 0.8 }, 1)
-      .from(D.kids(bk.lines), { scaleX: 0, transformOrigin: "50% 50%", stagger: 0.06, duration: 0.3 }, 1.5);
+    const bm = AK.beam(s, 300, -10, 250, 40, 220, 0.24);
+    const bm2 = AK.beam(s, 300, -10, 250, 14, 90, 0.3, "#fff6dc");
+    D.hills(s, 262, "#121a3f", 10);
+    const pages = D.g(s);
+    for (let i = 0; i < 4; i++) D.el("rect", { x: 290, y: -30, width: 20, height: 26, rx: 3, fill: C.goldSoft }, pages);
+    const stand = AK.rahl(s, 300, 268, 1.5);
+    const glowB = D.glow(s, 300, 200, 90, "Gold", 0);
+    tl.from([bm, bm2], { opacity: 0, scaleY: 0, transformOrigin: "50% 0%", duration: 1.4, stagger: 0.3 })
+      .from(stand, { opacity: 0, y: 20, duration: 0.8 }, 0.6)
+      .fromTo(pages.children, { opacity: 0, y: 0 }, { opacity: 1, y: 200, duration: 1.4, stagger: 0.35, ease: "power1.in" }, 1)
+      .to(pages.children, { opacity: 0, duration: 0.25, stagger: 0.35 }, 2.2)
+      .to(glowB, { opacity: 1, duration: 0.8 }, 2.4)
+      .from(D.kids(stand.book.lines), { scaleX: 0, transformOrigin: "50% 50%", stagger: 0.06, duration: 0.3 }, 2.6);
   };
 
   // 2 — al-Ifk: a night caravan departs, a necklace left behind under the moon, then dawn
@@ -54,12 +94,12 @@
     for (let i = 0; i < 5; i++) D.camel(caravan, 120 + i * 70, 232, 0.8, "#1a1430");
     const lan = D.lantern(caravan, 470, 190, 0.35);
     const nk = D.necklace(s, 140, 262, 0.55);
-    const glint = D.star8(s, 140, 268, 6, "#fff");
+    const glint = D.glow(s, 140, 266, 16, "White", 0);
     const sunG = D.sun(s, 300, 330, 30);
     tl.from(caravan, { x: -500, duration: 2, ease: "power1.out" })
       .to(caravan, { x: 700, duration: 4, ease: "power1.in" }, 2.4)
       .from(nk, { opacity: 0, duration: 0.6 }, 2.6)
-      .fromTo(glint, { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1.4, opacity: 1, rotation: 45, duration: 0.5, repeat: 5, yoyo: true }, 3)
+      .fromTo(glint, { opacity: 0 }, { opacity: 1, duration: 0.5, repeat: 5, yoyo: true }, 3)
       .to(dawn, { opacity: 1, duration: 2 }, 6.2)
       .to([st, mn], { opacity: 0, duration: 1.6 }, 6.2)
       .to(sunG, { y: -170, duration: 2.2, ease: "sine.out" }, 6.4);
@@ -78,27 +118,26 @@
     [...wins].forEach((w, i) => tl.to([w, D.kids(glows)[i]], { opacity: 1, duration: 0.5 }, 1 + i * 0.4));
   };
 
-  // 4 — the niche of light
+  // 4 — the niche of light: a lamp in a glass inside a niche, its light falling in layers
   S.niche = (s, tl) => {
     D.sky(s, "Night"); D.stars(s, 80, 300, 44);
-    D.el("rect", { x: 200, y: 30, width: 200, height: 260, fill: "#241d38" }, s);
-    const niche = D.el("path", { d: "M240 280 V140 Q300 50 360 140 V280 Z", fill: "#0d0a18", stroke: C.gold, "stroke-width": 3 }, s);
-    const big = D.glow(s, 300, 200, 240, "Gold", 0);
-    const small = D.glow(s, 300, 200, 70, "White", 0);
-    const lp = D.lamp(s, 254, 250, 1);
-    gsap.set(lp.halo, { opacity: 0 });
-    const beams = D.g(s);
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      D.el("line", { x1: 300, y1: 200, x2: 300 + Math.cos(a) * 340, y2: 200 + Math.sin(a) * 340, stroke: C.goldSoft, "stroke-width": 2, opacity: 0.3 }, beams);
-    }
+    D.el("rect", { x: 190, y: 10, width: 220, height: 290, fill: "#241d38" }, s);
+    const niche = D.el("path", { d: "M236 300 V120 Q236 40 300 22 Q364 40 364 120 V300 Z", fill: "#0d0a18", stroke: C.gold, "stroke-width": 3 }, s);
+    const layers = D.g(s);
+    AK.beam(layers, 300, 110, 300, 60, 126, 0.24);
+    AK.beam(layers, 300, 110, 300, 30, 80, 0.3, "#fff6dc");
+    AK.beam(layers, 300, 110, 300, 10, 36, 0.4, "#ffffff");
+    const lampG = glassLamp(s, 300, 96, 1.1);
+    gsap.set([lampG.halo, lampG.core], { opacity: 0 });
+    const branch = oliveBranch(s, 240, 296, 1);
     D.drawIn(tl, niche, 1.2, 0);
-    tl.from(lp, { opacity: 0, y: 20, duration: 0.6 }, 0.8)
-      .from(lp.flame, { scale: 0, transformOrigin: "50% 100%", duration: 0.5 }, 1.5)
-      .to([small, lp.halo], { opacity: 1, duration: 0.6 }, 1.5)
-      .to(big, { opacity: 1, duration: 1.2 }, 1.9)
-      .from(D.kids(beams), { scale: 0, transformOrigin: "0% 50%", opacity: 0, stagger: 0.04, duration: 1 }, 1.9)
-      .to(lp.flame, { scaleY: 1.15, transformOrigin: "50% 100%", duration: 0.3, repeat: 7, yoyo: true }, 2.4);
+    tl.from(lampG, { opacity: 0, y: -20, duration: 0.8 }, 0.8)
+      .from(lampG.flame, { scale: 0, transformOrigin: "50% 100%", duration: 0.5 }, 1.5)
+      .to(lampG.core, { opacity: 0.85, duration: 0.6 }, 1.6)
+      .to(lampG.halo, { opacity: 0.75, duration: 0.8 }, 1.9)
+      .from(D.kids(layers), { opacity: 0, scaleY: 0, transformOrigin: "50% 0%", stagger: 0.5, duration: 1.1 }, 2.1)
+      .from(branch, { opacity: 0, duration: 1 }, 2.6)
+      .to(lampG.flame, { scaleY: 1.15, transformOrigin: "50% 100%", duration: 0.3, repeat: 7, yoyo: true }, 2.6);
   };
 
   // 5 — the signs in the sky: clouds, birds, rain
@@ -147,24 +186,19 @@
       .to(h.win, { opacity: 1, duration: 0.6 }, 3.4);
   };
 
-  // 8 — lights gather into one seal
+  // 8 — rows of lights settle before a lit arch
   S.seal = (s, tl) => {
-    D.sky(s, "Night"); D.stars(s, 80, 300, 45);
-    const lights = D.g(s);
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      const grp = D.g(lights, { transform: `translate(${300 + Math.cos(a) * 280},${150 + Math.sin(a) * 160})` });
-      D.glow(grp, 0, 0, 14, "Gold", 0.9);
-      D.el("circle", { r: 3.5, fill: C.goldSoft }, grp);
-    }
-    const seal = D.star8(s, 300, 150, 50, "none", C.gold);
-    const inner = D.star8(s, 300, 150, 30, C.gold);
-    const halo = D.glow(s, 300, 150, 160, "Gold", 0);
-    tl.from(D.kids(lights), { opacity: 0, stagger: 0.03, duration: 0.4 })
-      .to(D.kids(lights), { x: 300, y: 150, duration: 1.8, stagger: 0.02, ease: "power2.in" })
-      .to(D.kids(lights), { opacity: 0, duration: 0.2 })
-      .from([seal, inner], { scale: 0, rotation: -90, transformOrigin: "50% 50%", duration: 1, ease: "back.out" }, "-=0.2")
-      .to(halo, { opacity: 1, duration: 1 }, "<");
+    D.sky(s, "Night"); D.stars(s, 60, 200, 45);
+    D.hills(s, 262, "#121a3f", 8);
+    const arch = AK.litArch(s, 300, 250, 90, 150, 0.95);
+    gsap.set(arch.glow, { opacity: 0 });
+    const rows = D.g(s);
+    [[228, 0.42, 7, 60], [254, 0.5, 6, 74], [282, 0.58, 5, 90]].forEach(([y, sc, n, gap]) => {
+      for (let i = 0; i < n; i++) D.lantern(rows, 300 + (i - (n - 1) / 2) * gap, y, sc);
+    });
+    tl.from(arch, { opacity: 0, y: 20, duration: 1 })
+      .to(arch.glow, { opacity: 0.9, duration: 1 }, 0.6)
+      .from(D.kids(rows), { opacity: 0, y: 40, duration: 0.8, stagger: 0.08, ease: "power2.out" }, 0.8);
   };
 
   function mount(container, name, loop = true) {
