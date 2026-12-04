@@ -2,7 +2,7 @@
 const STRINGS = {
   ar: {
     site_title: "قصص القرآن",
-    site_tagline: "قصص وعِبَر من القرآن الكريم بالعربية والإنجليزية، مع التفسير والتلاوة ومشهد متحرك لكل آية",
+    site_tagline: "قصص وعِبَر من القرآن الكريم بالعربية والإنجليزية، مع التفسير والتلاوة",
     start_reading: "ابدأ القصة",
     ayat: "آية",
     chapters: "فصل",
@@ -33,7 +33,7 @@ const STRINGS = {
     audio_error: "تعذّر تحميل التلاوة، تحقّق من الاتصال وحاول مرة أخرى",
     explore: "استكشف القصص",
     stories_title: "القصص",
-    verse_tr: "",
+    verse_tr: "سورة يوسف، الآية ٣",
     lang_switch: "English",
     goto: "انتقل إلى",
     goto_ayah: "انتقل إلى آية:",
@@ -48,7 +48,7 @@ const STRINGS = {
   },
   en: {
     site_title: "Quran Stories",
-    site_tagline: "Stories and lessons from the Holy Quran in Arabic and English, with tafsir, recitation and an animated scene for every ayah",
+    site_tagline: "Stories and lessons from the Holy Quran in Arabic and English, with tafsir and recitation",
     start_reading: "Start the story",
     ayat: "ayat",
     chapters: "chapters",

@@ -40,7 +40,7 @@ html[lang="ar"] .home-title { font-size: clamp(2.6rem, 8vw, 4rem); }
   font-size: clamp(1.25rem, 3.6vw, 1.7rem); margin: 6px 0 0; line-height: 2;
 }
 .hero-verse-tr { font-family: "Amiri", serif; font-style: italic; color: #d9c79e; margin: 0; font-size: 1.02rem; }
-html[lang="ar"] .hero-verse-tr { display: none; }
+html[lang="ar"] .hero-verse-tr { font-style: normal; }
 .home-tagline { max-width: 560px; color: #cbbf9f; font-size: 1.08rem; margin: 26px auto 22px; }
 .btn.big { padding: 11px 26px; font-size: 1.02rem; box-shadow: 0 6px 30px rgba(232, 194, 110, 0.25); text-decoration: none; }
 
