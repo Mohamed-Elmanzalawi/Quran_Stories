@@ -1,5 +1,6 @@
 // SVG drawing toolkit used by the per-ayah animations and the chapter scenes.
-// Everything is symbolic: light, nature, buildings, objects. No people are ever drawn.
+// Mostly symbolic: light, nature, buildings, objects. People in the general rulings appear only
+// as simple faceless figures (person()); the Prophet ﷺ, his family and companions are never drawn.
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const C = {
@@ -220,6 +221,49 @@
     el("path", { d: "M-9 -14 Q-11 -4 -9 6", stroke: "#fff", "stroke-width": 2.4, "stroke-linecap": "round", fill: "none", opacity: 0.55 }, body);
     el("path", { d: "M-16 14 H16 L10 22 H-10 Z", fill: "url(#brass)", stroke: OUT, "stroke-width": 1.4, "stroke-linejoin": "round" }, body);
     grp.halo = halo; grp.body = body; grp.flame = flame; grp.glass = glass;
+    return grp;
+  }
+
+  // A faceless figure of a man or a woman standing with feet at (x, y), about 90 units tall.
+  // No eyes, mouth or any feature: it acts only through body language, like the lanterns.
+  // Rig: body (everything but the shadow), head (bows), armL / armR (pivot at the shoulder), robe.
+  function person(p, x, y, s = 1, o = {}) {
+    const woman = o.kind === "woman";
+    const robeC = o.color || (woman ? "#6f5a93" : "#d9ccae");
+    const skin = o.skin || "#d6a37a";
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("ellipse", { cx: 0, cy: 1, rx: woman ? 27 : 24, ry: 4, fill: "#000", opacity: 0.28 }, G);
+    const body = g(G);
+    [-8, 8].forEach((fx) => el("ellipse", { cx: fx, cy: -1.5, rx: 6.5, ry: 3.4, fill: "#3a2a1e", stroke: OUT, "stroke-width": 1 }, body));
+    const robeD = woman
+      ? "M-12 -60 Q-20 -58 -22 -42 L-29 -3 Q0 2 29 -3 L22 -42 Q20 -58 12 -60 Q0 -63 -12 -60 Z"
+      : "M-12 -61 Q-21 -59 -23 -44 L-24 -3 Q0 1 24 -3 L23 -44 Q21 -59 12 -61 Q0 -64 -12 -61 Z";
+    const robe = el("path", { d: robeD, fill: robeC }, body);
+    el("path", { d: woman ? "M9 -60 Q20 -57 22 -42 L29 -3 Q20 -1 13 -1 Q16 -30 9 -60 Z" : "M9 -61 Q21 -59 23 -44 L24 -3 Q18 -2 12 -2 Q15 -30 9 -61 Z", fill: shade(robeC, 0.8) }, body);
+    el("path", { d: woman ? "M-17 -50 Q-22 -26 -24 -6" : "M-16 -52 Q-19 -28 -19 -6", stroke: "#fff", "stroke-width": 2.2, "stroke-linecap": "round", fill: "none", opacity: 0.22 }, body);
+    el("path", { d: robeD, fill: "none", stroke: OUT, "stroke-width": 1.6, "stroke-linejoin": "round" }, body);
+    if (!woman) el("path", { d: "M0 -60 V-38", stroke: shade(robeC, 0.65), "stroke-width": 1.2 }, body);
+    const arm = (side) => {
+      const a = g(body);
+      el("path", { d: `M${side * 10} -58 Q${side * 22} -59 ${side * 22} -47 L${side * 21} -28 Q${side * 20} -22 ${side * 14} -24 L${side * 12} -46 Z`, fill: shade(robeC, side > 0 ? 0.85 : 0.95), stroke: OUT, "stroke-width": 1.4, "stroke-linejoin": "round" }, a);
+      el("circle", { cx: side * 17.5, cy: -23, r: 3.8, fill: skin, stroke: OUT, "stroke-width": 1 }, a);
+      return a;
+    };
+    const armL = arm(-1), armR = arm(1);
+    const head = g(body);
+    if (woman) {
+      // khimar over the head and shoulders, around a plain oval
+      const scarf = o.scarf || shade(robeC, 1.35);
+      el("path", { d: "M0 -91 Q-16 -91 -17 -73 Q-17 -61 -23 -53 Q0 -45 23 -53 Q17 -61 17 -73 Q16 -91 0 -91 Z", fill: scarf, stroke: OUT, "stroke-width": 1.5, "stroke-linejoin": "round" }, head);
+      el("ellipse", { cx: 0, cy: -73, rx: 8.5, ry: 10.5, fill: skin, stroke: OUT, "stroke-width": 1 }, head);
+      el("path", { d: "M-12 -84 Q-6 -90 2 -89", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", fill: "none", opacity: 0.3 }, head);
+    } else {
+      el("rect", { x: -4.5, y: -66, width: 9, height: 7, fill: shade(skin, 0.85) }, head);
+      el("circle", { cx: 0, cy: -75, r: 11.5, fill: skin, stroke: OUT, "stroke-width": 1.6 }, head);
+      el("path", { d: "M-11 -78 Q0 -93 11 -78 Q0 -81 -11 -78 Z", fill: o.cap || "#f4ecd8", stroke: OUT, "stroke-width": 1.2, "stroke-linejoin": "round" }, head);
+      el("path", { d: "M-7 -69 Q-9 -74 -7 -79", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", fill: "none", opacity: 0.3 }, head);
+    }
+    grp.kind = "person"; grp.body = body; grp.head = head; grp.armL = armL; grp.armR = armR; grp.robe = robe;
     return grp;
   }
 
@@ -479,7 +523,7 @@
   };
 
   window.D = {
-    C, OUT, shade, el, g, svg, sky, glow, stars, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern,
+    C, OUT, shade, el, g, svg, sky, glow, stars, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern, person,
     balance, heart, text, word, quran, bubble, tree, palm, bird, camel, mosque, book, pearl, necklace, drop,
     footprint, handprint, eye, flower, coin, hourglass, scroll, arrow, waveLine, shield, chainLink, smoke,
     drawIn, twinkle, place, fitWidth, kids, refit,

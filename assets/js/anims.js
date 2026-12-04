@@ -338,9 +338,15 @@
       const org = originOf(el, 1);
       return sub().to(el, { rotation: -11, duration: 0.1, transformOrigin: org }).to(el, { rotation: 11, duration: 0.16 }).to(el, { rotation: -7, duration: 0.14 }).to(el, { rotation: 0, duration: 0.25, ease: "back.out(3)" });
     },
-    // sad / ashamed: bows, sinks a little, its light dims
+    // sad / ashamed: bows, sinks a little, its light dims (a person hangs their head)
     droop(el, o) {
       const org = originOf(el, 1);
+      if (el.kind === "person") {
+        const dir = Math.sign(o.deg ?? 13) || 1;
+        return sub().to(el, { rotation: 4 * dir, scaleY: 0.95, duration: 0.8, transformOrigin: org, ease: "power2.inOut" })
+          .to(el.head, { rotation: 24 * dir, y: 6, transformOrigin: "50% 100%", duration: 0.8, ease: "power2.inOut" }, 0)
+          .to([el.armL, el.armR], { rotation: 0, duration: 0.5 }, 0);
+      }
       const t = sub().to(el, { rotation: o.deg ?? 13, scaleY: 0.9, y: "+=3", duration: 0.8, transformOrigin: org, ease: "power2.inOut" });
       if (el.flame) t.to(el.flame, { opacity: 0.45, duration: 0.8 }, 0);
       if (el.halo) t.to(el.halo, { opacity: 0.2, duration: 0.8 }, 0);
@@ -349,6 +355,9 @@
     // cheer up again after droop
     lift(el) {
       const org = originOf(el, 1);
+      if (el.kind === "person")
+        return sub().to(el, { rotation: 0, scaleY: 1, duration: 0.6, transformOrigin: org, ease: "back.out(2)" })
+          .to(el.head, { rotation: 0, y: 0, duration: 0.6, ease: "back.out(2)" }, 0);
       const t = sub().to(el, { rotation: 0, scaleY: 1, y: "-=3", duration: 0.6, transformOrigin: org, ease: "back.out(2)" });
       if (el.flame) t.to(el.flame, { opacity: 1, duration: 0.6 }, 0);
       if (el.halo) t.to(el.halo, { opacity: 0.85, duration: 0.6 }, 0);
@@ -365,7 +374,22 @@
     cheer(el, o) {
       const t = sub().add(ACT.hop(el, { h: o.h ?? 34, n: o.n ?? 1 }));
       if (el.halo) t.to(el.halo, { scale: 1.5, transformOrigin: "50% 50%", duration: 0.3, yoyo: true, repeat: 1 }, 0.1);
+      if (el.armL) t.to(el.armL, { rotation: 150, transformOrigin: "50% 6%", duration: 0.25, yoyo: true, repeat: 1, ease: "back.out(2)" }, 0.05)
+        .to(el.armR, { rotation: -150, transformOrigin: "50% 6%", duration: 0.25, yoyo: true, repeat: 1, ease: "back.out(2)" }, 0.05);
       return t;
+    },
+    // a person raises one arm (side 1 = right, -1 = left) to point: deg 90 is level; hold then drop if hold given
+    point(el, o) {
+      const side = o.side ?? 1, a = side > 0 ? el.armR : el.armL;
+      const t = sub().to(a, { rotation: -side * (o.deg ?? 95), transformOrigin: "50% 6%", duration: 0.3, ease: "back.out(2.5)" });
+      if (o.hold != null) t.to(a, { rotation: 0, duration: 0.4, ease: "power2.inOut" }, `+=${o.hold}`);
+      return t;
+    },
+    // fear: a person draws both hands in to the chest and shrinks a little
+    cover(el) {
+      return sub().to(el.armL, { rotation: -50, transformOrigin: "50% 6%", duration: 0.2, ease: "back.out(2)" })
+        .to(el.armR, { rotation: 50, transformOrigin: "50% 6%", duration: 0.2, ease: "back.out(2)" }, 0)
+        .to(el.head, { y: 3, duration: 0.2 }, 0);
     },
     // recoil from a blow
     flinch(el, o) {
@@ -413,6 +437,8 @@
     rigs.flat().forEach((r, i) => {
       if (!r) return;
       const d = 0.3 + ((i * 0.37) % 1);
+      // people breathe (a slow rise and fall), they do not sway like a hanging lamp
+      if (r.kind === "person") return idle(s, gsap.to(r.body, { scaleY: 1.018, transformOrigin: "50% 100%", duration: 1.6 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
       if (r.flame) idle(s, gsap.to(r.flame, { scaleY: 1.16, scaleX: 0.88, transformOrigin: "50% 100%", duration: 0.4 + d * 0.3, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
       if (r.body) idle(s, gsap.to(r.body, { rotation: 2.2, transformOrigin: "50% 0%", duration: 1.8 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
       if (r.crown) idle(s, gsap.to(r.crown, { rotation: 1.8, transformOrigin: "50% 100%", duration: 2.2 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));

@@ -169,8 +169,8 @@
     },
     "2": {
       "anim": "hadd",
-      "caption_ar": "المصباحان الخافتان المتصدعان يرمزان إلى من وقع في الزنى، والخطوط المئة هي عدد الجلدات. سحابة «الرأفة» تحاول أن توقف الحكم فيصدها حاجز «دين الله»، والقلب هو الإيمان، والفوانيس في الأسفل طائفة من المؤمنين تشهد العقوبة.",
-      "caption_en": "The two dim, cracked lamps stand for those who committed zina; the hundred strokes are the hundred lashes. The cloud of pity tries to stop the ruling but the barrier of Allah's law holds; the heart is faith, and the row of lanterns is the group of believers who witness it.",
+      "caption_ar": "امرأة ورجل وقعا في الزنى يطأطئان رأسيهما خجلًا، والخطوط المئة هي عدد الجلدات. سحابة «الرأفة» تحاول أن توقف الحكم فيصدها حاجز «دين الله»، والقلب هو الإيمان، والرجال والنساء في الأسفل طائفة من المؤمنين تشهد العقوبة.",
+      "caption_en": "A woman and a man who committed zina hang their heads in shame; the hundred strokes are the hundred lashes. The cloud of pity tries to stop the ruling but the barrier of Allah's law holds; the heart is faith, and the row of men and women below is the group of believers who witness it.",
       "simple_ar": "عقوبة الزاني والزانية غير المتزوجَين مئة جلدة. ولا تمنعكم الشفقة من إقامة حكم الله إن كنتم مؤمنين حقًا، وليحضر العقوبةَ عددٌ من المؤمنين ليكون ذلك رادعًا وعبرة.",
       "simple_en": "The punishment for an unmarried man or woman who commits fornication is a hundred lashes. Do not let pity stop you from applying Allah's law if you truly believe, and let a group of believers witness it as a deterrent and a lesson.",
       "reviewed": false
@@ -185,8 +185,8 @@
     },
     "4": {
       "anim": "accuse",
-      "caption_ar": "فقاعة الاتهام ترمي سهمًا نحو لؤلؤة بريئة فيحميها الدرع. لا يأتي أي من الشهود الأربعة، فيُعاقب القاذف بثمانين جلدة، وتُختم شهادته بـ«مردودة» ويُغلق عليها بقفل إلى الأبد، ويوصف بالفسق.",
-      "caption_en": "The accusation shoots an arrow at an innocent pearl and a shield protects it. None of the four witnesses comes, so the accuser receives eighty lashes, his testimony is stamped Rejected and locked forever, and he is named among the defiantly disobedient.",
+      "caption_ar": "رجل يرمي امرأة عفيفة بريئة بالاتهام فيحميها الدرع. لا يأتي أي من الشهود الأربعة، فيُعاقب القاذف بثمانين جلدة، وتُختم شهادته بـ«مردودة» ويُغلق عليها بقفل إلى الأبد، ويوصف بالفسق.",
+      "caption_en": "A man points an accusation at a chaste, innocent woman, and a shield protects her. None of the four witnesses comes, so the accuser receives eighty lashes, his testimony is stamped Rejected and locked forever, and he is named among the defiantly disobedient.",
       "simple_ar": "من اتّهم رجلًا أو امرأة عفيفة بالفاحشة ولم يأتِ بأربعة شهود، يُجلد ثمانين جلدة، ولا تُقبل شهادته أبدًا، ويُعدّ من الفاسقين.",
       "simple_en": "Whoever accuses a chaste man or woman of indecency and cannot bring four witnesses is to receive eighty lashes, their testimony is never accepted again, and they are counted among the defiantly disobedient.",
       "reviewed": false
