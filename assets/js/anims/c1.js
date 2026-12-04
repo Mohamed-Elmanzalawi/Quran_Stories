@@ -17,6 +17,16 @@
     }
     return rows;
   }
+  // a witness who is needed but never comes: a faint, see-through figure of a man with a "?"
+  function witnessFigure(p, x, y, n) {
+    const grp = D.place(p, x, y);
+    const fig = D.person(grp, 0, 0, 0.62, { kind: "man", color: "#9aa3c7", cap: "#d5d9ec", skin: "#b9a48f" });
+    fig.setAttribute("opacity", 0.45);
+    D.text(grp, 0, -64, "?", 20, C.goldSoft);
+    D.text(grp, 0, 16, K.isAr() ? `شاهد ${K.digits(n)}` : `witness ${n}`, 11, "#cdbf9c");
+    grp.body = fig.body; grp.sc = 0.62; // so actions pivot at the figure's feet
+    return grp;
+  }
   const slamRows = (tl, rows, pos, each = 0.2) =>
     tl.from(rows, { y: -26, opacity: 0, duration: 0.22, stagger: each, ease: "bounce.out" }, pos);
 
@@ -54,7 +64,7 @@
     const looks = [["man", "#d9ccae"], ["woman", "#4f6f9a"], ["man", "#b8d0c8"], ["woman", "#7a5a8e"], ["man", "#e0c38c"], ["woman", "#4e8a80"], ["man", "#cdb8d8"]];
     const row = looks.map(([kind, color], i) => D.person(s, 102 + i * 66, 280, 0.42, { kind, color }));
     const rowTag = K.tag(s, 300, 295, L("طائفة من المؤمنين يشهدون", "a group of believers present"), 12, C.goldSoft);
-    K.alive(s, pair, row, pity, smoke);
+    K.alive(s, row, pity, smoke); // the two in the ruling stay completely still
 
     B(0);
     pair.forEach((l, i) => K.act(tl, l, "dropIn", i ? "<0.25" : "<", { h: 90 }));
@@ -62,13 +72,10 @@
       .from(sinTag, { opacity: 0, duration: 0.4 }, "<");
     pair.forEach((l, i) => K.act(tl, l, "droop", i ? "<0.15" : ">", { deg: i ? -12 : 12 }));
     B(1);
-    K.camera(tl, s, { x: 322, y: 150, zoom: 1.35 }, "<", 0.8);
     slamRows(tl, rows, "<0.3");
     tl.from([num, numTag], { opacity: 0, duration: 0.3 }, "<");
+    // the lashes are only counted: the people themselves do not move
     K.counter(tl, num, 100, "<", 2);
-    K.shake(tl, s, ">", { amp: 3 });
-    pair.forEach((l) => K.act(tl, l, "tremble", "<", { dur: 0.6 }));
-    K.camera(tl, s, { zoom: 1 }, ">0.2", 0.8);
     B(2);
     K.act(tl, pity, "popIn", "<", { fy: 0.6 });
     tl.from(pityTag, { opacity: 0, duration: 0.3 }, "<");
@@ -94,8 +101,6 @@
     B(4);
     row.forEach((l, i) => K.act(tl, l, "popIn", i ? "<0.12" : "<0.1"));
     tl.from(rowTag, { opacity: 0, duration: 0.4 }, ">-0.2");
-    // they turn toward the two and stay to witness
-    row.forEach((l, i) => K.act(tl, l, "lean", i ? "<0.04" : ">", { deg: 6 }));
   };
 
   // 24:4 — accusing a chaste person without four witnesses
@@ -117,8 +122,8 @@
     const arrow = D.arrow(s, 166, 176, 0, "#8f7bb8");
     const shd = D.shield(s, 404, 184, 0.9);
     // the four witnesses that never come
-    const slots = [0, 1, 2, 3].map((i) => K.witnessSlot(s, 196 + i * 52, 150, i + 1, 0.85));
-    const xs = [0, 1, 2, 3].map((i) => K.mark(s, 196 + i * 52, 150, false, 0.8));
+    const slots = [0, 1, 2, 3].map((i) => witnessFigure(s, 196 + i * 52, 186, i + 1));
+    const xs = [0, 1, 2, 3].map((i) => K.mark(s, 196 + i * 52, 172, false, 0.6));
     // eighty lashes
     const rows = tallyRows(s, 290, 134, 80);
     const num = D.text(s, 290, 200, "0", 24, C.gold);
@@ -130,7 +135,7 @@
     const lock = K.padlock(s, 352, 162, 0.9);
     const ever = K.tag(s, 352, 124, L("أبدًا", "forever"), 13, "#ff9b8f");
     const bad = K.pill(s, 166, 98, L("الفاسقون", "the defiantly disobedient"), { size: 13, color: "#ffb3a6", stroke: "#d65a5a", fill: "rgba(60,10,14,.8)" });
-    K.alive(s, man, woman);
+    K.alive(s, woman); // the accuser, who receives the lashes, stays completely still
 
     B(0);
     tl.from([woman, light], { opacity: 0, duration: 0.5 }, "<")
@@ -166,8 +171,8 @@
     tl.to(slots.concat(xs), { opacity: 0, duration: 0.35 }, "<");
     slamRows(tl, rows, "<0.3", 0.22);
     tl.from([num, numTag], { opacity: 0, duration: 0.3 }, "<");
+    // the lashes are only counted: the accuser does not move
     K.counter(tl, num, 80, "<", 1.76);
-    for (let i = 0; i < 4; i++) K.act(tl, man, "flinch", `<${i ? 0.44 : 0.1}`, { dir: -1 });
     B(3);
     tl.to(rows.concat([num, numTag]), { opacity: 0, duration: 0.35 }, "<");
     K.act(tl, scr, "dropIn", "<0.3", { h: 60 });
