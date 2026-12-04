@@ -150,6 +150,9 @@ main.surah { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 .ayah-num {
   font-family: var(--font-quran); color: var(--gold); font-size: .9em; margin: 0 .15em; white-space: nowrap;
 }
+/* the word being recited */
+.ayah-text .w { border-radius: 8px; transition: color .25s, background-color .25s, text-shadow .25s; }
+.ayah-text .w.now { color: #ffe39a; background: rgba(232, 194, 110, .14); text-shadow: 0 0 18px rgba(246, 223, 164, .55); }
 .ayah-translation { direction: ltr; text-align: left; font-family: "Inter", sans-serif; color: #dfe4f7; font-size: 1rem; line-height: 1.7; margin: 0 0 12px; }
 .ayah-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 

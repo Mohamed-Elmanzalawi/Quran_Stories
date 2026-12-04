@@ -16,6 +16,7 @@
   const ms = "mediaSession" in navigator ? navigator.mediaSession : null;
 
   const P = {
+    audio,
     surah: 0,
     count: 0,
     current: 0,

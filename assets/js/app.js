@@ -10,9 +10,11 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const paras = (arr) => (Array.isArray(arr) ? arr : [arr]).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
 
-  let quran, story;
+  let quran, story, timings = {};
   try {
     [quran, story] = await Promise.all([fetch(`${dir}/quran.json`).then((r) => r.json()), fetch(`${dir}/story.json`).then((r) => r.json())]);
+    // word timings of the recitation (optional: without them the animations simply loop)
+    timings = await fetch(`${dir}/timings.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   } catch (e) {
     I18N.apply();
     app.innerHTML = `<p class="loading">${esc(I18N.t("load_error"))}</p>`;
@@ -32,6 +34,7 @@
   function unmount(el) {
     const m = mounted.get(el);
     if (!m) return;
+    if (ANIMS.following(m)) ANIMS.unfollow(false);
     m.tl && m.tl.kill();
     m.svg && m.svg.remove();
     mounted.delete(el);
@@ -165,11 +168,13 @@
                 : ANIMS.mount(el, { name: el.dataset.anim, opts: JSON.parse(el.dataset.opts || "{}"), n, words: wordsOf(quran.ayat[n - 1]) });
               if (replay) el.appendChild(replay);
               m.svg.classList.add(el.dataset.scene ? "scene" : "anim");
+              m.n = n;
               mounted.set(el, m);
+              if (n && PLAYER.isPlaying(n)) followRecitation(n);
             }
             const m = mounted.get(el);
             m.seen = performance.now();
-            m.tl && !ANIMS.reduce && m.tl.play();
+            m.tl && !ANIMS.reduce && !ANIMS.following(m) && m.tl.play();
           } else {
             visible.delete(el);
             const m = mounted.get(el);
@@ -214,12 +219,32 @@
     card.classList.add("playing");
     const r = card.getBoundingClientRect();
     if (r.top < 60 || r.top > innerHeight * 0.5) card.scrollIntoView({ behavior: ANIMS.reduce ? "auto" : "smooth", block: "start" });
-    const animEl = card.querySelector(".ayah-anim");
-    const m = mounted.get(animEl);
-    m && m.tl && !ANIMS.reduce && m.tl.restart();
+    followRecitation(n);
   }
 
+  // While an ayah is recited, its animation follows the reciter clause by clause and the
+  // word being recited is lit in the ayah text.
+  let litWord = null;
+  function followRecitation(n) {
+    const card = n && document.getElementById(`a${n}`);
+    const m = card && mounted.get(card.querySelector(".ayah-anim"));
+    if (m && !ANIMS.following(m)) ANIMS.follow(m, PLAYER.audio, timings[n]);
+    if (!n) { ANIMS.unfollow(true); lightWord(0); }
+  }
+  function lightWord(w) {
+    const el = w && document.querySelector(`#a${PLAYER.current} .w[data-w="${w}"]`);
+    if (el === litWord) return;
+    litWord && litWord.classList.remove("now");
+    litWord = el || null;
+    litWord && litWord.classList.add("now");
+  }
+  if (window.gsap) gsap.ticker.add(() => {
+    if (PLAYER.current && !PLAYER.audio.paused) lightWord(ANIMS.wordAt(PLAYER.audio, timings[PLAYER.current]));
+  });
+
   function syncPlayButtons(playing, current) {
+    // recitation finished: the scene goes back to looping on its own
+    if (!playing && PLAYER.audio.ended) { ANIMS.unfollow(true); lightWord(0); }
     app.querySelectorAll('[data-act="play"]').forEach((b) => {
       const n = +b.closest(".ayah").dataset.n;
       const on = playing && n === current;
@@ -244,6 +269,7 @@
         break;
       case "replay": {
         const m = mounted.get(btn.closest(".ayah-anim"));
+        if (m && ANIMS.following(m)) ANIMS.unfollow(false);
         m && m.tl && m.tl.restart();
         break;
       }
