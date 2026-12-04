@@ -46,6 +46,17 @@
     while (mounted.size > MAX_LIVE && idle.length) unmount(idle.shift()[0]);
   }
 
+  // Scroll so el sits just under the sticky bars. Cards that have not slid in yet are finished
+  // first, so their entrance offset does not leave the top of the scene under the bars.
+  const barsH = () => (document.querySelector(".topbar")?.offsetHeight || 0) + (document.getElementById("chapter-nav")?.offsetHeight || 0);
+  // the ayah the reader is at: the first card still showing below the sticky bars
+  const currentCard = () => [...app.querySelectorAll(".ayah")].find((el) => el.getBoundingClientRect().bottom > barsH() + 16);
+  function jumpTo(el, smooth = !ANIMS.reduce) {
+    if (!el) return;
+    if (window.gsap) [el, el.querySelector(".chapter-head")].forEach((t) => t && gsap.getTweensOf(t).forEach((tw) => tw.progress(1)));
+    scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - barsH() - 8), behavior: smooth ? "smooth" : "auto" });
+  }
+
   const chapterOf = (n) => story.chapters.find((c) => n >= c.from && n <= c.to);
   // the ayah's words (pause marks such as ۖ are not words), numbered like the word timings
   const isWord = (t) => /[\u0621-\u064A\u0671]/.test(t);
@@ -197,6 +208,13 @@
 
     // active chapter in the nav
     const nav = document.getElementById("chapter-nav");
+    nav.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href^='#']");
+      if (!a) return;
+      e.preventDefault();
+      jumpTo(document.querySelector(a.getAttribute("href")));
+      history.replaceState(null, "", a.getAttribute("href"));
+    });
     chapterObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -211,7 +229,51 @@
     app.querySelectorAll(".chapter").forEach((c) => chapterObserver.observe(c));
 
     if (PLAYER.current) highlight(PLAYER.current);
+    renderGoto();
   }
+
+  // "Go to" panel: every chapter, and under it the numbers of its ayat
+  const gotoDlg = document.getElementById("goto");
+  function renderGoto() {
+    const num = (n) => (I18N.lang === "ar" ? arDigits(n) : n);
+    document.getElementById("goto-body").innerHTML = story.chapters
+      .map((c, i) => `
+      <section class="goto-ch">
+        <a class="goto-ch-link" href="#${c.id}"><span class="goto-ch-num">${num(i + 1)}</span><span>${esc(I18N.pick(c, "title"))}</span></a>
+        <div class="goto-ayat">${Array.from({ length: c.to - c.from + 1 }, (_, k) => c.from + k)
+          .map((n) => `<a href="#a${n}" data-n="${n}">${num(n)}</a>`).join("")}</div>
+      </section>`)
+      .join("");
+  }
+  function openGoto() {
+    // mark the ayah the reader is at
+    const here = currentCard();
+    gotoDlg.querySelectorAll(".goto-ayat a").forEach((a) => a.classList.toggle("here", !!here && a.dataset.n === here.dataset.n));
+    gotoDlg.showModal ? gotoDlg.showModal() : gotoDlg.setAttribute("open", "");
+    // bring the reader's ayah into view inside the panel (scrolling only the panel, not the page)
+    const body = document.getElementById("goto-body"), mark = body.querySelector(".here");
+    body.scrollTop = mark ? mark.offsetTop - body.offsetTop - body.clientHeight / 2 : 0;
+  }
+  const closeGoto = () => (gotoDlg.close ? gotoDlg.close() : gotoDlg.removeAttribute("open"));
+  document.getElementById("goto-btn").onclick = openGoto;
+  document.getElementById("goto-close").onclick = closeGoto;
+  gotoDlg.addEventListener("click", (e) => {
+    if (e.target === gotoDlg) return closeGoto(); // tap outside the panel
+    const a = e.target.closest("a[href^='#']");
+    if (!a) return;
+    e.preventDefault();
+    closeGoto();
+    const target = document.querySelector(a.getAttribute("href"));
+    if (target) {
+      jumpTo(target);
+      history.replaceState(null, "", a.getAttribute("href"));
+    }
+  });
+
+  // back to top, shown once the reader is past the opening
+  const toTop = document.getElementById("to-top");
+  toTop.onclick = () => scrollTo({ top: 0, behavior: ANIMS.reduce ? "auto" : "smooth" });
+  addEventListener("scroll", () => toTop.classList.toggle("show", scrollY > innerHeight * 1.2), { passive: true });
 
   function highlight(n) {
     app.querySelectorAll(".ayah.playing").forEach((el) => el.classList.remove("playing"));
@@ -220,7 +282,7 @@
     if (!card) return;
     card.classList.add("playing");
     const r = card.getBoundingClientRect();
-    if (r.top < 60 || r.top > innerHeight * 0.5) card.scrollIntoView({ behavior: ANIMS.reduce ? "auto" : "smooth", block: "start" });
+    if (r.top < 60 || r.top > innerHeight * 0.5) jumpTo(card);
     followRecitation(n);
   }
 
@@ -299,14 +361,14 @@
 
   document.addEventListener("langchange", () => {
     // keep the reader at the same ayah after re-rendering
-    const visible = [...app.querySelectorAll(".ayah")].find((el) => el.getBoundingClientRect().bottom > 120);
+    const visible = currentCard();
     render();
     if (PLAYER.current) document.getElementById("pl-title").textContent = ayahLabel(PLAYER.current);
     syncPlayButtons(PLAYER.isPlaying(PLAYER.current), PLAYER.current);
-    if (visible) document.getElementById(visible.id)?.scrollIntoView({ block: "start" });
+    if (visible) jumpTo(document.getElementById(visible.id), false);
   });
 
   I18N.apply();
   render();
-  if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ block: "start" }), 300);
+  if (/^#[\w-]+$/.test(location.hash)) setTimeout(() => jumpTo(document.querySelector(location.hash), false), 300);
 })();

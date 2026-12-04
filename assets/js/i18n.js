@@ -35,6 +35,10 @@ const STRINGS = {
     stories_title: "القصص",
     verse_tr: "",
     lang_switch: "English",
+    goto: "انتقل إلى",
+    goto_title: "انتقل إلى فصل أو آية",
+    to_top: "إلى الأعلى",
+    close: "إغلاق",
   },
   en: {
     site_title: "Quran Stories",
@@ -71,6 +75,10 @@ const STRINGS = {
     stories_title: "The Stories",
     verse_tr: "“We relate to you the best of stories” — Yusuf 12:3",
     lang_switch: "عربي",
+    goto: "Go to",
+    goto_title: "Go to a chapter or ayah",
+    to_top: "Back to top",
+    close: "Close",
   },
 };
 
@@ -110,6 +118,11 @@ const I18N = {
     else html.removeAttribute("translate");
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = this.t(el.dataset.i18n);
+    });
+    // icon-only buttons get their name as a label for screen readers and a tooltip
+    document.querySelectorAll("[data-i18n-label]").forEach((el) => {
+      el.setAttribute("aria-label", this.t(el.dataset.i18nLabel));
+      el.title = this.t(el.dataset.i18nLabel);
     });
   },
   set(lang) {

@@ -16,11 +16,17 @@
   <header class="topbar">
     <a class="brand" href="./" data-i18n="site_title">قصص القرآن</a>
     <span class="spacer"></span>
+    <button class="btn" id="goto-btn" aria-haspopup="dialog">☰ <span class="label-text" data-i18n="goto"></span></button>
     <button class="btn" id="play-surah-btn">▶ <span class="label-text" data-i18n="play_surah"></span></button>
     <button class="btn" id="lang-btn" data-i18n="lang_switch">English</button>
   </header>
 
-  <div id="app"><div class="loading" data-i18n="loading">بيحمّل…</div></div>
+  <div id="app"><div class="loading" data-i18n="loading">Loading…</div></div>
+
+  <dialog class="goto" id="goto" aria-labelledby="goto-title">
+    <div class="goto-head"><h2 id="goto-title" data-i18n="goto_title"></h2><button class="btn icon" id="goto-close" data-i18n-label="close">✕</button></div>
+    <div class="goto-body" id="goto-body"></div>
+  </dialog>
 
   <div class="player" id="player" role="region" aria-label="audio player">
     <div class="progress"><span></span></div>
@@ -31,6 +37,7 @@
     <button class="btn icon" id="pl-repeat" aria-pressed="false" title="repeat">🔁</button>
     <button class="btn icon" id="pl-close" aria-label="close">✕</button>
   </div>
+  <button class="btn to-top" id="to-top" data-i18n-label="to_top">↑</button>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
