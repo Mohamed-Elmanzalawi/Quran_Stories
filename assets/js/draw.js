@@ -9,6 +9,16 @@
     dark: "#2a2140", white: "#ffffff", water: "#3d7fb8", red: "#d65a5a",
   };
 
+  // storybook style: a soft warm outline and two-tone shading on every main shape
+  const OUT = "#2b1a10";
+  // darken (f < 1) or lighten (f > 1) a #rrggbb colour
+  function shade(hex, f) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+    const n = parseInt(hex.slice(1), 16);
+    const ch = (v) => Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))));
+    return "#" + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, "0")).join("");
+  }
+
   function el(tag, attrs = {}, parent) {
     const n = document.createElementNS(NS, tag);
     for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) n.setAttribute(k, attrs[k]);
@@ -24,6 +34,7 @@
     const outer = g(p, { transform: `translate(${x},${y})${rot ? ` rotate(${rot})` : ""}` });
     const mid = g(outer);
     mid.inner = s === 1 ? mid : g(mid, { transform: `scale(${s})` });
+    mid.sc = s;
     return mid;
   }
 
@@ -49,6 +60,11 @@
         <linearGradient id="sandNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3358"/><stop offset="1" stop-color="#1a1633"/></linearGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe3f5" stop-opacity=".15"/></linearGradient>
         <linearGradient id="goldBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" stop-color="#b98a3a"/></linearGradient>
+        <radialGradient id="lanternGlass" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".55" stop-color="#ffe39a"/><stop offset="1" stop-color="#e3a64c"/></radialGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e2a6"/><stop offset=".5" stop-color="#d3a24a"/><stop offset="1" stop-color="#8a6326"/></linearGradient>
+        <linearGradient id="cloudSoft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6d3ec"/></linearGradient>
+        <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6035"/><stop offset="1" stop-color="#5a3b22"/></linearGradient>
+        <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#eadfc4"/></linearGradient>
         <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
         <filter id="blur10"><feGaussianBlur stdDeviation="10"/></filter>
       </defs>`;
@@ -125,30 +141,44 @@
     return grp;
   }
 
+  // a puffy cloud: outline pass, fill pass, a soft shadow along the bottom and a highlight.
+  // grp.puffs can wobble or swell; any fill colour gets its own shading.
   function cloud(p, x, y, s = 1, fill = "#cfd6ee", o = 1) {
     const grp = place(p, x, y, s), G = grp.inner;
     grp.setAttribute("opacity", o);
-    el("path", { d: "M-60 20 Q-70 -5 -42 -8 Q-38 -34 -10 -28 Q4 -48 28 -30 Q58 -36 58 -6 Q78 0 66 20 Z", fill }, G);
+    const P = [[-40, 2, 20], [-16, -12, 26], [14, -18, 28], [42, -2, 21], [56, 10, 14], [-54, 12, 12]];
+    const base = { x: -58, y: 2, width: 122, height: 20, rx: 10 };
+    const outline = g(G, { fill: OUT, opacity: 0.55 });
+    P.forEach(([cx, cy, r]) => el("circle", { cx, cy, r: r + 2 }, outline));
+    el("rect", { ...base, x: base.x - 2, y: base.y - 2, width: base.width + 4, height: base.height + 4 }, outline);
+    const top = fill === "#cfd6ee" ? "url(#cloudSoft)" : fill;
+    const puffs = g(G, { fill: top });
+    P.forEach(([cx, cy, r]) => el("circle", { cx, cy, r }, puffs));
+    el("rect", base, puffs);
+    el("path", { d: "M-58 14 Q0 26 64 14 V22 H-58 Z", fill: shade(fill === "#cfd6ee" ? "#d6d3ec" : fill, 0.82), opacity: 0.9 }, G);
+    el("ellipse", { cx: 6, cy: -26, rx: 14, ry: 6, fill: "#fff", opacity: 0.35 }, G);
+    grp.puffs = puffs;
     return grp;
   }
 
   function hills(p, y = 240, fill = "#141c44", amp = 20) {
-    return el("path", { d: `M-20 ${y} Q 100 ${y - amp} 200 ${y} T 400 ${y} T 620 ${y} V 320 H -20 Z`, fill }, p);
+    return el("path", { d: `M-20 ${y} Q 100 ${y - amp} 200 ${y} T 400 ${y} T 620 ${y} V 320 H -20 Z`, fill, stroke: "rgba(255,226,170,.16)", "stroke-width": 2 }, p);
   }
   function dunes(p, y = 230, fill = "url(#sand)") {
-    return el("path", { d: `M-20 ${y} C 80 ${y - 40}, 160 ${y - 30}, 260 ${y} S 460 ${y - 50}, 620 ${y - 10} V 320 H -20 Z`, fill }, p);
+    return el("path", { d: `M-20 ${y} C 80 ${y - 40}, 160 ${y - 30}, 260 ${y} S 460 ${y - 50}, 620 ${y - 10} V 320 H -20 Z`, fill, stroke: "rgba(255,226,170,.18)", "stroke-width": 2 }, p);
   }
 
   function house(p, x, y, s = 1, opts = {}) {
     const grp = place(p, x, y, s), G = grp.inner;
     const wall = opts.wall || "#c9a06a";
-    el("rect", { x: -40, y: -60, width: 80, height: 60, fill: wall, rx: 3 }, G);
-    el("rect", { x: -44, y: -66, width: 88, height: 8, fill: "#a77d4a", rx: 2 }, G);
-    if (opts.dome) el("path", { d: "M-20 -66 Q0 -100 20 -66 Z", fill: "#a77d4a" }, G);
-    const win = el("rect", { x: 14, y: -48, width: 14, height: 14, rx: 7, fill: "#3a2a1a" }, G);
+    el("rect", { x: -40, y: -60, width: 80, height: 60, fill: wall, rx: 3, stroke: OUT, "stroke-width": 1.6 }, G);
+    el("rect", { x: 12, y: -59, width: 27, height: 58, fill: shade(wall, 0.8), opacity: 0.55 }, G);
+    el("rect", { x: -44, y: -66, width: 88, height: 8, fill: "#a77d4a", rx: 3, stroke: OUT, "stroke-width": 1.4 }, G);
+    if (opts.dome) el("path", { d: "M-20 -66 Q0 -100 20 -66 Z", fill: "#a77d4a", stroke: OUT, "stroke-width": 1.4 }, G);
+    const win = el("rect", { x: 14, y: -48, width: 14, height: 14, rx: 7, fill: "#3a2a1a", stroke: OUT, "stroke-width": 1.2 }, G);
     const winGlow = el("rect", { x: 14, y: -48, width: 14, height: 14, rx: 7, fill: C.goldSoft, opacity: 0 }, G);
     const doorBack = el("path", { d: "M-22 0 V-32 Q-12 -44 -2 -32 V0 Z", fill: "#fff1c4" }, G);
-    const doorLeaf = el("path", { d: "M-22 0 V-32 Q-12 -44 -2 -32 V0 Z", fill: "#5a3b22", stroke: "#3a2512", "stroke-width": 1.5 }, G);
+    const doorLeaf = el("path", { d: "M-22 0 V-32 Q-12 -44 -2 -32 V0 Z", fill: "#5a3b22", stroke: OUT, "stroke-width": 1.5 }, G);
     grp.win = winGlow; grp.door = doorLeaf; grp.doorBack = doorBack; grp.window = win;
     return grp;
   }
@@ -175,28 +205,35 @@
     return grp;
   }
 
+  // A hanging lantern: the main "character" of the scenes. Rig: body (sways, hops), glass,
+  // flame (flickers), halo (glow). It has no face: it acts only through body language.
   function lantern(p, x, y, s = 1) {
     const grp = place(p, x, y, s), G = grp.inner;
     const halo = glow(G, 0, 0, 50, "Gold", 0.8);
-    el("line", { x1: 0, y1: -44, x2: 0, y2: -30, stroke: C.gold, "stroke-width": 2 }, G);
-    el("path", { d: "M-12 -30 H12 L16 -22 H-16 Z", fill: C.gold }, G);
-    el("rect", { x: -14, y: -22, width: 28, height: 36, rx: 6, fill: "#ffe9a8", stroke: C.gold, "stroke-width": 2 }, G);
-    el("path", { d: "M-16 14 H16 L10 22 H-10 Z", fill: C.gold }, G);
-    grp.halo = halo;
+    const body = g(G);
+    el("circle", { cx: 0, cy: -47, r: 3, fill: "none", stroke: C.gold, "stroke-width": 1.6 }, body);
+    el("line", { x1: 0, y1: -44, x2: 0, y2: -30, stroke: C.gold, "stroke-width": 2 }, body);
+    el("path", { d: "M-12 -30 H12 L17 -21 H-17 Z", fill: "url(#brass)", stroke: OUT, "stroke-width": 1.4, "stroke-linejoin": "round" }, body);
+    const glass = el("rect", { x: -14, y: -22, width: 28, height: 36, rx: 7, fill: "url(#lanternGlass)", stroke: OUT, "stroke-width": 1.6 }, body);
+    el("path", { d: "M-5 -21 V13 M5 -21 V13", stroke: "#c9973f", "stroke-width": 1.2, opacity: 0.55 }, body);
+    const flame = el("path", { d: "M0 9 Q-6 1 0 -11 Q6 1 0 9 Z", fill: "#fffdf2" }, body);
+    el("path", { d: "M-9 -14 Q-11 -4 -9 6", stroke: "#fff", "stroke-width": 2.4, "stroke-linecap": "round", fill: "none", opacity: 0.55 }, body);
+    el("path", { d: "M-16 14 H16 L10 22 H-10 Z", fill: "url(#brass)", stroke: OUT, "stroke-width": 1.4, "stroke-linejoin": "round" }, body);
+    grp.halo = halo; grp.body = body; grp.flame = flame; grp.glass = glass;
     return grp;
   }
 
   function balance(p, x, y, s = 1) {
     const grp = place(p, x, y, s), G = grp.inner;
-    el("rect", { x: -4, y: -100, width: 8, height: 100, fill: "url(#goldBar)" }, G);
-    el("path", { d: "M-34 0 H34 L24 -10 H-24 Z", fill: C.gold }, G);
+    el("rect", { x: -4, y: -100, width: 8, height: 100, fill: "url(#goldBar)", stroke: OUT, "stroke-width": 1.2 }, G);
+    el("path", { d: "M-34 0 H34 L24 -10 H-24 Z", fill: C.gold, stroke: OUT, "stroke-width": 1.2 }, G);
     el("circle", { cx: 0, cy: -104, r: 6, fill: C.goldSoft }, G);
     const beam = g(G, { transform: "translate(0,-96)" });
     el("rect", { x: -90, y: -3, width: 180, height: 6, rx: 3, fill: C.gold }, beam);
     const mkPan = (px) => {
       const pan = g(beam, { transform: `translate(${px},0)` });
       el("path", { d: "M0 0 L-26 50 M0 0 L26 50", stroke: C.goldSoft, "stroke-width": 1.5 }, pan);
-      el("path", { d: "M-32 50 Q0 72 32 50 Z", fill: C.gold }, pan);
+      el("path", { d: "M-32 50 Q0 72 32 50 Z", fill: "url(#brass)", stroke: OUT, "stroke-width": 1.3 }, pan);
       return pan;
     };
     grp.beam = beam; grp.left = mkPan(-86); grp.right = mkPan(86);
@@ -205,7 +242,8 @@
 
   function heart(p, x, y, s = 1, fill = C.rose) {
     const grp = place(p, x, y, s), G = grp.inner;
-    const shape = el("path", { d: "M0 18 C -30 -2, -24 -30, 0 -16 C 24 -30, 30 -2, 0 18 Z", fill }, G);
+    const shape = el("path", { d: "M0 18 C -30 -2, -24 -30, 0 -16 C 24 -30, 30 -2, 0 18 Z", fill, stroke: OUT, "stroke-width": 1.6, "stroke-linejoin": "round" }, G);
+    el("path", { d: "M-14 -12 Q-18 -4 -12 4", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", fill: "none", opacity: 0.5 }, G);
     grp.shape = shape;
     return grp;
   }
@@ -236,11 +274,14 @@
 
   function tree(p, x, y, s = 1, kind = "olive") {
     const grp = place(p, x, y, s), G = grp.inner;
-    el("path", { d: "M-6 0 Q-4 -40 -10 -70 L4 -70 Q4 -40 8 0 Z", fill: "#6b4a2b" }, G);
+    el("path", { d: "M-6 0 Q-4 -40 -10 -70 L4 -70 Q4 -40 8 0 Z", fill: "url(#trunk)", stroke: OUT, "stroke-width": 1.4 }, G);
     const crown = g(G, { class: "crown" });
     const col = kind === "olive" ? C.olive : kind === "dead" ? "#5b4a3a" : C.leaf;
-    [[-26, -80, 28], [24, -84, 26], [0, -104, 32], [-8, -72, 22], [14, -70, 22]].forEach(([cx, cy, r]) =>
-      el("circle", { cx, cy, r, fill: col, opacity: 0.95 }, crown));
+    const P = [[-26, -80, 28], [24, -84, 26], [0, -104, 32], [-8, -72, 22], [14, -70, 22]];
+    const outline = g(crown, { fill: OUT, opacity: 0.5 });
+    P.forEach(([cx, cy, r]) => el("circle", { cx, cy, r: r + 2 }, outline));
+    P.forEach(([cx, cy, r]) => el("circle", { cx, cy, r, fill: col }, crown));
+    [[-10, -114, 14], [-32, -88, 11], [14, -96, 12]].forEach(([cx, cy, r]) => el("circle", { cx, cy, r, fill: shade(col, 1.25), opacity: 0.7 }, crown));
     if (kind === "olive") {
       const fruits = g(crown, { class: "fruits" });
       [[-20, -86], [10, -96], [26, -78], [-4, -112], [-30, -72], [16, -66]].forEach(([cx, cy]) =>
@@ -294,8 +335,9 @@
 
   function book(p, x, y, s = 1) {
     const grp = place(p, x, y, s), G = grp.inner;
-    el("path", { d: "M0 0 Q-40 -14 -80 -6 V-66 Q-40 -74 0 -60 Z", fill: "#f4ecd8", stroke: C.gold, "stroke-width": 2 }, G);
-    el("path", { d: "M0 0 Q40 -14 80 -6 V-66 Q40 -74 0 -60 Z", fill: "#f4ecd8", stroke: C.gold, "stroke-width": 2 }, G);
+    el("path", { d: "M0 4 Q-42 -10 -86 -2 V-62 Q-42 -70 0 -56 Q42 -70 86 -62 V-2 Q42 -10 0 4 Z", fill: "#7a4a26", stroke: OUT, "stroke-width": 1.6 }, G);
+    el("path", { d: "M0 0 Q-40 -14 -80 -6 V-66 Q-40 -74 0 -60 Z", fill: "url(#paper)", stroke: OUT, "stroke-width": 1.4 }, G);
+    el("path", { d: "M0 0 Q40 -14 80 -6 V-66 Q40 -74 0 -60 Z", fill: "url(#paper)", stroke: OUT, "stroke-width": 1.4 }, G);
     const lines = g(G);
     for (let i = 0; i < 4; i++) {
       el("line", { x1: -68, y1: -52 + i * 11, x2: -12, y2: -48 + i * 11, stroke: "#b98a3a", "stroke-width": 2, "stroke-linecap": "round" }, lines);
@@ -382,10 +424,10 @@
 
   function scroll(p, x, y, s = 1) {
     const grp = place(p, x, y, s), G = grp.inner;
-    el("rect", { x: -30, y: -20, width: 60, height: 40, fill: "#f4ecd8", rx: 2 }, G);
-    el("rect", { x: -34, y: -24, width: 8, height: 48, rx: 4, fill: C.sand2 }, G);
-    el("rect", { x: 26, y: -24, width: 8, height: 48, rx: 4, fill: C.sand2 }, G);
-    for (let i = 0; i < 3; i++) el("line", { x1: -20, y1: -9 + i * 9, x2: 20, y2: -9 + i * 9, stroke: "#b98a3a", "stroke-width": 2 }, G);
+    el("rect", { x: -30, y: -20, width: 60, height: 40, fill: "url(#paper)", rx: 2, stroke: OUT, "stroke-width": 1.3 }, G);
+    el("rect", { x: -34, y: -24, width: 8, height: 48, rx: 4, fill: C.sand2, stroke: OUT, "stroke-width": 1.3 }, G);
+    el("rect", { x: 26, y: -24, width: 8, height: 48, rx: 4, fill: C.sand2, stroke: OUT, "stroke-width": 1.3 }, G);
+    for (let i = 0; i < 3; i++) el("line", { x1: -20, y1: -9 + i * 9, x2: 20, y2: -9 + i * 9, stroke: "#b98a3a", "stroke-width": 2, "stroke-linecap": "round" }, G);
     return grp;
   }
 
@@ -405,7 +447,8 @@
 
   function shield(p, x, y, s = 1) {
     const grp = place(p, x, y, s), G = grp.inner;
-    el("path", { d: "M0 -40 L32 -28 Q32 18 0 40 Q-32 18 -32 -28 Z", fill: "rgba(95,198,184,.25)", stroke: C.teal, "stroke-width": 3 }, G);
+    el("path", { d: "M0 -40 L32 -28 Q32 18 0 40 Q-32 18 -32 -28 Z", fill: "rgba(95,198,184,.3)", stroke: C.teal, "stroke-width": 3, "stroke-linejoin": "round" }, G);
+    el("path", { d: "M-20 -22 Q-20 6 -6 24", stroke: "#dffaf5", "stroke-width": 3, "stroke-linecap": "round", fill: "none", opacity: 0.5 }, G);
     return grp;
   }
 
@@ -436,7 +479,7 @@
   };
 
   window.D = {
-    C, el, g, svg, sky, glow, stars, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern,
+    C, OUT, shade, el, g, svg, sky, glow, stars, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern,
     balance, heart, text, word, quran, bubble, tree, palm, bird, camel, mosque, book, pearl, necklace, drop,
     footprint, handprint, eye, flower, coin, hourglass, scroll, arrow, waveLine, shield, chainLink, smoke,
     drawIn, twinkle, place, fitWidth, kids, refit,

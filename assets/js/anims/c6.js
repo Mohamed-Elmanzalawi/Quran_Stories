@@ -251,7 +251,7 @@
     B(3);
     tl.to([bub, ok], { opacity: 0, duration: 0.3 }, "<")
       .from(D.kids(blooms), { opacity: 0, scale: 0, transformOrigin: "50% 100%", stagger: 0.12, duration: 0.45, ease: "back.out(2)" }, "<")
-      .to(row.querySelectorAll("circle"), { attr: { r: 70 }, duration: 0.6 }, "<")
+      .to(D.kids(row).map((l) => l.halo), { attr: { r: 70 }, duration: 0.6 }, "<")
       .from(win, { opacity: 0, scale: 0.6, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(2)" }, "<0.3");
   };
 

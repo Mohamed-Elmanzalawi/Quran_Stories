@@ -36,6 +36,7 @@
     if (!m) return;
     if (ANIMS.following(m)) ANIMS.unfollow(false);
     m.tl && m.tl.kill();
+    (m.idle || []).forEach((t) => t.kill());
     m.svg && m.svg.remove();
     mounted.delete(el);
   }
@@ -175,10 +176,11 @@
             const m = mounted.get(el);
             m.seen = performance.now();
             m.tl && !ANIMS.reduce && !ANIMS.following(m) && m.tl.play();
+            (m.idle || []).forEach((t) => t.play());
           } else {
             visible.delete(el);
             const m = mounted.get(el);
-            if (m) { m.tl && m.tl.pause(); m.seen = performance.now(); }
+            if (m) { m.tl && m.tl.pause(); (m.idle || []).forEach((t) => t.pause()); m.seen = performance.now(); }
           }
         }
         trim();

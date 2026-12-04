@@ -437,7 +437,7 @@
     const xs = [110, 220, 380, 490];
     const hs = town(s, xs, 236, 0.7);
     const cl = [D.cloud(s, 200, 100, 1, "#2e2a45"), D.cloud(s, 400, 100, 1, "#2e2a45")];
-    const clPaths = cl.map((c) => c.inner.querySelector("path"));
+    const clPaths = cl.map((c) => c.puffs);
     const rn = rain(s, 140, 470, 130, 22);
     const fl = D.g(s);
     [165, 300, 435, 545, 55].forEach((x, i) => D.flower(fl, x, 214, 0.55, i % 2 ? "#f6dfa4" : "#f2a7c3"));

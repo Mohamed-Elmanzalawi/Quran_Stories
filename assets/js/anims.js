@@ -17,6 +17,26 @@
   const digits = (n) => (isAr() ? String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : String(n));
   // the top-level child of the svg that contains n (placed groups sit two levels deep)
   const top = (n, s) => { while (n && n.parentNode !== s) n = n.parentNode; return n; };
+  // the fixed layer above the scene: the svg itself (the scene is drawn into a "world" group the camera moves)
+  const hud = (s) => s.ownerSVGElement || s;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- motion plugins (free since GSAP 3.13); every use has a fallback ----------
+  const PL = { bounce: false, wiggle: false, path: false, morph: false };
+  if (window.gsap) {
+    const list = [window.CustomEase, window.CustomBounce, window.CustomWiggle, window.MotionPathPlugin, window.MorphSVGPlugin].filter(Boolean);
+    if (list.length) gsap.registerPlugin(...list);
+    try {
+      if (window.CustomEase && window.CustomWiggle) {
+        CustomWiggle.create("qs.wiggle", { wiggles: 6, type: "easeOut" });
+        CustomWiggle.create("qs.shake", { wiggles: 9, type: "uniform" });
+        PL.wiggle = true;
+      }
+      if (window.CustomEase && window.CustomBounce) { CustomBounce.create("qs.land", { strength: 0.5, squash: 1.4 }); PL.bounce = true; }
+    } catch (e) { /* plain eases are used instead */ }
+    PL.path = !!window.MotionPathPlugin;
+    PL.morph = !!window.MorphSVGPlugin;
+  }
 
   // ---------- labels ----------
   // A rounded label that fits its text (re-measured once web fonts load).
@@ -51,7 +71,7 @@
   function beats(s, tl, ctx, list, o = {}) {
     const words = (ctx && ctx.words) || [];
     const y = o.y ?? 26;
-    const grp = D.g(s, { class: "beats" });
+    const grp = D.g(hud(s), { class: "beats" });
     const items = list.map(([from, to, en], i) => {
       const next = list[i + 1] ? list[i + 1][0] : words.length + 1;
       const end = to || next - 1;
@@ -85,7 +105,7 @@
 
   // the lesson / outcome line at the bottom of the scene
   function lesson(s, tl, label, pos, o = {}) {
-    const p = pill(s, 300, o.y ?? 276, label, { size: 14.5, color: o.color || C.goldSoft, max: 560, stroke: o.stroke || "rgba(232,194,110,.6)", fill: o.fill || "rgba(30,20,10,.75)" });
+    const p = pill(hud(s), 300, o.y ?? 276, label, { size: 14.5, color: o.color || C.goldSoft, max: 560, stroke: o.stroke || "rgba(232,194,110,.6)", fill: o.fill || "rgba(30,20,10,.75)" });
     tl.from(p, { opacity: 0, y: 10, duration: 0.6 }, pos);
     return p;
   }
@@ -233,9 +253,281 @@
     return grp;
   };
 
+
+  // ================= cartoon motion =================
+  // Characters (lanterns, clouds, birds, the scale…) have no faces: they act only through
+  // body language. Every action has anticipation, squash & stretch, overshoot and follow-through.
+
+  // transform origin of a rig at a point of its body (fy: 0 = top, .5 = middle, 1 = bottom)
+  function originOf(el, fy = 1, fx = 0.5) {
+    try {
+      const part = el.body || el;
+      const b = part.getBBox();
+      const sc = part === el ? 1 : el.sc || 1;
+      const eb = el.getBBox();
+      if (!eb.width && !eb.height) throw 0;
+      return `${(b.x + b.width * fx) * sc - eb.x}px ${(b.y + b.height * fy) * sc - eb.y}px`;
+    } catch (e) {
+      return `${fx * 100}% ${fy * 100}%`;
+    }
+  }
+  const sub = () => gsap.timeline();
+
+  const ACT = {
+    // appear with a springy squash
+    popIn(el, o) {
+      const org = originOf(el, o.fy ?? 1);
+      return sub()
+        .fromTo(el, { opacity: 0, scaleX: 0.3, scaleY: 0.3, transformOrigin: org }, { opacity: 1, scaleX: 1.18, scaleY: 0.84, duration: 0.2, ease: "power2.out" })
+        .to(el, { scaleX: 0.93, scaleY: 1.1, duration: 0.12, ease: "sine.inOut" })
+        .to(el, { scaleX: 1, scaleY: 1, duration: 0.35, ease: "elastic.out(1,.45)" });
+    },
+    popOut(el) {
+      const org = originOf(el, 1);
+      return sub()
+        .to(el, { scaleX: 1.12, scaleY: 0.86, duration: 0.1, transformOrigin: org })
+        .to(el, { scaleX: 0.2, scaleY: 1.3, opacity: 0, duration: 0.22, ease: "power2.in" });
+    },
+    // fall in from above and land with a squash
+    dropIn(el, o) {
+      const org = originOf(el, 1), h = o.h ?? 120;
+      return sub()
+        .fromTo(el, { opacity: 0, y: `-=${h}`, scaleY: 1.15, scaleX: 0.9, transformOrigin: org }, { opacity: 1, y: `+=${h}`, duration: 0.45, ease: "power2.in" })
+        .to(el, { scaleY: 0.78, scaleX: 1.2, duration: 0.08 })
+        .to(el, { scaleY: 1, scaleX: 1, duration: 0.45, ease: "elastic.out(1,.4)" });
+    },
+    // a jump on the spot (or forward with dx); n jumps
+    hop(el, o) {
+      const org = originOf(el, 1), h = o.h ?? 22, dx = o.dx ?? 0, n = o.n ?? 1;
+      const t = sub();
+      for (let i = 0; i < n; i++) {
+        t.to(el, { scaleY: 0.8, scaleX: 1.15, duration: 0.1, transformOrigin: org, ease: "power1.out" })
+          .to(el, { y: `-=${h}`, x: `+=${dx / n / 2}`, scaleY: 1.12, scaleX: 0.9, duration: 0.22, ease: "power2.out" })
+          .to(el, { y: `+=${h}`, x: `+=${dx / n / 2}`, scaleY: 1.04, scaleX: 0.96, duration: 0.2, ease: "power2.in" })
+          .to(el, { scaleY: 0.84, scaleX: 1.14, duration: 0.07 })
+          .to(el, { scaleY: 1, scaleX: 1, duration: i === n - 1 ? 0.35 : 0.1, ease: i === n - 1 ? "elastic.out(1,.5)" : "power1.out" });
+      }
+      return t;
+    },
+    // small bouncy steps to travel dx (and dy)
+    walk(el, o) { return ACT.hop(el, { h: o.h ?? 9, dx: o.dx ?? 80, n: o.steps ?? Math.max(2, Math.round(Math.abs(o.dx ?? 80) / 28)) }); },
+    // fly or glide along an SVG path string (falls back to a straight move)
+    glide(el, o) {
+      const t = sub();
+      if (PL.path && o.path) t.to(el, { motionPath: { path: o.path, autoRotate: !!o.rotate }, duration: o.dur ?? 1.6, ease: o.ease ?? "sine.inOut" });
+      else t.to(el, { x: `+=${o.dx ?? 100}`, y: `+=${o.dy ?? 0}`, duration: o.dur ?? 1.6, ease: "sine.inOut" });
+      return t;
+    },
+    // lean toward something (deg > 0 leans right), optionally come back after `hold` seconds
+    lean(el, o) {
+      const org = originOf(el, 1), deg = o.deg ?? 12;
+      const t = sub().to(el, { rotation: deg, duration: 0.45, transformOrigin: org, ease: "back.out(2.5)" });
+      if (o.hold != null) t.to(el, { rotation: 0, duration: 0.5, ease: "back.out(2)" }, `+=${o.hold}`);
+      return t;
+    },
+    // "yes": bow forward twice
+    nod(el, o) {
+      const org = originOf(el, 1), n = o.n ?? 2;
+      const t = sub();
+      for (let i = 0; i < n; i++) t.to(el, { rotation: 9, scaleY: 0.94, duration: 0.14, transformOrigin: org }).to(el, { rotation: 0, scaleY: 1, duration: 0.18, ease: "back.out(3)" });
+      return t;
+    },
+    // "no": quick side to side
+    no(el) {
+      const org = originOf(el, 1);
+      return sub().to(el, { rotation: -11, duration: 0.1, transformOrigin: org }).to(el, { rotation: 11, duration: 0.16 }).to(el, { rotation: -7, duration: 0.14 }).to(el, { rotation: 0, duration: 0.25, ease: "back.out(3)" });
+    },
+    // sad / ashamed: bows, sinks a little, its light dims
+    droop(el, o) {
+      const org = originOf(el, 1);
+      const t = sub().to(el, { rotation: o.deg ?? 13, scaleY: 0.9, y: "+=3", duration: 0.8, transformOrigin: org, ease: "power2.inOut" });
+      if (el.flame) t.to(el.flame, { opacity: 0.45, duration: 0.8 }, 0);
+      if (el.halo) t.to(el.halo, { opacity: 0.2, duration: 0.8 }, 0);
+      return t;
+    },
+    // cheer up again after droop
+    lift(el) {
+      const org = originOf(el, 1);
+      const t = sub().to(el, { rotation: 0, scaleY: 1, y: "-=3", duration: 0.6, transformOrigin: org, ease: "back.out(2)" });
+      if (el.flame) t.to(el.flame, { opacity: 1, duration: 0.6 }, 0);
+      if (el.halo) t.to(el.halo, { opacity: 0.85, duration: 0.6 }, 0);
+      return t;
+    },
+    // fear: shivers in place
+    tremble(el, o) {
+      const d = o.dur ?? 0.8;
+      return PL.wiggle
+        ? sub().to(el, { x: "+=3", duration: d, ease: "qs.shake" })
+        : sub().to(el, { x: "+=2.5", duration: 0.05, repeat: Math.round(d / 0.05) | 1, yoyo: true });
+    },
+    // joy: a big jump and its light flares
+    cheer(el, o) {
+      const t = sub().add(ACT.hop(el, { h: o.h ?? 34, n: o.n ?? 1 }));
+      if (el.halo) t.to(el.halo, { scale: 1.5, transformOrigin: "50% 50%", duration: 0.3, yoyo: true, repeat: 1 }, 0.1);
+      return t;
+    },
+    // recoil from a blow
+    flinch(el, o) {
+      const org = originOf(el, 1), dir = o.dir ?? -1;
+      return sub().to(el, { rotation: 14 * dir, scaleX: 0.88, scaleY: 1.06, x: `+=${6 * dir}`, duration: 0.09, transformOrigin: org })
+        .to(el, { rotation: 0, scaleX: 1, scaleY: 1, x: `-=${6 * dir}`, duration: 0.4, ease: "elastic.out(1,.45)" });
+    },
+    // breathe in before an action (anticipation), e.g. before throwing
+    puffUp(el, o) {
+      return sub().to(el, { scale: o.to ?? 1.18, transformOrigin: originOf(el, 0.5), duration: 0.35, ease: "power2.out" })
+        .to(el, { scale: 0.92, duration: 0.08 }).to(el, { scale: 1, duration: 0.35, ease: "elastic.out(1,.5)" });
+    },
+    // a hanging lamp swinging and settling (pivot at its hook)
+    swing(el, o) {
+      const org = originOf(el, 0);
+      return PL.wiggle
+        ? sub().to(el, { rotation: o.deg ?? 10, duration: o.dur ?? 2.4, transformOrigin: org, ease: "qs.wiggle" })
+        : sub().to(el, { rotation: o.deg ?? 8, duration: 0.5, transformOrigin: org, yoyo: true, repeat: 3, ease: "sine.inOut" });
+    },
+    // a stubborn object that wobbles but holds (e.g. a barrier hit by something)
+    wobble(el, o) {
+      const org = originOf(el, 1);
+      return PL.wiggle
+        ? sub().to(el, { rotation: o.deg ?? 6, duration: o.dur ?? 0.9, transformOrigin: org, ease: "qs.wiggle" })
+        : sub().to(el, { rotation: o.deg ?? 5, duration: 0.08, transformOrigin: org, yoyo: true, repeat: 5 });
+    },
+  };
+  // AK.act(tl, el, "hop", pos, {h: 30}) → adds the action at pos and returns its start time
+  function act(tl, el, name, pos, o = {}) {
+    const t = ACT[name](el, o);
+    tl.add(t, pos);
+    return t;
+  }
+
+  // ---------- idle life: gentle loops that run while the scene is on screen ----------
+  function idle(s, tween) {
+    const root = hud(s);
+    if (!tween) return null;
+    if (reduceMotion) { tween.kill(); return null; }
+    (root._idle = root._idle || []).push(tween);
+    return tween;
+  }
+  // give rigs their natural idle motion: flames flicker, lanterns and trees sway, wings flap, clouds breathe
+  function alive(s, ...rigs) {
+    rigs.flat().forEach((r, i) => {
+      if (!r) return;
+      const d = 0.3 + ((i * 0.37) % 1);
+      if (r.flame) idle(s, gsap.to(r.flame, { scaleY: 1.16, scaleX: 0.88, transformOrigin: "50% 100%", duration: 0.4 + d * 0.3, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
+      if (r.body) idle(s, gsap.to(r.body, { rotation: 2.2, transformOrigin: "50% 0%", duration: 1.8 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
+      if (r.crown) idle(s, gsap.to(r.crown, { rotation: 1.8, transformOrigin: "50% 100%", duration: 2.2 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
+      if (r.wings) idle(s, gsap.to(r.wings, { scaleY: 0.35, transformOrigin: "50% 50%", duration: 0.22, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d * 0.2 }));
+      if (r.puffs) idle(s, gsap.to(r.puffs, { scale: 1.035, transformOrigin: "50% 60%", duration: 1.6 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
+      if (r.fronds) idle(s, gsap.to(r.fronds, { rotation: 2.5, transformOrigin: "0% 50%", duration: 2 + d, repeat: -1, yoyo: true, ease: "sine.inOut", delay: d }));
+    });
+  }
+
+  // ---------- effects ----------
+  // dust puff where something lands
+  function puff(s, tl, x, y, pos, o = {}) {
+    const grp = D.g(s);
+    const n = o.n ?? 7, spread = o.spread ?? 26;
+    for (let i = 0; i < n; i++) D.el("circle", { cx: x, cy: y, r: 3, fill: o.color || "#e6d6b8", opacity: 0 }, grp);
+    tl.fromTo(grp.children, { opacity: 0.85, x: 0, y: 0, attr: { r: 3 } }, {
+      opacity: 0, duration: 0.65, ease: "power2.out", immediateRender: false,
+      x: (i) => Math.cos((i / (n - 1)) * Math.PI) * spread, y: (i) => -Math.sin((i / (n - 1)) * Math.PI) * spread * 0.4 - 3, attr: { r: 7 },
+    }, pos);
+    return grp;
+  }
+  // soft dots of light that rise and fade (never star shapes)
+  function sparkle(s, tl, x, y, pos, o = {}) {
+    const grp = D.g(s);
+    const n = o.n ?? 7, r = o.r ?? 28;
+    for (let i = 0; i < n; i++) D.el("circle", { cx: x + Math.cos(i * 2.4) * r * 0.5, cy: y + Math.sin(i * 2.4) * r * 0.3, r: 2 + (i % 3), fill: i % 2 ? "#fff6d6" : o.color || C.gold, opacity: 0 }, grp);
+    tl.fromTo(grp.children, { opacity: 0, y: 0, scale: 0.3, transformOrigin: "50% 50%" }, {
+      opacity: 1, y: (i) => -10 - (i % 4) * 6, scale: 1, duration: 0.35, stagger: 0.05, immediateRender: false, ease: "back.out(2)",
+    }, pos).to(grp.children, { opacity: 0, y: "-=10", duration: 0.5, stagger: 0.05 }, ">");
+    return grp;
+  }
+  // motion lines trailing behind something fast (dir: 1 = moving right, -1 = left)
+  function speedLines(s, tl, x, y, pos, o = {}) {
+    const grp = D.g(s, { stroke: o.color || "#fff6d6", "stroke-width": 2, "stroke-linecap": "round" });
+    const dir = o.dir ?? 1, len = o.len ?? 26;
+    [-8, 0, 8].forEach((dy, i) => D.el("line", { x1: x - dir * (10 + i * 4), y1: y + dy, x2: x - dir * (10 + len + i * 4), y2: y + dy, opacity: 0 }, grp));
+    tl.fromTo(grp.children, { opacity: 0.8 }, { opacity: 0, x: -dir * 14, duration: 0.45, stagger: 0.04, immediateRender: false }, pos);
+    return grp;
+  }
+  // a raindrop or hailstone landing: droplets fly out and a ripple spreads
+  function splash(s, tl, x, y, pos, o = {}) {
+    const grp = D.g(s);
+    const col = o.color || "#bfe3f5";
+    const rip = D.el("ellipse", { cx: x, cy: y, rx: 2, ry: 1, fill: "none", stroke: col, "stroke-width": 1.5, opacity: 0 }, grp);
+    const drops = [-1, -0.4, 0.4, 1].map(() => D.el("circle", { cx: x, cy: y, r: 1.8, fill: col, opacity: 0 }, grp));
+    tl.fromTo(rip, { opacity: 0.9, attr: { rx: 2, ry: 1 } }, { opacity: 0, attr: { rx: 14, ry: 4 }, duration: 0.5, immediateRender: false }, pos)
+      .fromTo(drops, { opacity: 1, x: 0, y: 0 }, {
+        keyframes: { y: [0, -9, 2] }, x: (i) => [-9, -4, 4, 9][i], opacity: 0, duration: 0.45, immediateRender: false, ease: "none",
+      }, pos);
+    return grp;
+  }
+  // wind: curvy streaks sweeping across (dir 1 = to the right)
+  function wind(s, tl, y, pos, o = {}) {
+    const grp = D.g(s, { fill: "none", stroke: o.color || "rgba(255,255,255,.7)", "stroke-width": 2, "stroke-linecap": "round" });
+    const dir = o.dir ?? 1, x0 = o.x ?? (dir > 0 ? 40 : 560), n = o.n ?? 3;
+    for (let i = 0; i < n; i++) {
+      const yy = y + i * 18, xx = x0 + (i % 2) * 30 * dir;
+      D.el("path", { d: `M${xx} ${yy} q ${30 * dir} -10 ${60 * dir} 0 t ${60 * dir} 0 q ${14 * dir} 4 ${8 * dir} 12`, opacity: 0 }, grp);
+    }
+    tl.fromTo(grp.children, { opacity: 0, x: 0 }, { opacity: 0.9, x: 50 * dir, duration: 0.5, stagger: 0.12, immediateRender: false, ease: "power1.in" }, pos)
+      .to(grp.children, { opacity: 0, x: 120 * dir, duration: 0.5, stagger: 0.12, ease: "power1.out" }, ">-0.2");
+    return grp;
+  }
+  // a white flash over the whole scene (lightning)
+  function flash(s, tl, pos, o = {}) {
+    const r = D.el("rect", { x: -40, y: -40, width: 680, height: 380, fill: o.color || "#fffbe6", opacity: 0 }, s);
+    tl.to(r, { keyframes: { opacity: [0, o.max ?? 0.85, 0.1, o.max ?? 0.7, 0] }, duration: o.dur ?? 0.6, ease: "none" }, pos);
+    return r;
+  }
+
+  // ---------- camera ----------
+  // The scene lives in a "world" group; the camera pans and zooms it (the clause line stays fixed).
+  const camT = (x, y, z) => `translate(300 150) scale(${z}) translate(${-x} ${-y})`;
+  function camera(tl, s, o, pos, dur = 1.2) {
+    const w = s.classList && s.classList.contains("world") ? s : null;
+    if (!w) return;
+    const z = o.zoom ?? 1;
+    const x = Math.min(600 - 300 / z, Math.max(300 / z, o.x ?? 300));
+    const y = Math.min(300 - 150 / z, Math.max(150 / z, o.y ?? 150));
+    tl.to(w, { attr: { transform: camT(x, y, z) }, duration: dur, ease: o.ease || "power2.inOut" }, pos);
+  }
+  // shake the whole scene (an impact, a stamp, thunder)
+  function shake(tl, s, pos, o = {}) {
+    const w = s.parentNode && s.parentNode.classList && s.parentNode.classList.contains("cam-shake") ? s.parentNode : null;
+    if (!w) return;
+    const a = o.amp ?? 4;
+    tl.to(w, { keyframes: { x: [0, -a, a, -a * 0.6, a * 0.4, 0], y: [0, a * 0.5, -a * 0.4, a * 0.3, 0, 0] }, duration: o.dur ?? 0.4, ease: "none" }, pos);
+  }
+
+  // ---------- storybook backdrops: sky + far and near land layers ----------
+  function backdrop(s, kind = "night", o = {}) {
+    const K = {
+      night: { sky: "Night", far: "#1c2554", near: "#121a3f", stars: true },
+      dawn: { sky: "Dawn", far: "#4a3560", near: "#2a2448" },
+      dusk: { sky: "Dusk", far: "#3d2a4f", near: "#231a36" },
+      day: { sky: "Day", far: "#6fa86d", near: "#4b8a52", clouds: true },
+      desert: { sky: "Desert", far: "#d9a868", near: "#b98a52", dunes: true },
+      storm: { sky: "Storm", far: "#2a3046", near: "#1a1f2e" },
+    }[kind] || {};
+    const sky = D.sky(s, K.sky || "Night");
+    if (K.stars) D.stars(s, o.stars ?? 40, 170, o.seed ?? 7);
+    const far = K.dunes ? D.dunes(s, (o.y ?? 236) - 12, K.far) : D.hills(s, (o.y ?? 236) - 8, K.far, 18);
+    const near = K.dunes ? D.dunes(s, (o.y ?? 236) + 14, K.near) : D.hills(s, (o.y ?? 236) + 14, K.near, 10);
+    if (K.clouds) {
+      const c1 = D.cloud(s, 130, 70, 0.55), c2 = D.cloud(s, 470, 56, 0.45);
+      idle(s, gsap.to(c1, { x: 26, duration: 9, repeat: -1, yoyo: true, ease: "sine.inOut" }));
+      idle(s, gsap.to(c2, { x: -22, duration: 11, repeat: -1, yoyo: true, ease: "sine.inOut" }));
+    }
+    idle(s, gsap.to(far, { x: 6, duration: 7, repeat: -1, yoyo: true, ease: "sine.inOut" }));
+    return { sky, far, near };
+  }
+
   window.AK = {
     C, L, isAr, pickL, digits, top, pill, tag, beats, lesson, mark, stamp, stampIn, counter, padlock, beam,
     litArch, rahl, giftBox, bowl, barrier, dust, dustOut, darkBubble, witnessSlot, tally, ground, show, pop, dot,
+    hud, PL, originOf, act, idle, alive, puff, sparkle, speedLines, splash, wind, flash, camera, shake, backdrop,
   };
 
   A.fallback = (s, tl) => {
@@ -252,12 +544,14 @@
   function mount(container, spec) {
     container.innerHTML = "";
     const s = D.svg(container);
-    if (!window.gsap) return { tl: null, svg: s };
+    if (!window.gsap) return { tl: null, svg: s, idle: [] };
+    // svg > shake layer > world (camera). Clause line and lesson sit on the svg above them.
+    const world = D.g(D.g(s, { class: "cam-shake" }), { class: "world", transform: camT(300, 150, 1) });
     const name = spec && A[spec.name] ? spec.name : "fallback";
     const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2 });
     const ctx = { n: spec && spec.n, words: (spec && spec.words) || [], beats: null };
     try {
-      A[name](s, tl, (spec && spec.opts) || {}, ctx);
+      A[name](world, tl, (spec && spec.opts) || {}, ctx);
     } catch (e) {
       console.error("animation failed:", name, e);
     }
@@ -267,7 +561,7 @@
     tl.to({}, { duration: HOLD });
     if (document.fonts) document.fonts.ready.then(() => D.refit(s));
     if (reduce) { tl.repeat(0); tl.progress(1); }
-    return { tl, svg: s, beats: ctx.beats || [] };
+    return { tl, svg: s, beats: ctx.beats || [], idle: s._idle || [] };
   }
 
   // ---- following the recitation ----
