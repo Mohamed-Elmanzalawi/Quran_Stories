@@ -61,7 +61,7 @@
   // ---------- stories ----------
   let list = [];
   try {
-    list = await (await fetch("data/surahs.json")).json();
+    list = await (await fetch(`data/surahs.json${window.QS_VERSION ? `?v=${window.QS_VERSION}` : ""}`)).json();
   } catch (e) {
     grid.innerHTML = `<p class="loading">${I18N.t("load_error")}</p>`;
   }

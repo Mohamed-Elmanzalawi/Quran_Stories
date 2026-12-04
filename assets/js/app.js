@@ -5,6 +5,7 @@
   const params = new URLSearchParams(location.search);
   const surahNum = parseInt(params.get("s") || "24", 10);
   const dir = `data/${String(surahNum).padStart(2, "0")}`;
+  const v = window.QS_VERSION ? `?v=${window.QS_VERSION}` : "";
 
   const arDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -12,9 +13,9 @@
 
   let quran, story, timings = {};
   try {
-    [quran, story] = await Promise.all([fetch(`${dir}/quran.json`).then((r) => r.json()), fetch(`${dir}/story.json`).then((r) => r.json())]);
+    [quran, story] = await Promise.all([fetch(`${dir}/quran.json${v}`).then((r) => r.json()), fetch(`${dir}/story.json${v}`).then((r) => r.json())]);
     // word timings of the recitation (optional: without them the animations simply loop)
-    timings = await fetch(`${dir}/timings.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    timings = await fetch(`${dir}/timings.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   } catch (e) {
     I18N.apply();
     app.innerHTML = `<p class="loading">${esc(I18N.t("load_error"))}</p>`;
