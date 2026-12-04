@@ -1,0 +1,8 @@
+[
+  {"n": 24, "name_ar": "النور", "name_en": "An-Nur", "meaning_en": "The Light", "ayat": 64, "chapters": 8, "revelation": "madinah", "ready": true,
+   "blurb_ar": "حكاية حادثة الإفك وبراءة أم المؤمنين، وآداب البيوت، وآية النور اللي بتنوّر القلب.",
+   "blurb_en": "The slander against the Mother of the Believers and her vindication, the manners of the home, and the Verse of Light."},
+  {"n": 12, "name_ar": "يوسف", "name_en": "Yusuf", "meaning_en": "Joseph", "ayat": 111, "ready": false},
+  {"n": 18, "name_ar": "الكهف", "name_en": "Al-Kahf", "meaning_en": "The Cave", "ayat": 110, "ready": false},
+  {"n": 28, "name_ar": "القصص", "name_en": "Al-Qasas", "meaning_en": "The Stories", "ayat": 88, "ready": false}
+]
