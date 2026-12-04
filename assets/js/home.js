@@ -24,7 +24,7 @@
     const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
     tl.from(".arch-fill", { opacity: 0, duration: 2 }, 0)
       .to(lines, { strokeDashoffset: 0, duration: 3.2, stagger: 0.35, ease: "power1.inOut" }, 0)
-      .from(".arch-stars > g", { scale: 0, rotation: -90, transformOrigin: "50% 50%", stagger: 0.2, duration: 1 }, 1.8)
+      .from(".arch-finials > *", { opacity: 0, y: -8, stagger: 0.2, duration: 1 }, 1.8)
       .from(".lantern", { opacity: 0, y: -30, duration: 1.6 }, 1.2)
       .from(".lamp-glow", { opacity: 0, scale: 0.4, transformOrigin: "50% 50%", duration: 2.4 }, 2)
       .from(".home-title", { opacity: 0, y: 20, duration: 1.4 }, 2.4)
@@ -37,7 +37,6 @@
     gsap.to(".lantern", { rotation: 1.6, svgOrigin: "200 52", duration: 4, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 2.8 });
     gsap.to(".lamp-flame", { scaleY: 1.12, scaleX: 0.92, transformOrigin: "50% 100%", duration: 0.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
     gsap.to(".lamp-glow", { opacity: 0.75, scale: 1.05, transformOrigin: "50% 50%", duration: 3.5, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 4.4 });
-    gsap.to(".arch-stars > g:first-child", { rotation: 360, transformOrigin: "50% 50%", duration: 60, repeat: -1, ease: "none", delay: 3 });
   }
 
   // ---------- rising motes of light ----------
@@ -69,7 +68,7 @@
 
   function render() {
     texts();
-    if (window.gsap) gsap.killTweensOf(grid.querySelectorAll(".rays"));
+    if (window.gsap) gsap.killTweensOf(grid.querySelectorAll(".card-flame"));
     grid.innerHTML = "";
     for (const s of list) {
       const a = document.createElement("a");
@@ -84,13 +83,17 @@
         <div class="meta">${num(s.ayat)} ${I18N.t("ayat")}${s.chapters ? ` · ${num(s.chapters)} ${I18N.t("chapters")}` : ""}${rev ? ` · ${rev}` : ""}</div>
         <p>${blurb}</p>
         ${s.ready ? `<span class="btn gold">${I18N.t("start_reading")}</span>` : ""}
-        <svg class="card-anim" viewBox="0 0 100 100"><g class="rays" stroke="#e8c26e" stroke-width="2" opacity=".7">
-          ${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="50" x2="${50 + 45 * Math.cos((i * Math.PI) / 6)}" y2="${50 + 45 * Math.sin((i * Math.PI) / 6)}"/>`).join("")}
-        </g><circle cx="50" cy="50" r="16" fill="#e8c26e"/></svg>`;
+        <svg class="card-anim" viewBox="0 0 100 100" aria-hidden="true">
+          <line x1="50" y1="0" x2="50" y2="22" stroke="#e8c26e" stroke-width="2"/>
+          <path d="M40 22 H60 L65 30 H35 Z" fill="#e8c26e"/>
+          <path d="M37 30 Q28 52 40 74 H60 Q72 52 63 30 Z" fill="#ffe9a8" fill-opacity=".85" stroke="#e8c26e" stroke-width="2"/>
+          <path class="card-flame" d="M50 66 Q43 56 50 42 Q57 56 50 66 Z" fill="#fff"/>
+          <path d="M38 74 H62 L56 84 H44 Z" fill="#e8c26e"/>
+        </svg>`;
       grid.appendChild(a);
     }
     if (window.gsap && !reduce) {
-      gsap.to(".surah-card:not(.soon) .rays", { rotation: 360, transformOrigin: "50% 50%", duration: 40, repeat: -1, ease: "none" });
+      gsap.to(".surah-card:not(.soon) .card-flame", { scaleY: 1.15, scaleX: 0.9, transformOrigin: "50% 100%", duration: 0.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { gsap.to(e.target, { opacity: e.target.classList.contains("soon") ? 0.45 : 1, y: 0, duration: 1, ease: "power2.out" }); io.unobserve(e.target); }
       }), { threshold: 0.2 });
