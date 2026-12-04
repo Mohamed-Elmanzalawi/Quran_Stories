@@ -493,16 +493,16 @@
     },
     "41": {
       "anim": "glorify",
-      "caption_ar": "الأشجار والزهور والقمر والطير الصافّات أجنحتها، كلٌّ يسبّح الله بطريقته التي علّمه إياها، والله يعلم ذلك كله.",
-      "caption_en": "Trees, flowers, the moon and the birds with outspread wings each glorify Allah in the way He taught them, and He knows all of it.",
+      "caption_ar": "النخلة والشجرة والزهور والقمر ورجل وامرأة في صلاتهما، كلٌّ يسبّح الله، وتأتي الطير فتطير صافّات أجنحتها، كلٌّ قد علم صلاته وتسبيحه، ونور ينزل من أعلى: والله عليم بما يفعلون.",
+      "caption_en": "A palm, a tree, flowers, the moon and two people at prayer all glorify Allah; birds fly in and glide with wings spread, each praising Him in its own way, and a soft light from above shows that Allah knows what they do.",
       "simple_ar": "ألم ترَ أن الله يسبّحه كل من في السماوات والأرض، والطير باسطات أجنحتها؟ كلٌّ قد علم صلاته وتسبيحه، والله عليم بما يفعلون.",
       "simple_en": "Do you not see that everyone in the heavens and the earth glorifies Allah, and the birds with wings outspread? Each knows its own prayer and glorification, and Allah knows what they do.",
       "reviewed": false
     },
     "42": {
       "anim": "dominion",
-      "caption_ar": "إطار ذهبي يحيط بالسماوات والأرض: الملك كله لله وحده، ثم تعود الأنوار كلها إلى باب واحد: إليه المصير.",
-      "caption_en": "A golden frame around the heavens and earth: all of it belongs to Allah. Then every light returns to one doorway: to Him is the return.",
+      "caption_ar": "إطار ذهبي يُرسم حول السماوات والأرض: الملك كله لله وحده، ثم تسير فوانيس صغيرة من كل مكان إلى باب واحد مضيء: وإلى الله المصير.",
+      "caption_en": "A golden frame is drawn around the heavens and the earth: all of it belongs to Allah alone. Then small lanterns from every place travel to one glowing arch: to Allah is the return.",
       "simple_ar": "ولله وحده ملك السماوات والأرض، وإليه يرجع الجميع يوم القيامة.",
       "simple_en": "To Allah alone belongs the dominion of the heavens and the earth, and to Him everyone returns on the Day of Judgment.",
       "reviewed": false
@@ -517,24 +517,24 @@
     },
     "44": {
       "anim": "dayNight",
-      "caption_ar": "الشمس والقمر يتعاقبان، وشريط النهار والليل يطول ويقصر، وفي هذا التقلّب عبرة لمن يتأمّل.",
-      "caption_en": "Sun and moon take turns, and the day/night bar grows and shrinks: in this alternation is a lesson for those who reflect.",
+      "caption_ar": "تعبر الشمس السماء فيأتي النهار، ثم يعبرها القمر فيأتي الليل، مرة بعد مرة، ورجل يشير إلى السماء: في تقلّب الليل والنهار عبرة لأولي الأبصار.",
+      "caption_en": "The sun crosses the sky and day comes, then the moon crosses it and night falls, again and again; a man points up at the sky, for in this turning of night and day is a lesson for those who see.",
       "simple_ar": "يقلّب الله الليل والنهار، يأتي أحدهما بعد الآخر ويطول ويقصر، وفي ذلك عبرة لأصحاب العقول.",
       "simple_en": "Allah alternates night and day — one follows the other, growing longer and shorter — and in that is a lesson for people of insight.",
       "reviewed": false
     },
     "45": {
       "anim": "creatures",
-      "caption_ar": "قطرة ماء تتفرّع منها المخلوقات: حيّة تزحف على بطنها، وطائر يمشي على رجلين، وجمل يمشي على أربع، والله يخلق ما يشاء.",
-      "caption_en": "A drop of water branches into living creatures: a snake on its belly, a bird on two legs, a camel on four. Allah creates what He wills.",
+      "caption_ar": "قطرة ماء تنقسم إلى ثلاث برك، ومنها تخرج المخلوقات: حيّة تزحف على بطنها، ودجاجة ورجل يمشيان على رجلين، وجمل يمشي على أربع، ثم تظهر سمكة وطيور وزهور: يخلق الله ما يشاء.",
+      "caption_en": "A drop of water splits into three pools, and from them come the creatures: a snake that crawls on its belly, a hen and a man on two legs, a camel on four. Then fish, birds and flowers appear: Allah creates what He wills.",
       "simple_ar": "والله خلق كل ما يدبّ على الأرض من ماء: فمنهم من يزحف على بطنه كالحيّات، ومنهم من يمشي على رجلين، ومنهم من يمشي على أربع. يخلق الله ما يشاء، وهو على كل شيء قدير.",
       "simple_en": "Allah created every moving creature from water: some crawl on their bellies like snakes, some walk on two legs, and some on four. Allah creates whatever He wills; He has power over all things.",
       "reviewed": false
     },
     "46": {
       "anim": "clearSigns",
-      "caption_ar": "كتاب منير نزل بآيات واضحة، ونور يهدي الحائر بين الطرق المتعرّجة إلى طريق مستقيم ينتهي إلى باب مضيء.",
-      "caption_en": "A lit book brings clear signs; a light guides the one lost among winding paths onto a straight road that ends at a glowing doorway.",
+      "caption_ar": "كتاب مفتوح فيه آيات مبيّنات ينزل في شعاع من نور، ثم ينزل النور على رجل واقف بين طرق متعرّجة، فيظهر طريق ذهبي مستقيم يوصله إلى باب مضيء.",
+      "caption_en": "An open book of clear signs comes down in a beam of light; light then falls on a man standing among winding paths, and a straight golden road appears that leads him to a glowing doorway.",
       "simple_ar": "لقد أنزلنا آيات واضحات، والله يهدي من يشاء إلى الطريق المستقيم.",
       "simple_en": "We have sent down clear verses, and Allah guides whom He wills to the straight path.",
       "reviewed": false
