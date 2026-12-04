@@ -90,9 +90,10 @@ html[dir="rtl"] .surah-card svg.card-anim { inset: auto auto -20px -20px; }
 .surah-hero .hero-text { position: relative; z-index: 2; padding: max(17vw, 29vh) 20px 28px; }
 /* the name sits just under the hanging lamp, in its light */
 .surah-hero .surah-name { font-family: var(--font-quran); font-size: clamp(4rem, 14vw, 9rem); color: var(--gold); line-height: 1.2; text-shadow: 0 0 60px rgba(246,223,164,.6); }
-.surah-hero .surah-sub {
-  display: inline-block; margin-top: 26px; padding: 4px 16px; border-radius: 999px;
-  color: #e6eaff; font-size: 1.1rem; background: rgba(7,11,31,.62); border: 1px solid var(--border);
+/* "Medinan · 64 ayat" heads the introduction card */
+.surah-about .surah-sub {
+  display: inline-block; margin-bottom: 4px; padding: 3px 16px; border-radius: 999px;
+  color: var(--gold-soft); font-weight: 700; font-size: 1.05rem; background: rgba(232,194,110,.1); border: 1px solid var(--border);
 }
 /* the surah's introduction sits below the lamp scene, on its own card, so it is easy to read */
 .surah-about {

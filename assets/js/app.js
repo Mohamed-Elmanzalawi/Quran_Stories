@@ -157,11 +157,12 @@
         <div class="hero-scene" style="position:absolute;inset:0"></div>
         <div class="hero-text">
           <div class="surah-name" translate="no">${esc(quran.name_ar)}</div>
-          <div class="surah-sub">${esc(I18N.lang === "ar" ? "" : name)} ${I18N.lang === "ar" ? "" : "·"} ${rev} · ${count} ${esc(I18N.t("ayat"))}</div>
           <div class="scroll-cue">⌄</div>
         </div>
       </section>
-      <section class="surah-about"><div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div></section>
+      <section class="surah-about">
+        <div class="surah-sub">${esc(I18N.lang === "ar" ? "" : name)} ${I18N.lang === "ar" ? "" : "·"} ${rev} · ${count} ${esc(I18N.t("ayat"))}</div>
+        <div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div></section>
       <nav class="chapter-nav" id="chapter-nav">
         ${story.chapters.map((c) => `<a href="#${c.id}" data-id="${c.id}">${esc(I18N.pick(c, "short") || I18N.pick(c, "title"))}</a>`).join("")}
       </nav>
@@ -187,7 +188,7 @@
     heroObserver.observe(heroEl);
     if (window.gsap && !ANIMS.reduce) {
       gsap.from(".surah-name", { opacity: 0, scale: 0.85, duration: 1.6, ease: "power2.out" });
-      gsap.from(".surah-sub, .scroll-cue", { opacity: 0, y: 20, duration: 1, stagger: 0.2, delay: 0.6 });
+      gsap.from(".scroll-cue", { opacity: 0, y: 20, duration: 1, stagger: 0.2, delay: 0.6 });
     }
 
     // lazily mount + play animations only while on screen
