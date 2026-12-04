@@ -69,6 +69,7 @@
 
   function render() {
     texts();
+    if (window.gsap) gsap.killTweensOf(grid.querySelectorAll(".rays"));
     grid.innerHTML = "";
     for (const s of list) {
       const a = document.createElement("a");
@@ -100,5 +101,7 @@
   render();
   hero();
   motes();
+  // nothing needs to move while the tab is in the background
+  document.addEventListener("visibilitychange", () => window.gsap && (document.hidden ? gsap.globalTimeline.pause() : gsap.globalTimeline.resume()));
   document.addEventListener("langchange", render);
 })();

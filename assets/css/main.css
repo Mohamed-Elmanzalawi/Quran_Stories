@@ -24,9 +24,7 @@ body {
   margin: 0;
   font-family: var(--font-ui);
   color: var(--cream);
-  background: radial-gradient(1200px 700px at 50% -10%, #1d2a63 0%, transparent 60%),
-              linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
-  background-attachment: fixed;
+  background: var(--night);
   line-height: 1.8;
   min-height: 100vh;
   padding-bottom: calc(var(--player-h) + 24px);
@@ -34,12 +32,19 @@ body {
 a { color: var(--gold); }
 button { font-family: inherit; }
 
+/* page background on its own fixed layer: cheaper to scroll than background-attachment: fixed */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(1200px 700px at 50% -10%, #1d2a63 0%, transparent 60%),
+              linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
+}
+
 /* starfield behind everything */
 #stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
 /* ---------- top bar ---------- */
 .topbar {
-  position: sticky; top: 0; z-index: 50;
+  position: sticky; top: 0; z-index: 50; -webkit-backdrop-filter: blur(10px);
   display: flex; align-items: center; gap: 12px;
   padding: 10px 18px;
   background: rgba(7, 11, 31, 0.78);

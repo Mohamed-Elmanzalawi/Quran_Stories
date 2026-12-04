@@ -18,9 +18,11 @@
     for (let i = 0; i < 2; i++) D.star8(rosette, 300, 150, 70 + i * 40, "none", C.gold).setAttribute("opacity", 0.16 - i * 0.06);
     tl.from(D.kids(rays), { opacity: 0, stagger: 0.03, duration: 1 })
       .from(D.kids(rosette), { scale: 0, rotation: -45, transformOrigin: "50% 50%", stagger: 0.2, duration: 1.4, ease: "power2.out" }, 0);
-    gsap.to(rays, { rotation: 360, svgOrigin: "300 150", duration: 240, repeat: -1, ease: "none" });
-    gsap.to(rosette, { rotation: -360, svgOrigin: "300 150", duration: 180, repeat: -1, ease: "none" });
-    D.twinkle(s);
+    s._loops = [
+      gsap.to(rays, { rotation: 360, svgOrigin: "300 150", duration: 240, repeat: -1, ease: "none" }),
+      gsap.to(rosette, { rotation: -360, svgOrigin: "300 150", duration: 180, repeat: -1, ease: "none" }),
+      D.twinkle(s),
+    ].filter(Boolean);
   };
 
   // 1 — the surah descends: a rosette draws itself above an open book
@@ -175,8 +177,9 @@
     } catch (e) {
       console.error("scene failed:", name, e);
     }
-    if (ANIMS.reduce) { tl.repeat(0); tl.progress(1); }
-    return { tl, svg: s };
+    const loops = s._loops || [];
+    if (ANIMS.reduce) { tl.repeat(0); tl.progress(1); loops.forEach((l) => l.pause()); }
+    return { tl, svg: s, loops };
   }
 
   window.SCENES = { S, mount };

@@ -435,7 +435,7 @@
 
   const twinkle = (scope) => {
     const nodes = scope.querySelectorAll(".tw");
-    if (nodes.length) gsap.to(nodes, { opacity: 0.2, duration: 1.2, repeat: -1, yoyo: true, stagger: { each: 0.1, from: "random" }, ease: "sine.inOut" });
+    return nodes.length ? gsap.to(nodes, { opacity: 0.2, duration: 1.2, repeat: -1, yoyo: true, stagger: { each: 0.1, from: "random" }, ease: "sine.inOut" }) : null;
   };
 
   window.D = {

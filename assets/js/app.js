@@ -7,7 +7,7 @@
   const dir = `data/${String(surahNum).padStart(2, "0")}`;
 
   const arDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
-  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const paras = (arr) => (Array.isArray(arr) ? arr : [arr]).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
 
   let quran, story;
@@ -21,8 +21,26 @@
 
   if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
-  const mounted = new Map(); // element -> {tl}
-  let animObserver, chapterObserver;
+  // Animations are built only when they come on screen, paused when they leave, and at most
+  // MAX_LIVE are kept alive at once (the oldest off-screen ones are torn down), so memory and
+  // CPU stay flat however far the reader scrolls. A torn-down scene is rebuilt when seen again.
+  const MAX_LIVE = 8;
+  const mounted = new Map(); // element -> {tl, svg, seen}
+  const visible = new Set();
+  let animObserver, chapterObserver, heroObserver, hero;
+
+  function unmount(el) {
+    const m = mounted.get(el);
+    if (!m) return;
+    m.tl && m.tl.kill();
+    m.svg && m.svg.remove();
+    mounted.delete(el);
+  }
+  function trim() {
+    if (mounted.size <= MAX_LIVE) return;
+    const idle = [...mounted.entries()].filter(([el]) => !visible.has(el)).sort((a, b) => a[1].seen - b[1].seen);
+    while (mounted.size > MAX_LIVE && idle.length) unmount(idle.shift()[0]);
+  }
 
   const chapterOf = (n) => story.chapters.find((c) => n >= c.from && n <= c.to);
   const ayahLabel = (n) =>
@@ -74,11 +92,13 @@
   }
 
   function render() {
-    // tear down previous animations
-    mounted.forEach((m) => m.tl && m.tl.kill());
-    mounted.clear();
+    // tear down previous animations (also stops endless hero loops from piling up)
+    [...mounted.keys()].forEach(unmount);
+    visible.clear();
+    if (hero) { hero.tl && hero.tl.kill(); hero.loops.forEach((l) => l.kill()); }
     animObserver && animObserver.disconnect();
     chapterObserver && chapterObserver.disconnect();
+    heroObserver && heroObserver.disconnect();
     if (window.ScrollTrigger) ScrollTrigger.getAll().forEach((t) => t.kill());
 
     const name = I18N.lang === "ar" ? quran.name_ar : `${quran.name_en} · ${quran.name_en_meaning}`;
@@ -111,10 +131,13 @@
     I18N.apply();
 
     // hero scene
-    const hero = app.querySelector(".hero-scene");
-    const h = SCENES.mount(hero, "hero", false);
-    h.svg.classList.add("hero-svg");
-    h.tl && h.tl.play();
+    const heroEl = app.querySelector(".hero-scene");
+    hero = SCENES.mount(heroEl, "hero", false);
+    hero.svg.classList.add("hero-svg");
+    hero.tl && hero.tl.play();
+    // the hero's slow endless rotation only runs while the hero is visible
+    heroObserver = new IntersectionObserver(([e]) => hero.loops.forEach((l) => (e.isIntersecting && !ANIMS.reduce ? l.play() : l.pause())));
+    heroObserver.observe(heroEl);
     if (window.gsap && !ANIMS.reduce) {
       gsap.from(".surah-name", { opacity: 0, scale: 0.85, duration: 1.6, ease: "power2.out" });
       gsap.from(".surah-sub, .surah-intro p, .scroll-cue", { opacity: 0, y: 20, duration: 1, stagger: 0.2, delay: 0.6 });
@@ -126,6 +149,7 @@
         for (const e of entries) {
           const el = e.target;
           if (e.isIntersecting) {
+            visible.add(el);
             if (!mounted.has(el)) {
               const replay = el.querySelector(".replay");
               const m = el.dataset.scene
@@ -136,12 +160,15 @@
               mounted.set(el, m);
             }
             const m = mounted.get(el);
+            m.seen = performance.now();
             m.tl && !ANIMS.reduce && m.tl.play();
-          } else if (mounted.has(el)) {
+          } else {
+            visible.delete(el);
             const m = mounted.get(el);
-            m.tl && m.tl.pause();
+            if (m) { m.tl && m.tl.pause(); m.seen = performance.now(); }
           }
         }
+        trim();
       },
       { threshold: 0.3 }
     );
@@ -161,7 +188,7 @@
           if (!e.isIntersecting) return;
           nav.querySelectorAll("a").forEach((a) => a.classList.toggle("active", a.dataset.id === e.target.id));
           const active = nav.querySelector("a.active");
-          active && active.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+          if (active) nav.scrollTo({ left: active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2, behavior: ANIMS.reduce ? "auto" : "smooth" });
         });
       },
       { rootMargin: "-40% 0px -55% 0px" }
