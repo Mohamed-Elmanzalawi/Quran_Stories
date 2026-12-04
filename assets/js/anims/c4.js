@@ -40,11 +40,28 @@
     return grp;
   }
 
-  // ---------- 24:35 — the Verse of Light ----------
+  // the lamp of the Verse of Light, as a rig: a hanging oil dish with its flame, then the glass around it
+  function mishkatLamp(p, x, y, s = 1) {
+    const grp = D.place(p, x, y, s), G = grp.inner;
+    const halo = D.glow(G, 0, 0, 80, "Gold", 0);
+    const core = D.glow(G, 0, 0, 34, "White", 0);
+    const body = D.g(G);
+    D.el("line", { x1: 0, y1: -62, x2: 0, y2: -22, stroke: C.gold, "stroke-width": 1.6, "stroke-dasharray": "3 2" }, body);
+    const flame = D.el("path", { d: "M0 4 Q-6 -5 0 -17 Q6 -5 0 4 Z", fill: "#fffbe8" }, body);
+    D.el("path", { d: "M-18 4 Q0 22 18 4 Z", fill: "url(#brass)", stroke: D.OUT, "stroke-width": 1.4 }, body);
+    D.el("path", { d: "M-15 5 Q0 13 15 5", fill: "#e0a530", opacity: 0.9 }, body);
+    const oilGlow = D.glow(body, 0, 6, 30, "Gold", 0);
+    const glass = D.g(body);
+    D.el("path", { d: "M-9 -22 Q-28 -10 -24 8 Q-16 24 0 24 Q16 24 24 8 Q28 -10 9 -22 Z", fill: "#fff6dc", "fill-opacity": 0.38, stroke: C.goldSoft, "stroke-width": 1.5 }, glass);
+    D.el("path", { d: "M-16 -8 Q-19 2 -14 12", stroke: "#fff", "stroke-width": 2.5, "stroke-linecap": "round", fill: "none", opacity: 0.6 }, glass);
+    D.el("path", { d: "M-10 -22 H10 L13 -28 H-13 Z", fill: "url(#brass)", stroke: D.OUT, "stroke-width": 1.2 }, glass);
+    Object.assign(grp, { halo, core, body, flame, glass, oilGlow });
+    return grp;
+  }
+
+  // 24:35 — the Verse of Light, told with a camera moving through the parable
   A.lightVerse = (s, tl, o, ctx) => {
-    D.sky(s, "Night");
-    const st = D.stars(s, 60, 240, 20);
-    K.ground(s, "#0d1330", 250);
+    K.backdrop(s, "night", { y: 232, seed: 35, stars: 55 });
     const B = K.beats(s, tl, ctx, [
       [1, 4, "Allah is the Light of the heavens and the earth."],
       [5, 9, "His light is like a niche in which is a lamp;"],
@@ -56,113 +73,117 @@
       [36, 40, "Allah guides to His light whom He wills."],
       [41, 48, "Allah sets forth parables for people; Allah knows all things."],
     ]);
-    // heavens and earth lit by His light
-    const dark = D.el("rect", { x: -20, y: -20, width: 640, height: 340, fill: "#02030a", opacity: 0.8 }, s);
-    const sheet = K.beam(s, 300, -10, 250, 600, 700, 0.12, "#fff6d6");
-    const heav = K.tag(s, 520, 84, L("السماوات", "the heavens"), 14, C.goldSoft);
-    const earth = K.tag(s, 520, 270, L("الأرض", "the earth"), 14, C.goldSoft);
-    // the niche in a wall
-    const wall = D.el("rect", { x: 180, y: 64, width: 160, height: 186, fill: "#2b2440", stroke: "#4a3f66", "stroke-width": 2 }, s);
-    const niche = D.el("path", { d: "M215 240 V140 Q215 100 260 90 Q305 100 305 140 V240 Z", fill: "#120e22", stroke: C.gold, "stroke-width": 2.5 }, s);
-    const fill2 = D.glow(s, 260, 196, 64, "Gold", 0); // light of the oil
-    const fill1 = D.glow(s, 260, 160, 52, "White", 0); // light of the fire
-    // the lamp: vessel, oil, wick, flame, glass
-    const vessel = D.el("path", { d: "M232 226 Q260 244 288 226 L280 216 H240 Z", fill: "url(#goldBar)" }, s);
-    const oil = D.el("ellipse", { cx: 260, cy: 218, rx: 18, ry: 4.5, fill: "#c99a3a" }, s);
-    const oilGlow = D.glow(s, 260, 218, 30, "Gold", 0);
-    const wick = D.el("line", { x1: 260, y1: 216, x2: 260, y2: 196, stroke: "#8a6326", "stroke-width": 3 }, s);
-    const flame = D.el("path", { d: "M260 198 Q252 186 260 168 Q268 186 260 198 Z", fill: "#fff6d6" }, s);
-    const glassGlow = D.glow(s, 260, 184, 60, "White", 0);
-    const glass = D.el("ellipse", { cx: 260, cy: 184, rx: 26, ry: 32, fill: "url(#glass)", stroke: "#fff", "stroke-width": 1.5 }, s);
-    const pearlWhite = D.el("ellipse", { cx: 260, cy: 184, rx: 26, ry: 32, fill: "#fffbe8", opacity: 0 }, s);
-    // the parable's parts, named one by one
-    const legend = [
-      L("مشكاة: كوة في الحائط", "a niche in the wall"),
-      L("مصباح", "a lamp"),
-      L("زجاجة", "glass"),
-      L("كأنها كوكب دري", "like a brilliant star"),
-    ].map((w, i) => K.pill(s, 95, 92 + i * 30, w, { size: 12.5, color: C.goldSoft, max: 170 }));
-    // the olive tree, the sun passing over it all day
-    const treeGlow = D.glow(s, 505, 170, 70, "Gold", 0);
-    const olive = D.tree(s, 505, 250, 0.85, "olive");
-    const sun = sunDisk(s, 440, 132, 11);
-    const east = K.tag(s, 440, 164, L("لا شرقية", "not east"), 12, "#ffd9a0");
-    const west = K.tag(s, 570, 164, L("ولا غربية", "nor west"), 12, "#ffd9a0");
-    const oTag = K.tag(s, 505, 272, L("زيتونة مباركة", "a blessed olive tree"), 13, C.goldSoft);
-    const oilPath = D.el("path", { d: "M480 190 Q400 170 300 214", fill: "none", stroke: "rgba(232,194,110,.45)", "stroke-width": 2, "stroke-dasharray": "3 6" }, s);
-    const drop = D.drop(s, 480, 190, 1.6, C.gold);
-    const dropGlow = D.glow(s, 400, 182, 26, "Gold", 0);
-    const noFire = K.pill(s, 400, 122, L("يكاد يضيء بلا نار", "almost glows without fire"), { size: 12, color: "#ffe9a8", max: 200 });
-    const lOil = K.pill(s, 395, 100, L("نور الزيت", "light of the oil"), { size: 12, color: C.gold, max: 160 });
-    const lFire = K.pill(s, 395, 72, L("نور النار", "light of the fire"), { size: 12, color: "#fff", max: 160 });
-    // guidance: a path of light to a home whose window lights up
-    const home = D.house(s, 80, 250, 0.8);
-    const path = D.g(s);
-    for (let i = 0; i < 8; i++) K.dot(path, 236 - i * 20, 252 + Math.sin(i) * 3, 3);
-    const guide = K.tag(s, 160, 236, L("الهداية", "guidance"), 13, C.goldSoft);
+    // light over the heavens and the earth
+    const heavens = D.el("rect", { x: -20, y: -20, width: 640, height: 200, fill: C.goldSoft, opacity: 0 }, s);
+    const earth = D.el("rect", { x: -20, y: 222, width: 640, height: 100, fill: C.goldSoft, opacity: 0 }, s);
+    const hTag = K.tag(s, 470, 92, L("السماوات", "the heavens"), 14, C.goldSoft);
+    const eTag = K.tag(s, 330, 262, L("الأرض", "the earth"), 14, C.goldSoft);
+    // the wall with its niche
+    const wall = D.el("rect", { x: 76, y: 34, width: 188, height: 212, rx: 6, fill: "#2b2140", stroke: D.OUT, "stroke-width": 2 }, s);
+    const nicheD = "M122 236 V114 Q122 74 170 58 Q218 74 218 114 V236 Z";
+    const niche = D.el("path", { d: nicheD, fill: "#0d0a18" }, s);
+    const nicheLine = D.el("path", { d: nicheD, fill: "none", stroke: C.gold, "stroke-width": 2.5 }, s);
+    const nTag = K.tag(s, 170, 212, L("مشكاة: كوّة في الجدار", "a niche in the wall"), 11, C.goldSoft);
+    // the light layers that will pour down in the niche
+    const beamOil = K.beam(s, 170, 140, 236, 30, 92, 0.28);
+    const beamFire = K.beam(s, 170, 140, 236, 14, 52, 0.36, "#fff6dc");
+    const lamp = mishkatLamp(s, 170, 128, 1);
+    const lTag = K.tag(s, 170, 172, L("مصباح", "a lamp"), 12, C.cream);
+    const gTag = K.tag(s, 170, 186, L("في زجاجة", "in glass"), 12, C.cream);
+    const sTag = K.pill(s, 246, 112, L("كأنها كوكب دُرّي", "like a pearly star"), { size: 11, color: "#fffbe8" });
+    // the olive tree, the sun that reaches it all day
+    const tree = D.tree(s, 440, 234, 0.8, "olive");
+    const tTag = K.tag(s, 440, 252, L("زيتونة مباركة", "a blessed olive tree"), 12, "#dfe8b0");
+    const sun = D.place(s, 360, 150);
+    D.glow(sun.inner, 0, 0, 40, "Gold", 0.8);
+    D.el("circle", { r: 13, fill: "#ffd36b", stroke: D.OUT, "stroke-width": 1.2 }, sun.inner);
+    const east = K.pill(s, 362, 176, L("لا شرقية", "not of the east"), { size: 11 });
+    const west = K.pill(s, 520, 176, L("ولا غربية", "nor of the west"), { size: 11 });
+    // oil glowing by itself; then the flame lights it
+    const oTag = K.pill(s, 170, 186, L("زيتها يكاد يضيء بلا نار", "its oil almost glows by itself"), { size: 10.5 });
+    const loTag = K.tag(s, 248, 150, L("نور الزيت", "light of the oil"), 11, C.goldSoft);
+    const lfTag = K.tag(s, 248, 132, L("نور النار", "light of the flame"), 11, "#fff6dc");
+    // guidance: a path of light to a home
+    const home = D.house(s, 548, 234, 0.62);
+    const path = "M206 232 C 300 214, 380 250, 528 232";
+    const pathLine = D.el("path", { d: path, fill: "none", stroke: C.goldSoft, "stroke-width": 2.5, "stroke-dasharray": "2 7", "stroke-linecap": "round" }, s);
+    const walker = D.lantern(s, 206, 222, 0.32);
+    const guide = K.tag(s, 380, 210, L("يهدي الله لنوره من يشاء", "guided to His light"), 12, C.goldSoft);
+    K.alive(s, tree, walker);
 
-    front(s);
-
+    gsap.set([wall, niche, nicheLine, tree, home, pathLine, sun], { opacity: 0 });
     B(0);
-    tl.from(sheet, { opacity: 0, duration: 1.4 }, "<")
-      .to(dark, { opacity: 0.25, duration: 1.6 }, "<")
-      .from(heav, { opacity: 0, duration: 0.4 }, "<0.4")
-      .from(earth, { opacity: 0, duration: 0.4 }, "<0.3");
+    tl.to(heavens, { opacity: 0.16, duration: 1.1, ease: "sine.out" }, "<")
+      .from(hTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.3");
+    K.sparkle(s, tl, 470, 70, "<0.2", { n: 9, r: 80 });
+    tl.to(earth, { opacity: 0.12, duration: 1, ease: "sine.out" }, "<0.4")
+      .from(eTag, { opacity: 0, y: 8, duration: 0.5 }, "<0.3")
+      .to([heavens, earth], { opacity: 0.05, duration: 1 }, ">0.5")
+      .to([hTag, eTag], { opacity: 0, duration: 0.5 }, "<");
     B(1);
-    tl.to([heav, earth, sheet], { opacity: 0, duration: 0.4 }, "<")
-      .to(dark, { opacity: 0.55, duration: 0.6 }, "<")
-      .from(wall, { opacity: 0, duration: 0.6 }, "<0.2")
-      .from(niche, { opacity: 0, scale: 0.8, transformOrigin: "50% 100%", duration: 0.6 }, "<0.3")
-      .from(legend[0], { opacity: 0, x: -10, duration: 0.4 }, "<0.2")
-      .from([vessel, oil, wick], { opacity: 0, y: 8, duration: 0.5 }, ">0.2")
-      .from(flame, { opacity: 0, scale: 0, transformOrigin: "50% 100%", duration: 0.5, ease: "back.out(2)" }, ">")
-      .from(legend[1], { opacity: 0, x: -10, duration: 0.4 }, "<");
+    tl.to([wall, niche], { opacity: 1, duration: 0.6 }, "<")
+      .to(nicheLine, { opacity: 1, duration: 0.1 }, "<");
+    D.drawIn(tl, nicheLine, 1, "<");
+    K.camera(tl, s, { x: 170, y: 140, zoom: 1.75 }, "<0.2", 1.2);
+    tl.from(nTag, { opacity: 0, duration: 0.4 }, ">-0.4");
+    gsap.set(lamp.glass, { opacity: 0 });
+    K.act(tl, lamp, "dropIn", ">", { h: 70 });
+    K.act(tl, lamp, "swing", ">", { deg: 9, dur: 1.8 });
+    tl.from(lTag, { opacity: 0, duration: 0.4 }, "<");
     B(2);
-    tl.from(glass, { opacity: 0, scale: 0.3, transformOrigin: "50% 50%", duration: 0.7, ease: "back.out(1.6)" }, "<")
-      .from(legend[2], { opacity: 0, x: -10, duration: 0.4 }, "<0.3");
+    tl.to(lamp.glass, { opacity: 1, duration: 0.01 }, "<");
+    K.act(tl, lamp.glass, "popIn", "<", { fy: 0.5 });
+    tl.from(gTag, { opacity: 0, duration: 0.4 }, "<0.3");
     B(3);
-    tl.to(pearlWhite, { opacity: 0.7, duration: 0.7 }, "<")
-      .to(glassGlow, { opacity: 1, duration: 0.7 }, "<")
-      .to(glassGlow, { attr: { r: 80 }, duration: 0.6, yoyo: true, repeat: 1 }, ">")
-      .from(legend[3], { opacity: 0, x: -10, duration: 0.4 }, "<");
+    tl.to(lamp.core, { opacity: 1, duration: 0.4 }, "<")
+      .to(lamp.halo, { opacity: 0.9, duration: 0.6 }, "<")
+      .to(lamp.core, { scale: 1.8, transformOrigin: "50% 50%", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, ">")
+      .to([lTag, gTag], { opacity: 0, duration: 0.3 }, "<");
+    K.act(tl, sTag, "popIn", "<", { fy: 0.5 });
+    K.sparkle(s, tl, 170, 128, "<0.2", { n: 10, r: 40, color: "#fffbe8" });
     B(4);
-    tl.from(olive, { scaleY: 0, transformOrigin: "50% 100%", duration: 0.9, ease: "back.out(1.4)" }, "<")
-      .to(treeGlow, { opacity: 0.8, duration: 0.6 }, ">")
-      .from(oTag, { opacity: 0, duration: 0.3 }, "<")
-      .from(sun, { opacity: 0, duration: 0.3 }, ">")
-      .from(east, { opacity: 0, duration: 0.3 }, "<")
-      .to(sun, { keyframes: [{ x: 65, y: -50, duration: 1.1, ease: "sine.out" }, { x: 130, y: 0, duration: 1.1, ease: "sine.in" }] }, ">")
-      .from(west, { opacity: 0, duration: 0.3 }, ">-0.3")
-      .from(oilPath, { opacity: 0, duration: 0.3 }, ">")
-      .from(drop, { opacity: 0, duration: 0.3 }, "<")
-      .to(drop, { x: -80, y: -8, duration: 0.9, ease: "power1.inOut" }, ">");
+    tl.to([sTag, nTag], { opacity: 0, duration: 0.3 }, "<");
+    K.camera(tl, s, { x: 450, y: 150, zoom: 1.45 }, "<", 1.2);
+    tl.to(tree, { opacity: 1, duration: 0.01 }, "<");
+    K.act(tl, tree, "popIn", "<0.3");
+    tl.from(tTag, { opacity: 0, duration: 0.4 }, ">-0.2");
+    tl.to(sun, { opacity: 1, duration: 0.3 }, ">");
+    K.act(tl, east, "popIn", "<", { fy: 0.5 });
+    K.act(tl, sun, "glide", "<", { path: "M0,0 Q80,-150 160,0", dur: 2.4, dx: 160 });
+    K.act(tl, west, "popIn", ">-0.4", { fy: 0.5 });
+    tl.to(tree.fruits, { fill: "#c9b13a", duration: 0.5 }, "<");
+    K.sparkle(s, tl, 440, 140, "<", { color: "#dfe8b0" });
     B(5);
-    tl.to(dropGlow, { opacity: 1, duration: 0.6 }, "<")
-      .from(noFire, { opacity: 0, y: 6, duration: 0.4 }, "<0.2")
-      .to(dropGlow, { attr: { r: 36 }, duration: 0.5, yoyo: true, repeat: 1 }, ">")
-      .to(drop, { x: -180, y: 24, duration: 0.8, ease: "power1.in" }, ">")
-      .to(dropGlow, { opacity: 0, duration: 0.3 }, "<")
-      .to(drop, { opacity: 0, duration: 0.2 }, ">")
-      .to(oil, { fill: "#ffd36b", duration: 0.4 }, "<")
-      .to(oilGlow, { opacity: 1, duration: 0.6 }, "<");
+    tl.to([east, west, tTag, sun], { opacity: 0, duration: 0.3 }, "<");
+    K.camera(tl, s, { x: 170, y: 140, zoom: 2.1 }, "<", 1.1);
+    tl.to(lamp.flame, { opacity: 0, duration: 0.4 }, "<")
+      .to([lamp.core, lamp.halo], { opacity: 0.1, duration: 0.4 }, "<")
+      .to(lamp.oilGlow, { opacity: 1, duration: 0.8 }, ">")
+      .to(lamp.oilGlow, { scale: 1.35, transformOrigin: "50% 50%", duration: 0.4, yoyo: true, repeat: 3, ease: "sine.inOut" }, ">");
+    K.act(tl, oTag, "popIn", "<", { fy: 0.5 });
     B(6);
-    tl.to([noFire, east, west, oilPath], { opacity: 0, duration: 0.4 }, "<")
-      .to(fill2, { opacity: 0.9, duration: 0.8 }, "<0.2")
-      .from(lOil, { opacity: 0, y: 6, duration: 0.4 }, "<0.3")
-      .to(fill1, { opacity: 0.9, duration: 0.8 }, ">0.2")
-      .to(flame, { scaleY: 1.3, transformOrigin: "50% 100%", duration: 0.4 }, "<")
-      .from(lFire, { opacity: 0, y: 6, duration: 0.4 }, "<0.3")
-      .to(dark, { opacity: 0.1, duration: 0.8 }, "<")
-      .to(niche, { fill: "#4a3a2a", duration: 0.8 }, "<");
+    tl.to(oTag, { opacity: 0, duration: 0.3 }, "<");
+    K.camera(tl, s, { x: 190, y: 150, zoom: 1.5 }, "<", 1);
+    tl.from(beamOil, { opacity: 0, scaleY: 0, transformOrigin: "50% 0%", duration: 0.8 }, "<0.2")
+      .from(loTag, { opacity: 0, x: -8, duration: 0.4 }, "<0.4")
+      .to(lamp.flame, { opacity: 1, duration: 0.3 }, ">0.2")
+      .to([lamp.core, lamp.halo], { opacity: 1, duration: 0.5 }, "<")
+      .from(beamFire, { opacity: 0, scaleY: 0, transformOrigin: "50% 0%", duration: 0.8 }, "<0.1")
+      .from(lfTag, { opacity: 0, x: -8, duration: 0.4 }, "<0.4");
     B(7);
-    tl.from(home, { opacity: 0, duration: 0.4 }, "<")
-      .from(D.kids(path), { opacity: 0, scale: 0, transformOrigin: "50% 50%", stagger: 0.15, duration: 0.3 }, "<0.2")
-      .to(home.win, { opacity: 1, duration: 0.5 }, ">")
-      .from(guide, { opacity: 0, duration: 0.3 }, "<");
+    tl.to([loTag, lfTag], { opacity: 0, duration: 0.3 }, "<");
+    K.camera(tl, s, { zoom: 1 }, "<", 1.1);
+    tl.to([home, pathLine], { opacity: 1, duration: 0.5 }, "<0.4");
+    D.drawIn(tl, pathLine, 1, "<");
+    K.act(tl, walker, "popIn", ">-0.3");
+    K.act(tl, walker, "glide", ">", { path: "M0,0 C94,-18 174,18 322,0", dur: 2.2, dx: 322 });
+    tl.from(guide, { opacity: 0, duration: 0.4 }, "<0.5")
+      .to(home.win, { opacity: 1, duration: 0.4 }, ">-0.2");
+    K.act(tl, walker, "cheer", ">", { h: 18 });
+    K.sparkle(s, tl, 557, 200, "<");
     B(8);
-    tl.to([lOil, lFire], { opacity: 0.5, duration: 0.4 }, "<")
-      .to(oTag, { opacity: 0, duration: 0.3 }, "<");
-    K.lesson(s, tl, L("مثلٌ لنور الإيمان والقرآن في قلب المؤمن", "A parable of the light of faith and the Quran in the believer's heart"), "<0.2");
+    tl.to(heavens, { opacity: 0.1, duration: 1 }, "<");
+    K.lesson(s, tl, L("مثلٌ لنور الإيمان والقرآن في قلب المؤمن", "A parable of the light of faith and the Quran in a believer's heart"), "<0.3");
   };
 
   // ---------- 24:36 — the mosques, morning and evening ----------

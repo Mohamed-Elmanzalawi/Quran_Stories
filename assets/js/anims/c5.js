@@ -118,10 +118,13 @@
     tl.to(arch.glow, { attr: { r: 110 }, duration: 0.6 }, ">-0.2");
   };
 
-  // 24:43 — clouds driven, joined, piled; rain; hail from cloud mountains; lightning
+  // 24:43 — clouds driven, joined, piled up; rain; hail that strikes or is turned away; lightning
   A.cloudsRain = (s, tl, o, ctx) => {
-    D.sky(s, "Storm");
-    D.hills(s, 248, "#1d2b22", 14);
+    D.sky(s, "Day");
+    const storm = D.sky(s, "Storm");
+    gsap.set(storm, { opacity: 0 });
+    D.hills(s, 226, "#5c8f5a", 16);
+    D.hills(s, 244, "#3f6f45", 10);
     const B = K.beats(s, tl, ctx, [
       [1, 6, "Do you not see that Allah drives the clouds"],
       [7, 9, "then joins them together"],
@@ -131,75 +134,91 @@
       [26, 33, "striking whom He wills, turning it from whom He wills"],
       [34, 38, "its lightning's flash nearly takes away the sight"],
     ]);
-    // a field on the left, a house on the right
-    const field = D.g(s);
-    for (let i = 0; i < 12; i++) D.el("path", { d: `M${70 + i * 12} 246 q -2 -10 0 -18`, stroke: C.green, "stroke-width": 3, fill: "none" }, field);
-    const house = D.house(s, 470, 248, 0.7);
-    // wind and small clouds
-    const wind = D.g(s);
-    [[40, 90], [40, 130], [520, 110]].forEach(([x, y], i) => D.el("path", { d: i < 2 ? `M${x} ${y} h60 m10 0 h20` : `M${x} ${y} h-60 m-10 0 h-20`, stroke: "#9aa3c4", "stroke-width": 2, "stroke-linecap": "round", fill: "none" }, wind));
-    const small = [D.cloud(s, 60, 90, 0.55, "#7a7f9e"), D.cloud(s, 545, 100, 0.55, "#7a7f9e"), D.cloud(s, 90, 150, 0.5, "#7a7f9e")];
-    const driveTag = K.tag(s, 300, 80, L("يسوق السحاب", "driving the clouds"), 12, "#cfd6ee");
-    // the joined, piled mass
-    const mass = D.g(s);
-    D.cloud(mass, 300, 134, 1.5, "#4a4e6a"); D.cloud(mass, 260, 112, 1.05, "#565b7a"); D.cloud(mass, 345, 108, 1.0, "#5d6282");
-    const pileTag = K.tag(s, 430, 96, L("ركامًا", "piled up"), 13, "#cfd6ee");
-    const rain = D.g(s);
-    for (let i = 0; i < 24; i++) D.el("line", { x1: 220 + (i * 37) % 170, y1: 160, x2: 217 + (i * 37) % 170, y2: 172, stroke: "#9fd3ff", "stroke-width": 2, "stroke-linecap": "round", opacity: 0 }, rain);
-    const rainTag = K.tag(s, 300, 230, L("المطر", "rain"), 13, "#bfe3f5");
-    // cloud mountains holding hail
-    const mtn = D.el("path", { d: "M188 150 L222 92 L250 122 L300 68 L346 118 L376 90 L414 150 Z", fill: "#6a6f92", stroke: "#9aa3c4", "stroke-width": 1.5 }, s);
-    const mtnTag = K.tag(s, 455, 84, L("جبال من سحاب", "cloud mountains"), 12, "#e8f6ff");
-    const hailL = D.g(s), hailR = D.g(s);
-    for (let i = 0; i < 9; i++) D.el("circle", { cx: 210 + (i * 23) % 70, cy: 150, r: 4, fill: "#e8f6ff", opacity: 0 }, hailL);
-    for (let i = 0; i < 7; i++) D.el("circle", { cx: 330 + (i * 19) % 70, cy: 150, r: 4, fill: "#e8f6ff", opacity: 0 }, hailR);
-    const hitTag = K.tag(s, 130, 210, L("يصيب به من يشاء", "strikes whom He wills"), 12, "#ffcfc4");
-    const safeTag = K.tag(s, 480, 160, L("ويصرفه عمّن يشاء", "spares whom He wills"), 12, C.teal);
-    const shieldH = D.el("path", { d: "M420 248 Q420 170 470 166 Q520 170 520 248", fill: "rgba(95,198,184,.12)", stroke: C.teal, "stroke-width": 2, "stroke-dasharray": "5 5" }, s);
-    const bolt = D.el("path", { d: "M300 150 L286 190 L304 190 L284 236", stroke: "#fff6d6", "stroke-width": 5, fill: "none", "stroke-linejoin": "round", opacity: 0 }, s);
-    const flash = D.el("rect", { x: -20, y: -20, width: 640, height: 340, fill: "#fff", opacity: 0 }, s);
-    const blind = K.pill(s, 300, 262, L("يكاد يذهب بالأبصار", "almost takes away the sight"), { size: 13, color: "#fff6d6" });
+    const hit = D.house(s, 110, 244, 0.72);
+    const safe = D.house(s, 500, 244, 0.72);
+    // three small clouds that the wind drives in
+    const small = [[200, 100], [300, 84], [400, 100]].map(([x, y]) => D.cloud(s, x, y, 0.55, "#eef0fa"));
+    const driveTag = K.tag(s, 300, 138, L("يسوق السحاب", "driving the clouds"), 13, "#1d2b4a");
+    // the joined cloud, then the pile
+    const big = D.cloud(s, 300, 124, 1.25, "#e3e5f3");
+    const pile = [D.cloud(s, 266, 96, 0.8, "#d9dcee"), D.cloud(s, 334, 90, 0.72, "#d9dcee")];
+    const pileTag = K.pill(s, 450, 96, L("ركامًا", "piled up"), { size: 12 });
+    // rain, flowers that drink it
+    const rain = D.g(s, { stroke: "#bfe3f5", "stroke-width": 2, "stroke-linecap": "round" });
+    for (let i = 0; i < 18; i++) D.el("line", { x1: 236 + ((i * 41) % 130), y1: 150, x2: 233 + ((i * 41) % 130), y2: 162, opacity: 0 }, rain);
+    const blooms = [190, 240, 360, 410].map((x, i) => D.flower(s, x, 222, 0.5, i % 2 ? "#f6dfa4" : "#f2a7c3"));
+    const rainTag = K.pill(s, 300, 184, L("المطر يخرج من خلاله", "rain from within it"), { size: 11.5 });
+    // hail from the cloud mountains
+    const hail = [0, 1, 2, 3, 4].map((i) => D.place(s, 250 + i * 25, 150));
+    hail.forEach((h) => D.el("circle", { r: 4.5, fill: "#f4f8ff", stroke: "#8ea3c4", "stroke-width": 1.2 }, h.inner));
+    const hailTag = K.pill(s, 300, 184, L("بَرَد من جبال السحاب", "hail from mountains of cloud"), { size: 11.5 });
+    const toHit = [0, 1].map(() => { const h = D.place(s, 262, 150); D.el("circle", { r: 4.5, fill: "#f4f8ff", stroke: "#8ea3c4", "stroke-width": 1.2 }, h.inner); return h; });
+    const toSafe = [0, 1].map(() => { const h = D.place(s, 338, 150); D.el("circle", { r: 4.5, fill: "#f4f8ff", stroke: "#8ea3c4", "stroke-width": 1.2 }, h.inner); return h; });
+    const hitTag = K.pill(s, 110, 168, L("يصيب به من يشاء", "strikes whom He wills"), { size: 11, color: "#ffb3a6", stroke: C.red });
+    const safeTag = K.pill(s, 500, 168, L("ويصرفه عمّن يشاء", "turns it from whom He wills"), { size: 11, color: C.teal, stroke: C.teal });
+    // lightning
+    const bolt = D.el("path", { d: "M300 152 L284 186 L304 186 L286 226", fill: "none", stroke: "#fff6a8", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0 }, s);
+    const boltTag = K.pill(s, 300, 238, L("يكاد سنا برقه يذهب بالأبصار", "its flash nearly takes away the sight"), { size: 11.5, color: "#fff6a8" });
+    K.alive(s, small, blooms);
 
+    gsap.set([big, ...pile, ...hail, ...toHit, ...toSafe], { opacity: 0 });
     B(0);
-    tl.from(wind.children, { opacity: 0, scaleX: 0, transformOrigin: "0% 50%", stagger: 0.15, duration: 0.5 }, "<")
-      .from(small, { opacity: 0, duration: 0.4, stagger: 0.1 }, "<")
-      .from(driveTag, { opacity: 0, duration: 0.4 }, "<0.3")
-      .to(small, { x: (i) => [90, -110, 80][i], duration: 1.6, ease: "sine.inOut" }, ">-0.2")
-      .to(wind.children, { opacity: 0, duration: 0.4 }, ">-0.4");
+    K.wind(s, tl, 74, "<", { dir: 1, x: 20 });
+    small.forEach((c, i) => tl.from(c, { x: -330 + i * 40, duration: 1.6, ease: "power2.out" }, i ? "<0.25" : "<0.2"));
+    small.forEach((c, i) => K.act(tl, c, "hop", i ? "<0.1" : ">-0.2", { h: 8 }));
+    tl.from(driveTag, { opacity: 0, duration: 0.4 }, "<");
     B(1);
     tl.to(driveTag, { opacity: 0, duration: 0.3 }, "<")
-      .to(small, { x: (i) => [200, -220, 190][i], y: (i) => [30, 20, -20][i], duration: 1.3, ease: "power1.inOut" }, "<");
+      .to(small[0], { x: 62, y: 24, duration: 0.7, ease: "power2.in" }, "<")
+      .to(small[1], { y: 40, duration: 0.7, ease: "power2.in" }, "<")
+      .to(small[2], { x: -62, y: 24, duration: 0.7, ease: "power2.in" }, "<")
+      .to(small, { scaleX: 1.15, scaleY: 0.86, transformOrigin: "50% 50%", duration: 0.1 }, ">")
+      .to(small, { opacity: 0, duration: 0.25 }, ">")
+      .to(big, { opacity: 1, duration: 0.01 }, "<");
+    K.act(tl, big, "popIn", "<", { fy: 0.6 });
+    K.puff(s, tl, 300, 136, "<", { color: "#ffffff", spread: 50, n: 9 });
     B(2);
-    tl.to(small, { opacity: 0, duration: 0.5 }, "<")
-      .from(mass, { opacity: 0, scale: 0.5, transformOrigin: "50% 100%", duration: 1.2, ease: "power2.out" }, "<")
-      .from(pileTag, { opacity: 0, duration: 0.4 }, "<0.6");
+    pile.forEach((c, i) => { tl.to(c, { opacity: 1, duration: 0.01 }, i ? ">-0.2" : "<"); K.act(tl, c, "dropIn", "<", { h: 60 }); });
+    tl.to(storm, { opacity: 1, duration: 1.2 }, "<")
+      .to([big.puffs, ...pile.map((c) => c.puffs)], { fill: "#8d92b4", duration: 1.2 }, "<");
+    K.act(tl, pileTag, "popIn", "<0.4", { fy: 0.5 });
     B(3);
-    tl.fromTo(rain.children, { y: 0, opacity: 0 }, { y: 70, opacity: 1, duration: 0.55, stagger: { each: 0.03, repeat: 1 }, ease: "none" }, "<")
-      .from(rainTag, { opacity: 0, duration: 0.4 }, "<0.3")
-      .to(rain.children, { opacity: 0, duration: 0.3 }, ">");
+    tl.to(pileTag, { opacity: 0, duration: 0.3 }, "<")
+      .fromTo(rain.children, { opacity: 0, y: 0 }, { opacity: 0.9, y: 72, duration: 0.55, stagger: { each: 0.06, repeat: 2 }, ease: "power1.in", immediateRender: false }, "<");
+    [236, 280, 322, 362].forEach((x, i) => K.splash(s, tl, x, 232, `<${0.5 + i * 0.12}`));
+    blooms.forEach((f, i) => K.act(tl, f, "popIn", i ? "<0.15" : ">-0.6"));
+    K.act(tl, rainTag, "popIn", "<", { fy: 0.5 });
+    tl.to(rain.children, { opacity: 0, duration: 0.3 }, ">0.6");
     B(4);
-    tl.to([pileTag, rainTag], { opacity: 0, duration: 0.3 }, "<")
-      .to(mass, { opacity: 0.35, duration: 0.5 }, "<")
-      .from(mtn, { opacity: 0, scaleY: 0.3, transformOrigin: "50% 100%", duration: 0.9, ease: "back.out(1.5)" }, "<")
-      .from(mtnTag, { opacity: 0, duration: 0.4 }, "<0.5");
+    tl.to(rainTag, { opacity: 0, duration: 0.3 }, "<")
+      .to(pile.map((c) => c.puffs), { fill: "#b9c3df", duration: 0.6 }, "<")
+      .to(hail, { opacity: 1, duration: 0.1, stagger: 0.12 }, "<0.2")
+      .to(hail, { y: 80, duration: 0.6, stagger: 0.12, ease: PL_LAND() }, "<");
+    K.puff(s, tl, 300, 230, ">-0.3", { color: "#eef3ff" });
+    K.act(tl, hailTag, "popIn", "<", { fy: 0.5 });
     B(5);
-    tl.fromTo(hailL.children, { x: 0, y: 0, opacity: 0 }, { x: -110, y: 90, opacity: 1, duration: 0.9, stagger: 0.08, ease: "power1.in" }, "<")
-      .from(hitTag, { opacity: 0, duration: 0.3 }, "<0.5")
-      .to(field.children, { rotation: 30, transformOrigin: "50% 100%", duration: 0.3, stagger: 0.03 }, "<0.3")
-      .from(shieldH, { opacity: 0, duration: 0.4 }, "<")
-      .fromTo(hailR.children, { x: 0, y: 0, opacity: 0 }, { keyframes: [{ opacity: 1, y: 30, duration: 0.4 }, { x: (i) => (i % 2 ? -150 : 220), y: 60, duration: 0.6 }, { opacity: 0, duration: 0.2 }], stagger: 0.08 }, "<")
-      .from(safeTag, { opacity: 0, duration: 0.3 }, "<0.4")
-      .to(hailL.children, { opacity: 0, duration: 0.3 }, ">");
+    tl.to([hailTag, ...hail], { opacity: 0, duration: 0.3 }, "<")
+      .to([...toHit, ...toSafe], { opacity: 1, duration: 0.1 }, "<");
+    toHit.forEach((h, i) => K.act(tl, h, "glide", `<${i * 0.2}`, { path: `M0,0 Q-80,-10 ${-146 + i * 14},${46 + i * 2}`, dur: 0.7, dx: -150, dy: 46 }));
+    K.act(tl, hit, "tremble", ">-0.1", { dur: 0.5 });
+    K.puff(s, tl, 112, 198, "<", { color: "#eef3ff" });
+    K.act(tl, hitTag, "popIn", "<", { fy: 0.5 });
+    toSafe.forEach((h, i) => K.act(tl, h, "glide", `>${i ? -0.5 : 0.2}`, { path: `M0,0 C90,-50 170,${-44 - i * 8} 205,${-6 - i * 6} S245,${70 + i * 4} ${252 + i * 14},${82}`, dur: 1.2, dx: 252, dy: 82 }));
+    K.act(tl, safeTag, "popIn", "<0.3", { fy: 0.5 });
+    tl.to(safe.win, { opacity: 1, duration: 0.4 }, "<");
     B(6);
-    tl.to([hitTag, safeTag, mtnTag, shieldH], { opacity: 0, duration: 0.3 }, "<")
-      .to(bolt, { opacity: 1, duration: 0.05 }, "<0.3")
-      .to(flash, { opacity: 0.92, duration: 0.06 }, "<")
-      .to(flash, { opacity: 0, duration: 0.9, ease: "power2.out" }, ">0.15")
-      .to(bolt, { opacity: 0, duration: 0.4 }, "<0.4")
-      .to(flash, { opacity: 0.7, duration: 0.05 }, ">0.2")
-      .to(flash, { opacity: 0, duration: 0.7 }, ">0.05")
-      .from(blind, { opacity: 0, y: 8, duration: 0.4 }, "<");
+    tl.to([hitTag, safeTag, ...toHit, ...toSafe], { opacity: 0, duration: 0.3 }, "<")
+      .to(bolt, { opacity: 1, duration: 0.05 }, ">");
+    D.drawIn(tl, bolt, 0.2, "<");
+    K.flash(s, tl, "<0.1", { max: 0.9, dur: 0.7 });
+    K.shake(tl, s, "<", { amp: 5 });
+    tl.to(bolt, { opacity: 0, duration: 0.3 }, ">");
+    K.act(tl, boltTag, "popIn", "<", { fy: 0.5 });
+    tl.to(bolt, { opacity: 1, duration: 0.05 }, ">0.4");
+    K.flash(s, tl, "<", { max: 0.75, dur: 0.5 });
+    tl.to(bolt, { opacity: 0, duration: 0.3 }, ">");
   };
+  const PL_LAND = () => (AK.PL.bounce ? "qs.land" : "bounce.out");
 
   // 24:44 — night and day alternate, growing longer and shorter
   A.dayNight = (s, tl, o, ctx) => {
