@@ -342,9 +342,9 @@
     droop(el, o) {
       const org = originOf(el, 1);
       if (el.kind === "person") {
+        // a person only bows the head; the body itself does not tilt
         const dir = Math.sign(o.deg ?? 13) || 1;
-        return sub().to(el, { rotation: 4 * dir, scaleY: 0.95, duration: 0.8, transformOrigin: org, ease: "power2.inOut" })
-          .to(el.head, { rotation: 24 * dir, y: 6, transformOrigin: "50% 100%", duration: 0.8, ease: "power2.inOut" }, 0)
+        return sub().to(el.head, { rotation: 22 * dir, y: 5, transformOrigin: "50% 100%", duration: 0.8, ease: "power2.inOut" }, 0)
           .to([el.armL, el.armR], { rotation: 0, duration: 0.5 }, 0);
       }
       const t = sub().to(el, { rotation: o.deg ?? 13, scaleY: 0.9, y: "+=3", duration: 0.8, transformOrigin: org, ease: "power2.inOut" });
@@ -355,9 +355,7 @@
     // cheer up again after droop
     lift(el) {
       const org = originOf(el, 1);
-      if (el.kind === "person")
-        return sub().to(el, { rotation: 0, scaleY: 1, duration: 0.6, transformOrigin: org, ease: "back.out(2)" })
-          .to(el.head, { rotation: 0, y: 0, duration: 0.6, ease: "back.out(2)" }, 0);
+      if (el.kind === "person") return sub().to(el.head, { rotation: 0, y: 0, duration: 0.6, ease: "power2.out" });
       const t = sub().to(el, { rotation: 0, scaleY: 1, y: "-=3", duration: 0.6, transformOrigin: org, ease: "back.out(2)" });
       if (el.flame) t.to(el.flame, { opacity: 1, duration: 0.6 }, 0);
       if (el.halo) t.to(el.halo, { opacity: 0.85, duration: 0.6 }, 0);

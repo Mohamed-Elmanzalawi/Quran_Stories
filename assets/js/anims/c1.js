@@ -66,11 +66,12 @@
     const rowTag = K.tag(s, 300, 295, L("طائفة من المؤمنين يشهدون", "a group of believers present"), 12, C.goldSoft);
     K.alive(s, row, pity, smoke); // the two in the ruling stay completely still
 
+    // people never bounce or tilt: the two simply appear, heads already bowed, and stay still
+    pair.forEach((l, i) => gsap.set(l.head, { rotation: i ? -22 : 22, y: 5, transformOrigin: "50% 100%" }));
     B(0);
-    pair.forEach((l, i) => K.act(tl, l, "dropIn", i ? "<0.25" : "<", { h: 90 }));
-    tl.from(smoke, { opacity: 0, y: -20, duration: 0.8 }, ">-0.2")
+    tl.from(pair, { opacity: 0, duration: 0.7, stagger: 0.25 }, "<")
+      .from(smoke, { opacity: 0, y: -20, duration: 0.8 }, ">-0.2")
       .from(sinTag, { opacity: 0, duration: 0.4 }, "<");
-    pair.forEach((l, i) => K.act(tl, l, "droop", i ? "<0.15" : ">", { deg: i ? -12 : 12 }));
     B(1);
     slamRows(tl, rows, "<0.3");
     tl.from([num, numTag], { opacity: 0, duration: 0.3 }, "<");
@@ -99,7 +100,7 @@
       .to(wall, { filter: "drop-shadow(0 0 6px #ffd36b)", duration: 0.4 }, "<");
     K.sparkle(s, tl, 232, 90, "<0.3", { color: C.rose });
     B(4);
-    row.forEach((l, i) => K.act(tl, l, "popIn", i ? "<0.12" : "<0.1"));
+    tl.from(row, { opacity: 0, duration: 0.5, stagger: 0.12 }, "<0.1");
     tl.from(rowTag, { opacity: 0, duration: 0.4 }, ">-0.2");
   };
 
@@ -140,7 +141,7 @@
     B(0);
     tl.from([woman, light], { opacity: 0, duration: 0.5 }, "<")
       .from(prlTag, { opacity: 0, duration: 0.4 }, "<0.3");
-    K.act(tl, man, "popIn", "<");
+    tl.from(man, { opacity: 0, duration: 0.5 }, "<");
     K.act(tl, acc, "popIn", ">-0.1", { fy: 1 });
     // winds up… and throws the accusation at her
     K.act(tl, acc, "puffUp", ">", { to: 1.2 });
@@ -159,12 +160,9 @@
     K.sparkle(s, tl, 468, 160, "<", { color: "#e9e1ff" });
     B(1);
     K.camera(tl, s, { x: 274, y: 158, zoom: 1.55 }, "<", 0.9);
-    slots.forEach((sl, i) => K.act(tl, sl, "popIn", i ? "<0.3" : "<0.4", { fy: 0.5 }));
-    // each seat waits for its witness… nobody comes: ✕
-    slots.forEach((sl, i) => {
-      K.act(tl, sl, "no", i ? ">-0.1" : ">0.2");
-      K.act(tl, xs[i], "dropIn", ">-0.05", { h: 40 });
-    });
+    tl.from(slots, { opacity: 0, duration: 0.5, stagger: 0.3 }, "<0.4");
+    // each witness is awaited… nobody comes: ✕
+    xs.forEach((x, i) => K.act(tl, x, "dropIn", i ? ">0.15" : ">0.3", { h: 40 }));
     K.shake(tl, s, ">", { amp: 3 });
     K.camera(tl, s, { zoom: 1 }, ">0.3", 0.8);
     B(2);
