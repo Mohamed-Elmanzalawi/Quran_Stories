@@ -1,0 +1,51 @@
+{
+ "surah": 114,
+ "name_ar": "الناس",
+ "name_en": "An-Nas",
+ "name_en_meaning": "Mankind",
+ "revelation": "makkah",
+ "verses_count": 6,
+ "sources": {
+  "text": "Quran.com API (Uthmani script)",
+  "translation": "Saheeh International (Quran.com API)",
+  "tafsir": "التفسير الميسر (Quran.com API)"
+ },
+ "ayat": [
+  {
+   "n": 1,
+   "text": " قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+   "translation_en": "Say, \"I seek refuge in the Lord of mankind,",
+   "tafsir_muyassar": "قل -أيها الرسول-: أعوذ وأعتصم برب الناس، القادر وحده على ردِّ شر الوسواس."
+  },
+  {
+   "n": 2,
+   "text": "مَلِكِ ٱلنَّاسِ",
+   "translation_en": "The Sovereign of mankind,",
+   "tafsir_muyassar": "ملك الناس المتصرف في كل شؤونهم، الغنيِّ عنهم."
+  },
+  {
+   "n": 3,
+   "text": "إِلَـٰهِ ٱلنَّاسِ",
+   "translation_en": "The God of mankind,",
+   "tafsir_muyassar": "إله الناس الذي لا معبود بحق سواه."
+  },
+  {
+   "n": 4,
+   "text": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",
+   "translation_en": "From the evil of the retreating whisperer -",
+   "tafsir_muyassar": "من أذى الشيطان الذي يوسوس عند الغفلة، ويختفي عند ذكر الله."
+  },
+  {
+   "n": 5,
+   "text": "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",
+   "translation_en": "Who whispers [evil] into the breasts of mankind -",
+   "tafsir_muyassar": "الذي يبثُّ الشر والشكوك في صدور الناس."
+  },
+  {
+   "n": 6,
+   "text": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+   "translation_en": "From among the jinn and mankind\".",
+   "tafsir_muyassar": "من شياطين الجن والإنس."
+  }
+ ]
+}

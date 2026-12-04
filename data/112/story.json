@@ -1,0 +1,64 @@
+{
+  "surah": 112,
+  "hero": "heroOne",
+  "intro_ar": [
+    "سورة الإخلاص سورة مكية قصيرة، من أربع آيات، لكنها تحمل أعظم حقيقة: أن الله واحد لا شريك له.",
+    "سُمّيت «الإخلاص» لأنها تُخلص التوحيد لله وحده. ويُروى أن المشركين سألوا النبي ﷺ أن يصف لهم ربه، فنزلت. وقد أخبر النبي ﷺ أنها تعدل ثلث القرآن."
+  ],
+  "intro_en": [
+    "Surah Al-Ikhlas (Sincerity) is a short surah from Makkah, only four ayat, yet it holds the greatest truth: Allah is One, with no partner.",
+    "It is called “Sincerity” because it makes our belief in Allah pure and for Him alone. It is narrated that the idolaters asked the Prophet ﷺ to describe his Lord, and this surah was revealed. The Prophet ﷺ said it equals a third of the Quran."
+  ],
+  "chapters": [
+    {
+      "id": "c1",
+      "from": 1,
+      "to": 4,
+      "scene": "oneness",
+      "title_ar": "قل هو الله أحد",
+      "title_en": "Say: He Is Allah, the One",
+      "short_ar": "التوحيد",
+      "short_en": "Oneness",
+      "intro_ar": [
+        "في أربع آيات قصيرة نتعرّف على ربنا: واحدٌ لا شريك له، يلجأ إليه كل الخلق في حاجاتهم، ليس له ولد ولا والد، ولا يشبهه أحد."
+      ],
+      "intro_en": [
+        "In four short ayat we come to know our Lord: He is One with no partner, all creation turns to Him in need, He has no child and no parent, and no one is like Him."
+      ]
+    }
+  ],
+  "ayat": {
+    "1": {
+      "anim": "ikhlasOne",
+      "caption_ar": "ينزل النور على مصحف مفتوح على حامله، ويقف رجل وامرأة على الجانبين: «قُل: أعلنها واضحة». ثم تظهر كلمات «الله أحد» في إطار ذهبي، ويرفع كلاهما إصبعه نحو السماء.",
+      "caption_en": "Light falls on an open Quran on its stand, and a man and a woman stand on either side: “Say it clearly.” Then the words “Allah, the One” appear in a golden frame, and both raise a finger toward the sky.",
+      "simple_ar": "قل: الله واحد، لا شريك له في ربوبيته ولا في عبادته ولا في أسمائه وصفاته.",
+      "simple_en": "Say: Allah is One. He has no partner in His lordship, His worship, His names or His attributes.",
+      "reviewed": false
+    },
+    "2": {
+      "anim": "ikhlasSamad",
+      "caption_ar": "يظهر اسم «الله» ثم «الله الصمد». ويظهر الخلق وحاجتهم: رجل وامرأة يرفعان أيديهما بالدعاء، وشجرة تنتظر المطر، وطائر ينتظر رزقه. ثم ينزل النور على الناس، والمطر على الشجرة، والحَبّ للطائر.",
+      "caption_en": "The name “Allah” appears, then “Allah, as-Samad.” Creation shows its need: a man and a woman raise their hands in prayer, a tree waits for rain and a bird for food. Then light falls on the people, rain on the tree and grain for the bird.",
+      "simple_ar": "الله هو الصمد: السيد الكامل الذي يقصده الخلق كلهم في حاجاتهم، وهو غني عنهم.",
+      "simple_en": "Allah is as-Samad: the perfect Master whom all creation turns to for every need, while He needs no one.",
+      "reviewed": false
+    },
+    "3": {
+      "anim": "ikhlasBegets",
+      "caption_ar": "تقف أسرة على جانب: الناس يولدون ويلِدون. وبجانبها بطاقة فيها طفل عليها علامة ✕: ليس له ولد. ثم بطاقة فيها أب وأم عليها علامة ✕: ولم يولد.",
+      "caption_en": "A family stands on one side: people are born and have children. Beside them a card with a child is marked ✕: He has no child. Then a card with a father and a mother is marked ✕: and He was not born.",
+      "simple_ar": "ليس لله ولد ولا والد ولا صاحبة، فهو سبحانه لا يشبه خلقه.",
+      "simple_en": "Allah has no child, no father and no mother. He is not like His creation.",
+      "reviewed": false
+    },
+    "4": {
+      "anim": "ikhlasNone",
+      "caption_ar": "تظهر أعظم مخلوقات الله واحدة بعد أخرى: الجبال والبحار والشمس. ثم يخفت ضوؤها، وتظهر في وسطها عبارة: «ليس كمثله شيء».",
+      "caption_en": "The greatest things Allah created appear one by one: the mountains, the seas and the sun. Then they dim, and in their place shines the line: “Nothing is like Him.”",
+      "simple_ar": "لا أحد مثل الله ولا يشبهه، لا في أسمائه ولا في صفاته ولا في أفعاله.",
+      "simple_en": "No one is equal to Allah or like Him, in His names, His attributes or His actions.",
+      "reviewed": false
+    }
+  }
+}

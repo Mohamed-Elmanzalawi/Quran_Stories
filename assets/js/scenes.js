@@ -64,6 +64,81 @@
     ].filter(Boolean);
   };
 
+  // The arch outline and falling light of a surah hero, with something set at its top (y ≈ 60).
+  // The hero is cut to a narrow middle strip on phones, so everything stays near x = 300.
+  function archHero(s, tl, top) {
+    s.setAttribute("preserveAspectRatio", "xMidYMin slice");
+    D.sky(s, "Night");
+    D.stars(s, 70, 300, 40, 0.4);
+    const nicheD = (pad) => `M${232 - pad} 300 V${118 - pad * 0.3} Q${232 - pad} ${30 - pad} 300 ${8 - pad} Q${368 + pad} ${30 - pad} ${368 + pad} ${118 - pad * 0.3} V300`;
+    D.el("path", { d: nicheD(0) + " Z", fill: "#0b0817", opacity: 0.85 }, s);
+    const light = D.g(s);
+    AK.beam(light, 300, 84, 300, 40, 136, 0.24);
+    AK.beam(light, 300, 84, 300, 18, 70, 0.28, "#fff6dc");
+    const lines = D.g(s, { fill: "none", stroke: C.gold, "stroke-linecap": "round" });
+    D.el("path", { d: nicheD(0), "stroke-width": 1.4 }, lines);
+    D.el("path", { d: nicheD(10), "stroke-width": 0.9, opacity: 0.7 }, lines);
+    D.el("path", { d: nicheD(18), "stroke-width": 0.6, "stroke-dasharray": "2 5", opacity: 0.7 }, lines);
+    const item = top(s);
+    D.kids(lines).forEach((pth, i) => D.drawIn(tl, pth, 1.6, i * 0.2));
+    tl.from(item, { opacity: 0, y: -12, duration: 1.2, ease: "power2.out" }, 0.6)
+      .from(D.kids(light), { opacity: 0, scaleY: 0.2, transformOrigin: "50% 0%", stagger: 0.4, duration: 1.4 }, 1.2);
+    s._loops = [
+      gsap.to(D.kids(light), { opacity: 0.7, duration: 3.4, stagger: 1.2, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+      D.twinkle(s),
+    ].filter(Boolean);
+    return item;
+  }
+
+  // Al-Ikhlas: the word "One" (أحد) at the top of the arch, light falling from it
+  S.heroOne = (s, tl) => {
+    archHero(s, tl, (p) => {
+      const g = D.g(p);
+      D.glow(g, 300, 56, 60, "Gold", 0.55);
+      D.quran(g, 300, 72, "أَحَدٌ", 38, "#ffe7a3");
+      return g;
+    });
+  };
+
+  // An-Nas: a shield of light (refuge) at the top of the arch
+  S.heroRefuge = (s, tl) => {
+    const sh = archHero(s, tl, (p) => {
+      const g = D.g(p);
+      D.glow(g, 300, 56, 64, "Gold", 0.5);
+      const sh = D.place(g, 300, 58, 0.7).inner;
+      D.el("path", { d: "M0 -40 L32 -28 Q32 18 0 40 Q-32 18 -32 -28 Z", fill: "#3fae9f", stroke: "#bff5ec", "stroke-width": 3.4, "stroke-linejoin": "round" }, sh);
+      D.el("path", { d: "M0 -28 L20 -20 Q20 10 0 26 Q-20 10 -20 -20 Z", fill: "#7fe0d2", opacity: 0.55 }, sh);
+      D.el("path", { d: "M-20 -22 Q-20 6 -6 24", stroke: "#ffffff", "stroke-width": 3, "stroke-linecap": "round", fill: "none", opacity: 0.6 }, sh);
+      return g;
+    });
+    s._loops.push(gsap.to(sh, { opacity: 0.8, duration: 2.6, repeat: -1, yoyo: true, ease: "sine.inOut" }));
+  };
+
+  // Al-Ikhlas chapter: a quiet night; light falls and the words of the surah appear one line at a time
+  S.oneness = (s, tl) => {
+    D.sky(s, "Night"); D.stars(s, 60, 300, 46);
+    D.hills(s, 250, "#1c2554", 16); D.hills(s, 270, "#121a3f", 10);
+    const bm = AK.beam(s, 300, -10, 270, 40, 260, 0.22);
+    const l1 = D.quran(s, 300, 112, "قُلْ هُوَ ٱللَّهُ أَحَدٌ", 34, "#ffe7a3");
+    const l2 = D.quran(s, 300, 170, "ٱللَّهُ ٱلصَّمَدُ", 30, C.goldSoft);
+    tl.from(bm, { opacity: 0, duration: 1.4 })
+      .from(l1, { opacity: 0, y: 10, duration: 1.2 }, 0.6)
+      .from(l2, { opacity: 0, y: 10, duration: 1.2 }, 1.6);
+  };
+
+  // An-Nas chapter: a lit doorway under a dome of light; small dark clouds drift near, then slip away
+  S.refuge = (s, tl) => {
+    D.sky(s, "Night"); D.stars(s, 60, 200, 47);
+    D.hills(s, 256, "#1c2554", 14); D.hills(s, 274, "#121a3f", 8);
+    const arch = AK.litArch(s, 300, 262, 64, 104, 0.95);
+    const dm = D.el("path", { d: "M196 262 A 104 102 0 0 1 404 262 Z", fill: "rgba(95,198,184,.16)", stroke: C.teal, "stroke-width": 3 }, s);
+    const ws = [D.cloud(s, 110, 120, 0.42, "#6a5a8e"), D.cloud(s, 490, 104, 0.38, "#6a5a8e")];
+    tl.from(arch, { opacity: 0, y: 16, duration: 1 })
+      .from(dm, { opacity: 0, scale: 0.3, transformOrigin: "50% 100%", duration: 1.1, ease: "back.out(1.5)" }, 0.6)
+      .from(ws, { opacity: 0, x: (i) => (i ? 60 : -60), duration: 1.2 }, 1)
+      .to(ws, { x: (i) => (i ? 90 : -90), opacity: 0.2, duration: 1.6, ease: "power2.in" }, 3);
+  };
+
   // 1 — the surah is sent down: light falls onto an open book resting on its stand
   S.descent = (s, tl) => {
     D.sky(s, "Night"); D.stars(s, 60, 300, 41);

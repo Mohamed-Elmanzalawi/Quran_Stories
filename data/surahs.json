@@ -2,6 +2,12 @@
   {"n": 24, "name_ar": "النور", "name_en": "An-Nur", "meaning_en": "The Light", "ayat": 64, "chapters": 8, "revelation": "madinah", "ready": true,
    "blurb_ar": "حكاية حادثة الإفك وبراءة أم المؤمنين، وآداب البيوت، وآية النور التي تُنير القلوب.",
    "blurb_en": "The slander against the Mother of the Believers and her vindication, the manners of the home, and the Verse of Light."},
+  {"n": 112, "name_ar": "الإخلاص", "name_en": "Al-Ikhlas", "meaning_en": "Sincerity", "ayat": 4, "revelation": "makkah", "ready": true,
+   "blurb_ar": "الله واحد لا شريك له، يلجأ إليه كل الخلق، ليس له ولد ولا والد، ولا يشبهه أحد.",
+   "blurb_en": "Allah is One with no partner. All creation turns to Him; He has no child and no parent, and no one is like Him."},
+  {"n": 114, "name_ar": "الناس", "name_en": "An-Nas", "meaning_en": "Mankind", "ayat": 6, "revelation": "makkah", "ready": true,
+   "blurb_ar": "نلجأ إلى ربّ الناس وملكهم وإلههم من الوسواس الذي يهمس في القلوب ثم يختفي عند ذكر الله.",
+   "blurb_en": "Seeking refuge in the Lord, King and God of mankind from the whisperer who hides when Allah is remembered."},
   {"n": 12, "name_ar": "يوسف", "name_en": "Yusuf", "meaning_en": "Joseph", "ayat": 111, "ready": false},
   {"n": 18, "name_ar": "الكهف", "name_en": "Al-Kahf", "meaning_en": "The Cave", "ayat": 110, "ready": false},
   {"n": 28, "name_ar": "القصص", "name_en": "Al-Qasas", "meaning_en": "The Stories", "ayat": 88, "ready": false}

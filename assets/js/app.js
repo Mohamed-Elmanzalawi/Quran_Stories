@@ -180,7 +180,7 @@
 
     // hero scene
     const heroEl = app.querySelector(".hero-scene");
-    hero = SCENES.mount(heroEl, "hero", false);
+    hero = SCENES.mount(heroEl, story.hero || "hero", false);
     hero.svg.classList.add("hero-svg");
     hero.tl && hero.tl.play();
     // the hero's slow endless rotation only runs while the hero is visible

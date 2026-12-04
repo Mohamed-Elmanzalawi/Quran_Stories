@@ -1,0 +1,80 @@
+{
+  "surah": 114,
+  "hero": "heroRefuge",
+  "intro_ar": [
+    "سورة الناس هي آخر سورة في القرآن الكريم، وهي مع سورة الفلق «المعوّذتان».",
+    "تعلّمنا أن نلجأ إلى الله، ربّ الناس وملكهم وإلههم، ليحمينا من الوسواس الذي يهمس في القلوب ثم يختفي عند ذكر الله. وكان النبي ﷺ يقرؤها مع الإخلاص والفلق كل ليلة قبل أن ينام."
+  ],
+  "intro_en": [
+    "Surah An-Nas (Mankind) is the last surah of the Quran. Together with Surah Al-Falaq it is called al-Mu‘awwidhatan, “the two surahs of seeking refuge.”",
+    "It teaches us to turn to Allah, the Lord, King and God of all people, for protection from the whisperer who whispers into hearts and then shrinks away when Allah is remembered. The Prophet ﷺ used to recite it, with Al-Ikhlas and Al-Falaq, every night before sleeping."
+  ],
+  "chapters": [
+    {
+      "id": "c1",
+      "from": 1,
+      "to": 6,
+      "scene": "refuge",
+      "title_ar": "قل أعوذ برب الناس",
+      "title_en": "Say: I Seek Refuge in the Lord of Mankind",
+      "short_ar": "الاستعاذة",
+      "short_en": "Seeking Refuge",
+      "intro_ar": [
+        "نستعيذ بالله بثلاث من صفاته: ربّ الناس، ومَلِك الناس، وإله الناس، من شرّ الوسواس الذي يهمس في الصدور، من الجن ومن الناس."
+      ],
+      "intro_en": [
+        "We seek refuge in Allah by three of His names: the Lord of mankind, the King of mankind and the God of mankind, from the evil of the whisperer who whispers into hearts, from among the jinn and from people."
+      ]
+    }
+  ],
+  "ayat": {
+    "1": {
+      "anim": "nasLord",
+      "caption_ar": "يقف رجل بجانب مصحف مفتوح: القرآن يعلّمنا ماذا نقول. يرفع يديه «أعوذ»، فتقوم حوله قبة من النور. ثم ينزل النور على الناس من الجانبين: هو ربّ الناس جميعًا.",
+      "caption_en": "A man stands by an open Quran: the Quran teaches us what to say. He raises his hands, “I seek refuge,” and a dome of light rises around him. Then light falls over people on both sides: He is the Lord of all people.",
+      "simple_ar": "قل: ألجأ وأحتمي بالله، ربّ الناس، الذي خلقهم ويرعاهم.",
+      "simple_en": "Say: I seek protection in Allah, the Lord of all people, who created them and takes care of them.",
+      "reviewed": false
+    },
+    "2": {
+      "anim": "nasKing",
+      "caption_ar": "بلدة في الليل ببيوتها وأهلها. يظهر تاج يرمز لملوك الأرض، ثم ينزل النور على كل شيء وينخفض التاج: الملوك أيضًا عبيدٌ لله. هو المَلِك الحق للناس كلهم.",
+      "caption_en": "A town at night with its houses and people. A crown appears for the kings of the earth, then light falls over everything and the crown sinks lower: the kings too belong to Him. He is the true King of all people.",
+      "simple_ar": "الله ملك الناس، يملكهم ويدبّر كل أمورهم.",
+      "simple_en": "Allah is the King of all people. He owns them and runs all their affairs.",
+      "reviewed": false
+    },
+    "3": {
+      "anim": "nasGod",
+      "caption_ar": "مسجد بابه مضيء، والناس يقفون أمامه في صفوف: هو إله الناس، الوحيد الذي يستحق العبادة بحق.",
+      "caption_en": "A mosque with its door lit up, and people standing in rows before it: He is the God of mankind, the only One who truly deserves to be worshipped.",
+      "simple_ar": "الله إله الناس، لا معبود بحق سواه.",
+      "simple_en": "Allah is the God of all people: no one else truly deserves to be worshipped.",
+      "reviewed": false
+    },
+    "4": {
+      "anim": "nasWhisperer",
+      "caption_ar": "تقترب سحابة داكنة صغيرة، هي الوسواس، من رجل وتهمس: «افعلها، لن يراك أحد»، فيخفت نور قلبه. فيقول: «أعوذ بالله»، فيعود قلبه مضيئًا، ويصغر الوسواس ويختفي خلف صخرة.",
+      "caption_en": "A small dark cloud, the whisperer, drifts toward a man and whispers “do it, no one will see,” and the light of his heart dims. He says “I seek refuge in Allah,” his heart shines again, and the whisperer shrinks back and hides behind a rock.",
+      "simple_ar": "نستعيذ من أذى الشيطان الذي يوسوس عند الغفلة، ويختفي عند ذكر الله.",
+      "simple_en": "We seek refuge from the harm of Satan, who whispers when we forget Allah and hides when we remember Him.",
+      "reviewed": false
+    },
+    "5": {
+      "anim": "nasHearts",
+      "caption_ar": "يقف ثلاثة أشخاص على صدورهم قلوب. تقترب سحب داكنة صغيرة وتهمس: «شك» و«غضب» و«كسل»، ثم تنزل نحو قلوبهم فتُعتم.",
+      "caption_en": "Three people stand with hearts on their chests. Small dark clouds come near and whisper “doubt,” “anger” and “laziness,” then sink down toward their hearts, which grow darker.",
+      "simple_ar": "الوسواس يبثّ الشر والشكوك في صدور الناس.",
+      "simple_en": "The whisperer puts evil thoughts and doubts into people's hearts.",
+      "reviewed": false
+    },
+    "6": {
+      "anim": "nasJinnMen",
+      "caption_ar": "تقف امرأة في الوسط. على جانب وسواس من الجن لا نراه، سحابة داكنة، وعلى الجانب الآخر رجل يشير ويقول: «الكل يفعلها!». ترفع يديها فتقوم حولها قبة من النور، ويرتدّ الوسواسان.",
+      "caption_en": "A woman stands in the middle. On one side is an unseen whisperer from the jinn, a dark cloud; on the other, a man who points and says “everyone does it!” She raises her hands, a dome of light rises around her, and both whispers are pushed back.",
+      "simple_ar": "الوسوسة تأتي من شياطين الجن ومن شياطين الإنس، والله يحفظ من استعاذ به.",
+      "simple_en": "Whisperers come from the jinn and also from people, and Allah protects whoever seeks refuge in Him.",
+      "reviewed": false
+    }
+  }
+}
