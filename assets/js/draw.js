@@ -1,0 +1,447 @@
+// SVG drawing toolkit used by the per-ayah animations and the chapter scenes.
+// Everything is symbolic: light, nature, buildings, objects. No people are ever drawn.
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const C = {
+    gold: "#e8c26e", goldSoft: "#f6dfa4", cream: "#f4ecd8", night: "#070b1f", night2: "#0e1535",
+    night3: "#18224d", teal: "#5fc6b8", rose: "#e98a8a", sand: "#d9b27c", sand2: "#b98a52",
+    green: "#6fbf73", leaf: "#4e9a5c", olive: "#8a9a4b", sky: "#7fb6e6", smoke: "#3a3550",
+    dark: "#2a2140", white: "#ffffff", water: "#3d7fb8", red: "#d65a5a",
+  };
+
+  function el(tag, attrs = {}, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const g = (parent, attrs) => el("g", attrs, parent);
+
+  // Positions a primitive. GSAP reads an element's own transform as its x/y/scale,
+  // so the returned group has NO transform: tweening x/y/scale/rotation on it is
+  // relative to where it was placed. Shapes are drawn into `.inner`.
+  function place(p, x = 0, y = 0, s = 1, rot = 0) {
+    const outer = g(p, { transform: `translate(${x},${y})${rot ? ` rotate(${rot})` : ""}` });
+    const mid = g(outer);
+    mid.inner = s === 1 ? mid : g(mid, { transform: `scale(${s})` });
+    return mid;
+  }
+
+  // One shared <defs> for every SVG on the page.
+  function ensureDefs() {
+    if (document.getElementById("qs-defs")) return;
+    const s = el("svg", { id: "qs-defs", width: 0, height: 0, style: "position:absolute" });
+    s.innerHTML = `
+      <defs>
+        <radialGradient id="glowGold"><stop offset="0" stop-color="#fff6d6" stop-opacity="1"/><stop offset=".35" stop-color="#e8c26e" stop-opacity=".55"/><stop offset="1" stop-color="#e8c26e" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowWhite"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowTeal"><stop offset="0" stop-color="#bff5ec" stop-opacity=".9"/><stop offset="1" stop-color="#5fc6b8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowRed"><stop offset="0" stop-color="#ffb3a6" stop-opacity=".9"/><stop offset="1" stop-color="#d65a5a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowDark"><stop offset="0" stop-color="#05040c" stop-opacity=".95"/><stop offset="1" stop-color="#05040c" stop-opacity="0"/></radialGradient>
+        <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a1c"/><stop offset="1" stop-color="#1b2660"/></linearGradient>
+        <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2660"/><stop offset=".6" stop-color="#b8647a"/><stop offset="1" stop-color="#f3b46a"/></linearGradient>
+        <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f86c9"/><stop offset="1" stop-color="#bfe3f5"/></linearGradient>
+        <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22265e"/><stop offset=".55" stop-color="#8d4f7a"/><stop offset="1" stop-color="#f08a5d"/></linearGradient>
+        <linearGradient id="skyDesert" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c27b"/><stop offset="1" stop-color="#fbe6b8"/></linearGradient>
+        <linearGradient id="skyStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d2e"/><stop offset="1" stop-color="#3b415e"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3f6b"/><stop offset="1" stop-color="#03060f"/></linearGradient>
+        <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b27c"/><stop offset="1" stop-color="#9c6d3c"/></linearGradient>
+        <linearGradient id="sandNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3358"/><stop offset="1" stop-color="#1a1633"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe3f5" stop-opacity=".15"/></linearGradient>
+        <linearGradient id="goldBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" stop-color="#b98a3a"/></linearGradient>
+        <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+        <filter id="blur10"><feGaussianBlur stdDeviation="10"/></filter>
+      </defs>`;
+    document.body.prepend(s);
+  }
+
+  // children of a container, resolved to the animatable (transform-free) group of placed primitives
+  const kids = (container) => [...container.children].map((c) => (c.firstChild && c.firstChild.inner ? c.firstChild : c));
+
+  // rendered width of an SVG text node (falls back to an estimate when not laid out yet)
+  function fitWidth(t) {
+    try { const w = t.getComputedTextLength(); if (w > 0) return w; } catch (e) {}
+    return t.textContent.length * (parseFloat(t.getAttribute("font-size")) || 16) * 0.55;
+  }
+
+  // Re-measure caption pills and speech bubbles once web fonts have loaded
+  // (measuring before the Arabic font arrives gives widths that are too small).
+  function refit(root) {
+    root.querySelectorAll("rect[data-fit]").forEach((r) => {
+      const t = r.parentNode.querySelector("text");
+      if (!t) return;
+      if (r.dataset.fit === "cap") {
+        t.setAttribute("font-size", 17);
+        let tw = fitWidth(t);
+        if (tw > 548) { t.setAttribute("font-size", (17 * 548) / tw); tw = 548; }
+        const bw = Math.max(120, tw + 36);
+        r.setAttribute("x", 300 - bw / 2); r.setAttribute("width", bw);
+      } else {
+        const need = Math.max(+r.dataset.min, fitWidth(t) + 28);
+        r.setAttribute("x", -need / 2); r.setAttribute("width", need);
+      }
+    });
+  }
+
+  function svg(container, vb = "0 0 600 300") {
+    ensureDefs();
+    const s = el("svg", { viewBox: vb, preserveAspectRatio: "xMidYMid slice", role: "img" });
+    container.appendChild(s);
+    return s;
+  }
+
+  const sky = (p, kind = "Night") => el("rect", { x: -20, y: -20, width: 640, height: 340, fill: `url(#sky${kind})` }, p);
+  const glow = (p, x, y, r, kind = "Gold", o = 1) => el("circle", { cx: x, cy: y, r, fill: `url(#glow${kind})`, opacity: o }, p);
+
+  function stars(p, n = 30, h = 180, seed = 1, size = 1) {
+    const grp = g(p), G = grp;
+    let s = seed * 9301;
+    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < n; i++) el("circle", { cx: rnd() * 600, cy: rnd() * h, r: (0.6 + rnd() * 1.4) * size, fill: C.goldSoft, opacity: 0.4 + rnd() * 0.6, class: "tw" }, G);
+    return grp;
+  }
+
+  function star8(p, x, y, r, fill = C.gold, stroke) {
+    const grp = place(p, x, y), G = grp.inner;
+    const a = { x: -r * 0.7, y: -r * 0.7, width: r * 1.4, height: r * 1.4, fill, stroke, "stroke-width": stroke ? 2 : 0 };
+    el("rect", a, G);
+    el("rect", { ...a, transform: "rotate(45)" }, G);
+    return grp;
+  }
+
+  function moon(p, x, y, r = 22) {
+    const grp = place(p, x, y), G = grp.inner;
+    glow(G, 0, 0, r * 3, "White", 0.25);
+    el("path", { d: `M0 ${-r} A ${r} ${r} 0 0 0 0 ${r} A ${r * 0.55} ${r} 0 0 1 0 ${-r} Z`, fill: C.goldSoft }, G);
+    return grp;
+  }
+
+  function sun(p, x, y, r = 26, color = "#ffd36b") {
+    const grp = place(p, x, y), G = grp.inner;
+    glow(G, 0, 0, r * 3.2, "Gold", 0.8);
+    const rays = g(G, { class: "rays" });
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      el("line", { x1: Math.cos(a) * r * 1.3, y1: Math.sin(a) * r * 1.3, x2: Math.cos(a) * r * 1.8, y2: Math.sin(a) * r * 1.8, stroke: color, "stroke-width": 3, "stroke-linecap": "round" }, rays);
+    }
+    el("circle", { r, fill: color }, G);
+    grp.rays = rays;
+    return grp;
+  }
+
+  function cloud(p, x, y, s = 1, fill = "#cfd6ee", o = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    grp.setAttribute("opacity", o);
+    el("path", { d: "M-60 20 Q-70 -5 -42 -8 Q-38 -34 -10 -28 Q4 -48 28 -30 Q58 -36 58 -6 Q78 0 66 20 Z", fill }, G);
+    return grp;
+  }
+
+  function hills(p, y = 240, fill = "#141c44", amp = 20) {
+    return el("path", { d: `M-20 ${y} Q 100 ${y - amp} 200 ${y} T 400 ${y} T 620 ${y} V 320 H -20 Z`, fill }, p);
+  }
+  function dunes(p, y = 230, fill = "url(#sand)") {
+    return el("path", { d: `M-20 ${y} C 80 ${y - 40}, 160 ${y - 30}, 260 ${y} S 460 ${y - 50}, 620 ${y - 10} V 320 H -20 Z`, fill }, p);
+  }
+
+  function house(p, x, y, s = 1, opts = {}) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    const wall = opts.wall || "#c9a06a";
+    el("rect", { x: -40, y: -60, width: 80, height: 60, fill: wall, rx: 3 }, G);
+    el("rect", { x: -44, y: -66, width: 88, height: 8, fill: "#a77d4a", rx: 2 }, G);
+    if (opts.dome) el("path", { d: "M-20 -66 Q0 -100 20 -66 Z", fill: "#a77d4a" }, G);
+    const win = el("rect", { x: 14, y: -48, width: 14, height: 14, rx: 7, fill: "#3a2a1a" }, G);
+    const winGlow = el("rect", { x: 14, y: -48, width: 14, height: 14, rx: 7, fill: C.goldSoft, opacity: 0 }, G);
+    const doorBack = el("path", { d: "M-22 0 V-32 Q-12 -44 -2 -32 V0 Z", fill: "#fff1c4" }, G);
+    const doorLeaf = el("path", { d: "M-22 0 V-32 Q-12 -44 -2 -32 V0 Z", fill: "#5a3b22", stroke: "#3a2512", "stroke-width": 1.5 }, G);
+    grp.win = winGlow; grp.door = doorLeaf; grp.doorBack = doorBack; grp.window = win;
+    return grp;
+  }
+
+  function archDoor(p, x, y, w = 90, h = 150) {
+    const grp = place(p, x, y), G = grp.inner;
+    el("path", { d: `M${-w / 2 - 14} 0 V${-h + w / 2} A ${w / 2 + 14} ${w / 2 + 14} 0 0 1 ${w / 2 + 14} ${-h + w / 2} V0 Z`, fill: "#8a6a44" }, G);
+    const back = el("path", { d: `M${-w / 2} 0 V${-h + w / 2} A ${w / 2} ${w / 2} 0 0 1 ${w / 2} ${-h + w / 2} V0 Z`, fill: "#fff1c4" }, G);
+    const leafL = el("path", { d: `M${-w / 2} 0 V${-h + w / 2} A ${w / 2} ${w / 2} 0 0 1 0 ${-h} V0 Z`, fill: "#5a3b22", stroke: "#e8c26e", "stroke-width": 1.5 }, G);
+    const leafR = el("path", { d: `M0 0 V${-h} A ${w / 2} ${w / 2} 0 0 1 ${w / 2} ${-h + w / 2} V0 Z`, fill: "#5a3b22", stroke: "#e8c26e", "stroke-width": 1.5 }, G);
+    el("circle", { cx: -8, cy: -h / 2.4, r: 3, fill: C.gold }, G);
+    el("circle", { cx: 8, cy: -h / 2.4, r: 3, fill: C.gold }, G);
+    grp.leafL = leafL; grp.leafR = leafR; grp.back = back; grp.w = w; grp.h = h;
+    return grp;
+  }
+
+  function lamp(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    const halo = glow(G, 0, -26, 60, "Gold", 0.9);
+    el("path", { d: "M-34 0 Q-30 -16 0 -16 Q30 -16 38 -10 L52 -14 Q46 -2 30 2 Q0 10 -34 0 Z", fill: "url(#goldBar)" }, G);
+    el("ellipse", { cx: 0, cy: 6, rx: 16, ry: 4, fill: "#8a6326" }, G);
+    const flame = el("path", { d: "M46 -14 Q40 -26 48 -42 Q56 -26 50 -14 Z", fill: "#ffe9a8" }, G);
+    grp.flame = flame; grp.halo = halo;
+    return grp;
+  }
+
+  function lantern(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    const halo = glow(G, 0, 0, 50, "Gold", 0.8);
+    el("line", { x1: 0, y1: -44, x2: 0, y2: -30, stroke: C.gold, "stroke-width": 2 }, G);
+    el("path", { d: "M-12 -30 H12 L16 -22 H-16 Z", fill: C.gold }, G);
+    el("rect", { x: -14, y: -22, width: 28, height: 36, rx: 6, fill: "#ffe9a8", stroke: C.gold, "stroke-width": 2 }, G);
+    el("path", { d: "M-16 14 H16 L10 22 H-10 Z", fill: C.gold }, G);
+    grp.halo = halo;
+    return grp;
+  }
+
+  function balance(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("rect", { x: -4, y: -100, width: 8, height: 100, fill: "url(#goldBar)" }, G);
+    el("path", { d: "M-34 0 H34 L24 -10 H-24 Z", fill: C.gold }, G);
+    star8(G, 0, -108, 8, C.goldSoft);
+    const beam = g(G, { transform: "translate(0,-96)" });
+    el("rect", { x: -90, y: -3, width: 180, height: 6, rx: 3, fill: C.gold }, beam);
+    const mkPan = (px) => {
+      const pan = g(beam, { transform: `translate(${px},0)` });
+      el("path", { d: "M0 0 L-26 50 M0 0 L26 50", stroke: C.goldSoft, "stroke-width": 1.5 }, pan);
+      el("path", { d: "M-32 50 Q0 72 32 50 Z", fill: C.gold }, pan);
+      return pan;
+    };
+    grp.beam = beam; grp.left = mkPan(-86); grp.right = mkPan(86);
+    return grp;
+  }
+
+  function heart(p, x, y, s = 1, fill = C.rose) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    const shape = el("path", { d: "M0 18 C -30 -2, -24 -30, 0 -16 C 24 -30, 30 -2, 0 18 Z", fill }, G);
+    grp.shape = shape;
+    return grp;
+  }
+
+  function text(p, x, y, str, size = 18, fill = C.cream, attrs = {}) {
+    const t = el("text", { x, y, "font-size": size, fill, "text-anchor": "middle", "font-family": "Cairo, Inter, sans-serif", "font-weight": 700, ...attrs }, p);
+    t.textContent = str;
+    return t;
+  }
+  // bilingual word: {ar, en} — redrawn on language change because animations rebuild.
+  const word = (p, x, y, w, size = 18, fill = C.cream, attrs) =>
+    text(p, x, y, typeof w === "string" ? w : window.I18N && I18N.lang === "en" ? w.en : w.ar, size, fill, attrs);
+  const quran = (p, x, y, str, size = 24, fill = C.goldSoft) =>
+    text(p, x, y, str, size, fill, { "font-family": "Amiri Quran, Amiri, serif", "font-weight": 400 });
+
+  function bubble(p, x, y, w, label, opts = {}) {
+    const grp = place(p, x, y), G = grp.inner;
+    const h = opts.h || 36;
+    const r = el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, fill: opts.fill || "#2c2a48", stroke: opts.stroke || "#6b648f", "stroke-width": 1.5, "data-fit": "bubble", "data-min": w }, G);
+    el("path", { d: `M-6 ${h / 2 - 1} L-14 ${h / 2 + 12} L6 ${h / 2 - 1} Z`, fill: opts.fill || "#2c2a48" }, G);
+    if (label) {
+      const t = word(G, 0, 6, label, opts.size || 15, opts.color || C.cream);
+      const need = fitWidth(t) + 28;
+      if (need > w) { r.setAttribute("x", -need / 2); r.setAttribute("width", need); }
+    }
+    return grp;
+  }
+
+  function tree(p, x, y, s = 1, kind = "olive") {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M-6 0 Q-4 -40 -10 -70 L4 -70 Q4 -40 8 0 Z", fill: "#6b4a2b" }, G);
+    const crown = g(G, { class: "crown" });
+    const col = kind === "olive" ? C.olive : kind === "dead" ? "#5b4a3a" : C.leaf;
+    [[-26, -80, 28], [24, -84, 26], [0, -104, 32], [-8, -72, 22], [14, -70, 22]].forEach(([cx, cy, r]) =>
+      el("circle", { cx, cy, r, fill: col, opacity: 0.95 }, crown));
+    if (kind === "olive") {
+      const fruits = g(crown, { class: "fruits" });
+      [[-20, -86], [10, -96], [26, -78], [-4, -112], [-30, -72], [16, -66]].forEach(([cx, cy]) =>
+        el("ellipse", { cx, cy, rx: 4, ry: 5.5, fill: "#2f3b1a" }, fruits));
+      grp.fruits = fruits;
+    }
+    grp.crown = crown;
+    return grp;
+  }
+
+  function palm(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M-4 0 Q-10 -50 4 -100 L10 -100 Q2 -50 6 0 Z", fill: "#5a4026" }, G);
+    const fronds = g(G, { transform: "translate(7,-100)" });
+    [-160, -120, -70, -30, 10].forEach((a) =>
+      el("path", { d: "M0 0 Q30 -14 60 6 Q30 -4 0 0 Z", fill: "#3f7a4a", transform: `rotate(${a})` }, fronds));
+    grp.fronds = fronds;
+    return grp;
+  }
+
+  function bird(p, x, y, s = 1, fill = C.cream) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    const inner = g(G);
+    const wings = el("path", { d: "M-22 -4 Q-10 -16 0 0 Q10 -16 22 -4 Q10 -8 0 4 Q-10 -8 -22 -4 Z", fill }, inner);
+    grp.inner = inner; grp.wings = wings;
+    return grp;
+  }
+
+  function camel(p, x, y, s = 1, fill = "#2a2140") {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", {
+      d: "M-40 -30 Q-36 -56 -16 -50 Q-6 -70 8 -50 Q20 -46 26 -40 L34 -64 Q38 -72 46 -70 L50 -66 L44 -62 L36 -34 Q30 -26 26 -26 L24 0 H19 L18 -24 H-24 L-26 0 H-31 L-32 -24 Q-42 -24 -40 -30 Z",
+      fill,
+    }, G);
+    return grp;
+  }
+
+  function mosque(p, x, y, s = 1, fill = "#1b1636") {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("rect", { x: -70, y: -50, width: 140, height: 50, fill }, G);
+    el("path", { d: "M-40 -50 Q-40 -100 0 -110 Q40 -100 40 -50 Z", fill }, G);
+    el("line", { x1: 0, y1: -110, x2: 0, y2: -126, stroke: fill, "stroke-width": 3 }, G);
+    el("path", { d: "M-4 -130 A 5 5 0 1 0 4 -126 A 4 4 0 1 1 -4 -130 Z", fill: C.gold }, G);
+    el("rect", { x: 80, y: -130, width: 16, height: 130, fill }, G);
+    el("path", { d: "M78 -130 L88 -150 L98 -130 Z", fill }, G);
+    const windows = g(G);
+    [-48, -24, 24, 48].forEach((wx) => el("path", { d: `M${wx - 6} -10 V-30 Q${wx} -38 ${wx + 6} -30 V-10 Z`, fill: C.goldSoft, opacity: 0.25 }, windows));
+    grp.windows = windows;
+    return grp;
+  }
+
+  function book(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M0 0 Q-40 -14 -80 -6 V-66 Q-40 -74 0 -60 Z", fill: "#f4ecd8", stroke: C.gold, "stroke-width": 2 }, G);
+    el("path", { d: "M0 0 Q40 -14 80 -6 V-66 Q40 -74 0 -60 Z", fill: "#f4ecd8", stroke: C.gold, "stroke-width": 2 }, G);
+    const lines = g(G);
+    for (let i = 0; i < 4; i++) {
+      el("line", { x1: -68, y1: -52 + i * 11, x2: -12, y2: -48 + i * 11, stroke: "#b98a3a", "stroke-width": 2, "stroke-linecap": "round" }, lines);
+      el("line", { x1: 12, y1: -48 + i * 11, x2: 68, y2: -52 + i * 11, stroke: "#b98a3a", "stroke-width": 2, "stroke-linecap": "round" }, lines);
+    }
+    grp.lines = lines;
+    return grp;
+  }
+
+  function pearl(p, x, y, r = 10) {
+    const grp = place(p, x, y), G = grp.inner;
+    glow(G, 0, 0, r * 3, "White", 0.5);
+    el("circle", { r, fill: "#fdfaf0" }, G);
+    el("circle", { cx: -r * 0.35, cy: -r * 0.35, r: r * 0.3, fill: "#fff", opacity: 0.9 }, G);
+    return grp;
+  }
+
+  function necklace(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M-50 -10 Q0 50 50 -10", fill: "none", stroke: C.gold, "stroke-width": 1.5 }, G);
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10, px = -50 + 100 * t, py = -10 + 4 * 30 * t * (1 - t) * 1.0;
+      el("circle", { cx: px, cy: py, r: i === 5 ? 6 : 3.5, fill: i % 2 ? "#e9d8ff" : "#f6dfa4" }, G);
+    }
+    return grp;
+  }
+
+  function drop(p, x, y, s = 1, fill = "#9fd3ff") {
+    const grp = place(p, x, y, s);
+    el("path", { d: "M0 -10 Q7 0 0 6 Q-7 0 0 -10 Z", fill }, grp.inner);
+    return grp;
+  }
+
+  function footprint(p, x, y, s = 1, rot = 0, fill = C.cream) {
+    const grp = place(p, x, y, s, rot), G = grp.inner;
+    el("ellipse", { cx: 0, cy: 0, rx: 5, ry: 9, fill }, G);
+    el("circle", { cx: 0, cy: -13, r: 3.2, fill }, G);
+    return grp;
+  }
+
+  function handprint(p, x, y, s = 1, fill = C.cream) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M-14 10 Q-16 -6 -12 -14 L-12 -30 Q-8 -34 -5 -30 L-5 -16 L-4 -38 Q0 -42 3 -38 L3 -16 L5 -34 Q9 -38 12 -34 L11 -12 L14 -24 Q18 -27 20 -22 L16 6 Q12 18 0 20 Q-12 18 -14 10 Z", fill }, G);
+    return grp;
+  }
+
+  function eye(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M-40 0 Q0 -30 40 0 Q0 30 -40 0 Z", fill: "#f4ecd8" }, G);
+    el("circle", { r: 12, fill: "#3a2a1a" }, G);
+    el("circle", { cx: -4, cy: -4, r: 3, fill: "#fff" }, G);
+    const lid = el("path", { d: "M-42 0 Q0 -32 42 0 Q0 -32 -42 0 Z", fill: "#1b2660", stroke: C.gold, "stroke-width": 2 }, G);
+    grp.lid = lid;
+    return grp;
+  }
+
+  function flower(p, x, y, s = 1, fill = "#f2a7c3") {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M0 0 Q2 20 0 40", stroke: C.leaf, "stroke-width": 3, fill: "none" }, G);
+    const head = g(G);
+    for (let i = 0; i < 6; i++) el("ellipse", { cx: 0, cy: -9, rx: 5, ry: 9, fill, transform: `rotate(${i * 60})` }, head);
+    el("circle", { r: 5, fill: C.gold }, head);
+    grp.head = head;
+    return grp;
+  }
+
+  function coin(p, x, y, r = 9) {
+    const grp = place(p, x, y), G = grp.inner;
+    el("circle", { r, fill: "url(#goldBar)", stroke: "#8a6326", "stroke-width": 1.5 }, G);
+    el("circle", { r: r * 0.55, fill: "none", stroke: "#8a6326", "stroke-width": 1 }, G);
+    return grp;
+  }
+
+  function hourglass(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("rect", { x: -26, y: -46, width: 52, height: 6, rx: 3, fill: C.gold }, G);
+    el("rect", { x: -26, y: 40, width: 52, height: 6, rx: 3, fill: C.gold }, G);
+    el("path", { d: "M-20 -40 Q-20 -6 -3 0 Q-20 6 -20 40 H20 Q20 6 3 0 Q20 -6 20 -40 Z", fill: "url(#glass)", stroke: C.goldSoft, "stroke-width": 1.5 }, G);
+    const top = el("path", { d: "M-16 -30 H16 Q14 -8 0 -2 Q-14 -8 -16 -30 Z", fill: C.sand }, G);
+    const bot = el("path", { d: "M-16 38 H16 Q12 24 0 22 Q-12 24 -16 38 Z", fill: C.sand }, G);
+    grp.top = top; grp.bot = bot;
+    return grp;
+  }
+
+  function scroll(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("rect", { x: -30, y: -20, width: 60, height: 40, fill: "#f4ecd8", rx: 2 }, G);
+    el("rect", { x: -34, y: -24, width: 8, height: 48, rx: 4, fill: C.sand2 }, G);
+    el("rect", { x: 26, y: -24, width: 8, height: 48, rx: 4, fill: C.sand2 }, G);
+    for (let i = 0; i < 3; i++) el("line", { x1: -20, y1: -9 + i * 9, x2: 20, y2: -9 + i * 9, stroke: "#b98a3a", "stroke-width": 2 }, G);
+    return grp;
+  }
+
+  function arrow(p, x, y, rot = 0, fill = "#8f7bb8") {
+    const grp = place(p, x, y, 1, rot), G = grp.inner;
+    el("path", { d: "M-40 -2 H18 V-8 L32 0 L18 8 V2 H-40 Z", fill }, G);
+    return grp;
+  }
+
+  function waveLine(p, y, amp, len, fill) {
+    // a wide wave band (1200 wide) that can be slid horizontally for motion
+    let d = `M -600 ${y}`;
+    for (let x = -600; x < 1200; x += 80) d += ` q 20 ${-amp} 40 0 t 40 0`;
+    d += ` V 340 H -600 Z`;
+    return el("path", { d, fill }, p);
+  }
+
+  function shield(p, x, y, s = 1) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    el("path", { d: "M0 -40 L32 -28 Q32 18 0 40 Q-32 18 -32 -28 Z", fill: "rgba(95,198,184,.25)", stroke: C.teal, "stroke-width": 3 }, G);
+    return grp;
+  }
+
+  function chainLink(p, x, y, rot = 0) {
+    const grp = place(p, x, y, 1, rot);
+    el("rect", { x: -12, y: -7, width: 24, height: 14, rx: 7, fill: "none", stroke: "#9aa3c4", "stroke-width": 4 }, grp.inner);
+    return grp;
+  }
+
+  function smoke(p, x, y, s = 1, fill = C.smoke) {
+    const grp = place(p, x, y, s), G = grp.inner;
+    [[-20, 0, 22], [8, -8, 26], [30, 4, 18], [0, 14, 20]].forEach(([cx, cy, r]) => el("circle", { cx, cy, r, fill, opacity: 0.85 }, G));
+    return grp;
+  }
+
+  // stroke-draw helper: animates a path as if being drawn
+  function drawIn(tl, path, dur = 1, pos) {
+    const len = path.getTotalLength ? path.getTotalLength() : 300;
+    gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+    tl.to(path, { strokeDashoffset: 0, duration: dur, ease: "power1.inOut" }, pos);
+    return tl;
+  }
+
+  const twinkle = (scope) => {
+    const nodes = scope.querySelectorAll(".tw");
+    if (nodes.length) gsap.to(nodes, { opacity: 0.2, duration: 1.2, repeat: -1, yoyo: true, stagger: { each: 0.1, from: "random" }, ease: "sine.inOut" });
+  };
+
+  window.D = {
+    C, el, g, svg, sky, glow, stars, star8, moon, sun, cloud, hills, dunes, house, archDoor, lamp, lantern,
+    balance, heart, text, word, quran, bubble, tree, palm, bird, camel, mosque, book, pearl, necklace, drop,
+    footprint, handprint, eye, flower, coin, hourglass, scroll, arrow, waveLine, shield, chainLink, smoke,
+    drawIn, twinkle, place, fitWidth, kids, refit,
+  };
+})();
