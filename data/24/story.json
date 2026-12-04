@@ -541,88 +541,88 @@
     },
     "47": {
       "anim": "claimTurn",
-      "caption_ar": "أنوار تقول «آمنّا وأطعنا» أمام الكتاب المضيء (رمز أمر الله ورسوله)، ثم يتولّى فريق منهم فيخبو نوره: ليسوا بالمؤمنين.",
-      "caption_en": "Lights say \"We believe and obey\" before the lit book (the command of Allah and His Messenger); then a party turns away and loses its light: they are not believers.",
+      "caption_ar": "رجال يقفون أمام القوس المضيء (رمز الله ورسوله) ويقولون «آمنّا وأطعنا»، ثم يدير اثنان منهم ظهريهما ويبتعدان: ليسوا بالمؤمنين.",
+      "caption_en": "Men stand before the lit arch (the symbol of Allah and His Messenger) and say \"We believe and obey\"; then two of them turn their backs and walk away: they are not believers.",
       "simple_ar": "ويقول المنافقون: آمنّا بالله وبالرسول وأطعنا، ثم يُعرض فريق منهم بعد ذلك، وما هؤلاء بالمؤمنين.",
       "simple_en": "The hypocrites say: “We believe in Allah and the Messenger, and we obey,” then a group of them turns away afterwards. Those are not believers.",
       "reviewed": false
     },
     "48": {
       "anim": "turnAside",
-      "caption_ar": "فريقان يتنازعان، ويُدعَيان إلى حكم الله ورسوله (الكتاب المضيء)، فيُعرض فريق منهم ويبتعد مع أنه الحق.",
-      "caption_en": "Two parties quarrel and are called to the judgment of Allah and His Messenger (the lit book); one party turns away, though it is the truth.",
+      "caption_ar": "رجلان يتنازعان على كيس، ويُدعيان إلى القوس المضيء وميزان العدل (حكم الله ورسوله)؛ فيقبل أحدهما، ويدير الآخر ظهره ويبتعد.",
+      "caption_en": "Two men quarrel over a sack and are called to the lit arch with its scale of justice (the judgment of Allah and His Messenger); one agrees, the other turns his back and walks off.",
       "simple_ar": "وإذا دُعوا إلى كتاب الله وإلى الرسول ليحكم بينهم في خصوماتهم، أعرض فريق منهم ورفض الحكم.",
       "simple_en": "When they are called to Allah's Book and His Messenger to judge between them in their disputes, a group of them turns away and refuses.",
       "reviewed": false
     },
     "49": {
       "anim": "ifTheirs",
-      "caption_ar": "حين يميل الميزان لصالحهم يعود نورهم ويسرعون إلى الحكم: يقبلونه فقط إذا كان لهم.",
-      "caption_en": "When the scale tips in their favour, they light up and rush to the judgment: they accept it only when it suits them.",
+      "caption_ar": "رجل أدار ظهره، فلمّا مال الميزان إلى جهته استدار وأسرع إلى الحكم: يقبلونه فقط إذا كان في صالحهم.",
+      "caption_en": "A man who had turned his back sees the scale tip toward his side; then he turns round and hurries to the judgment: they accept it only when it favours them.",
       "simple_ar": "أما إذا كان الحق في صالحهم، فإنهم يأتون إلى الرسول مسرعين طائعين.",
       "simple_en": "But if the right is on their side, they come to the Messenger quickly and obediently.",
       "reviewed": false
     },
     "50": {
       "anim": "sickHeart",
-      "caption_ar": "قلب فيه بقع مرض النفاق، وعلامات شك، وميزان يهتز ثم يستقر عادلًا: فليس في حكم الله ظلم، بل هم الظالمون.",
-      "caption_en": "A heart spotted with the disease of hypocrisy, question marks of doubt, and a scale that wobbles then settles level: Allah's judgment is just; they are the wrongdoers.",
+      "caption_ar": "قلب فيه بقع المرض، وعلامات استفهام الشك، وميزان يهتز ثم يستقر عادلًا: الله لا يظلم أحدًا، بل هم الظالمون.",
+      "caption_en": "A heart spotted with disease, question marks of doubt, and a scale that wobbles then settles level: Allah wrongs no one; it is they who are the wrongdoers.",
       "simple_ar": "هل في قلوبهم مرض؟ أم شكّوا؟ أم يخافون أن يظلمهم الله ورسوله؟ لا، بل هم الظالمون.",
       "simple_en": "Is there a sickness in their hearts? Or do they doubt? Or do they fear that Allah and His Messenger will wrong them? No — it is they who are the wrongdoers.",
       "reviewed": false
     },
     "51": {
       "anim": "hearObey",
-      "caption_ar": "فوانيس المؤمنين تُدعى إلى الكتاب المضيء فتقول «سمعنا وأطعنا» وتسير إليه، فتزهر الأرض حولها: أولئك هم المفلحون.",
-      "caption_en": "The believers' lanterns are called to the lit book, say \"We hear and we obey\" and walk to it, and flowers bloom around them: those are the successful.",
+      "caption_ar": "مؤمنون ومؤمنات يُدعون إلى القوس المضيء للحكم، فيقولون «سمعنا وأطعنا» ويتقدّمون نحوه، فتزهر الأرض عند أقدامهم: أولئك هم المفلحون.",
+      "caption_en": "Believing men and women are called to the lit arch of judgment; they say \"We hear and we obey\" and step toward it, and flowers bloom at their feet: those are the successful.",
       "simple_ar": "أما المؤمنون الصادقون، فإذا دُعوا إلى حكم الله ورسوله قالوا: سمعنا وأطعنا، وأولئك هم الفائزون.",
       "simple_en": "As for the true believers, when they are called to the judgment of Allah and His Messenger they say: “We hear and we obey.” Those are the successful.",
       "reviewed": false
     },
     "52": {
       "anim": "winners",
-      "caption_ar": "فانوس يسير على طريق الطاعة، يقفز فوق الأشواك خشيةً لله، ويحميه درع التقوى من الدخان، حتى يُفتح له باب الحديقة: الفائزون.",
-      "caption_en": "A lantern walks the road of obedience, jumps over thorns out of fear of Allah, is shielded by mindfulness from the smoke, and the garden gate opens: the winners.",
+      "caption_ar": "رجل يسير على طريق الطاعة، يخفض رأسه خشيةً لله، ويحميه درع التقوى من الدخان، حتى يصل إلى باب الحديقة فيُفتح له: الفائزون.",
+      "caption_en": "A man walks the road of obedience, bows his head in fear of Allah, is shielded by mindfulness from dark smoke, and reaches the garden gate as it opens: the winners.",
       "simple_ar": "ومن يطع الله ورسوله، ويخشَ الله ويتقِ عذابه، فأولئك هم الفائزون.",
       "simple_en": "Whoever obeys Allah and His Messenger, fears Allah and is mindful of Him — those are the winners.",
       "reviewed": false
     },
     "53": {
       "anim": "emptyOaths",
-      "caption_ar": "فقاعات أيمان منتفخة وباب الخروج مفتوح، لكن الأنوار لا تتحرك؛ فتنفجر الأيمان: طاعتهم كلام فقط، والله خبير بما يعملون.",
-      "caption_en": "Swollen bubbles of oaths and an open gate, yet the lights do not move; the oaths burst: their obedience is only words, and Allah is aware of what they do.",
+      "caption_ar": "رجال يحلفون أيمانًا كبيرة أنهم سيخرجون، ويُفتح الباب فلا يتحرك أحد منهم؛ فتنفجر الأيمان: طاعتهم كلام فقط، والله خبير بما يعملون.",
+      "caption_en": "Men swear big oaths that they would go out, and the gate opens, yet none of them moves; the oaths burst: their obedience is only words, and Allah's light shows He is aware of what they do.",
       "simple_ar": "وحلف المنافقون بالله أشدّ الأيمان: لئن أمرتهم بالخروج للجهاد ليخرجُنّ. قل لهم: لا تحلفوا، فطاعتكم معروفة أنها بالكلام فقط، إن الله خبير بما تعملون.",
       "simple_en": "The hypocrites swore by Allah their strongest oaths that if you ordered them, they would march out. Say: “Do not swear — your 'obedience' is well known to be words only. Allah is fully aware of what you do.”",
       "reviewed": false
     },
     "54": {
       "anim": "delivery",
-      "caption_ar": "الرسالة تصل إلى كل البيوت: على الرسول البلاغ، وعلى الناس الطاعة؛ من أطاع أضاء بيته واهتدى، ومن تولّى بقي بابه مغلقًا.",
-      "caption_en": "The message reaches every house: the Messenger's duty is to convey, the people's duty is to obey; the houses that obey light up and are guided, those that turn away stay shut.",
+      "caption_ar": "تخرج الرسالة (لفافة) من القوس المضيء إلى امرأة ورجل؛ فيدير هو ظهره، وتطيع هي فينزل عليها النور: ما على الرسول إلا البلاغ المبين.",
+      "caption_en": "A scroll (the message) goes out from the lit arch to a woman and a man; he turns his back, she obeys and light falls on her: the Messenger's duty is only to convey clearly.",
       "simple_ar": "قل: أطيعوا الله وأطيعوا الرسول، فإن أعرضتم فعليه ما كُلّف به من التبليغ، وعليكم ما كُلّفتم به من الطاعة. وإن أطعتموه اهتديتم، وما على الرسول إلا البلاغ الواضح.",
       "simple_en": "Say: “Obey Allah and obey the Messenger.” If you turn away, he is responsible only for what he was charged with — delivering the message — and you for what you were charged with. If you obey him you will be guided, and the Messenger's only duty is clear delivery.",
       "reviewed": false
     },
     "55": {
       "anim": "promise",
-      "caption_ar": "وعد الله للمؤمنين: بيوت تُبنى مكان من سبقهم، ومسجد ثابت، وسماء العاصفة تصير فجرًا آمنًا، والجميع يعبد الله وحده؛ ومن كفر بعد ذلك خبا نوره.",
-      "caption_en": "Allah's promise to the believers: houses rise where earlier nations lived, a firm mosque stands, the stormy sky turns to a safe dawn, all worship Allah alone; whoever disbelieves after that loses his light.",
+      "caption_ar": "مؤمنون خائفون تحت سحب العاصفة يعدهم الله: بيوت تقوم مكان من سبقهم، ومسجد ثابت، وتنقشع العاصفة عن فجر آمن فيعبدون الله وحده؛ ومن يدير ظهره بعد ذلك فهو من الفاسقين.",
+      "caption_en": "Believers afraid under storm clouds are promised by Allah: houses rise where earlier nations lived, a mosque stands firm, the storm clears to a safe dawn and they worship Allah alone; one who turns away is the defiantly disobedient.",
       "simple_ar": "وعد الله الذين آمنوا وعملوا الصالحات أن يجعلهم خلفاء في الأرض كما فعل بمن قبلهم، وأن يمكّن لهم دينهم الذي ارتضاه لهم، وأن يبدّل خوفهم أمنًا، ما داموا يعبدونه وحده لا يشركون به شيئًا. ومن كفر بعد ذلك فأولئك هم الفاسقون.",
       "simple_en": "Allah has promised those who believe and do good that He will make them successors on the earth as He did those before them, firmly establish for them the religion He chose for them, and replace their fear with security — as long as they worship Him alone, associating nothing with Him. Whoever disbelieves after that — they are the defiantly disobedient.",
       "reviewed": false
     },
     "56": {
       "anim": "prayerZakah",
-      "caption_ar": "أنوار تدخل المسجد فتضيء نوافذه، وعملات تنتقل من البيت الغني إلى وعاء الفقير، وطريق ذهبي يُتّبع، ثم ينزل مطر الرحمة.",
-      "caption_en": "Lights enter the mosque and its windows glow, coins pass from the rich house to the poor one's bowl, a golden road is followed, then a rain of mercy falls.",
+      "caption_ar": "رجلان يقيمان الصلاة بجوار المسجد، ورجل يعطي كيس الزكاة لامرأة محتاجة، ونور ينزل من الرسالة لتُتَّبع، ثم مطر الرحمة.",
+      "caption_en": "Two men stand in prayer beside the mosque, a man gives a bag of zakah to a woman in need, light falls from the message to follow, then a gentle rain of mercy.",
       "simple_ar": "وأقيموا الصلاة، وأعطوا الزكاة لمستحقيها، وأطيعوا الرسول، لعل الله يرحمكم.",
       "simple_en": "Establish prayer, give zakah to those entitled to it, and obey the Messenger, so that you may receive mercy.",
       "reviewed": false
     },
     "57": {
       "anim": "noEscape",
-      "caption_ar": "أنوار الكافرين تجري إلى أطراف الأرض فترتدّ عن الحواجز: لا مهرب من الله، ومصيرهم إلى النار، وبئس المصير.",
-      "caption_en": "The disbelievers' lights run to the ends of the earth and bounce back from the walls: there is no escaping Allah; their destination is the Fire, a wretched end.",
+      "caption_ar": "يتّجه الكافرون إلى أطراف الأرض فيجدون الحواجز: لا يُعجزون الله؛ ومأواهم النار، وبئس المصير.",
+      "caption_en": "The disbelievers set off for the ends of the earth but walls stand there: they cannot escape Allah; the Fire is their refuge, a wretched end.",
       "simple_ar": "لا تظنّ أن الكافرين يُفلتون من الله في الأرض، بل هو قادر عليهم، ومصيرهم إلى النار وبئس المصير.",
       "simple_en": "Never think that the disbelievers can escape Allah on earth. He has full power over them; their refuge is the Fire — and what a wretched destination.",
       "reviewed": false
