@@ -51,8 +51,22 @@
   const barsH = () => (document.querySelector(".topbar")?.offsetHeight || 0) + (document.getElementById("chapter-nav")?.offsetHeight || 0);
   // the ayah the reader is at: the first card still showing below the sticky bars
   const currentCard = () => [...app.querySelectorAll(".ayah")].find((el) => el.getBoundingClientRect().bottom > barsH() + 16);
+  // Chapters are folded: only the first is open at first, the reader opens the others.
+  // Anything that leads to an ayah (go to, links, the player) opens its chapter.
+  const openChapters = new Set();
+  function setChapterOpen(ch, open) {
+    if (!ch || ch.classList.contains("collapsed") === !open) return;
+    open ? openChapters.add(ch.id) : openChapters.delete(ch.id);
+    ch.classList.toggle("collapsed", !open);
+    const btn = ch.querySelector(".chapter-toggle");
+    btn.setAttribute("aria-expanded", open);
+    btn.querySelector(".t").textContent = I18N.t(open ? "hide_ayat" : "show_ayat");
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }
   function jumpTo(el, smooth = !ANIMS.reduce) {
     if (!el) return;
+    const ch = el.closest(".chapter");
+    if (ch && ch !== el) setChapterOpen(ch, true);
     if (window.gsap) [el, el.querySelector(".chapter-head")].forEach((t) => t && gsap.getTweensOf(t).forEach((tw) => tw.progress(1)));
     scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - barsH() - 8), behavior: smooth ? "smooth" : "auto" });
   }
@@ -97,8 +111,10 @@
     const ayat = quran.ayat.filter((a) => a.n >= c.from && a.n <= c.to);
     const range = I18N.lang === "ar" ? `الآيات ${arDigits(c.from)}–${arDigits(c.to)}` : `Ayat ${c.from}–${c.to}`;
     const num = I18N.lang === "ar" ? `الفصل ${arDigits(i + 1)}` : `CHAPTER ${i + 1}`;
+    const open = openChapters.has(c.id);
+    const count = I18N.lang === "ar" ? arDigits(ayat.length) : ayat.length;
     return `
-    <section class="chapter" id="${c.id}" data-from="${c.from}" data-to="${c.to}">
+    <section class="chapter${open ? "" : " collapsed"}" id="${c.id}" data-from="${c.from}" data-to="${c.to}">
       <div class="chapter-head">
         <div class="chapter-scene" data-scene="${esc(c.scene)}"></div>
         <div class="chapter-text">
@@ -112,8 +128,11 @@
             ${ayat.map((a) => `<a class="jump" href="#a${a.n}">${I18N.lang === "ar" ? arDigits(a.n) : a.n}</a>`).join("")}
           </div>
         </div>
+        <button class="chapter-toggle" data-act="toggle-chapter" aria-expanded="${open}" aria-controls="body-${c.id}">
+          <span class="t">${esc(I18N.t(open ? "hide_ayat" : "show_ayat"))}</span> <span class="n">(${count})</span> <span class="arrow" aria-hidden="true">⌄</span>
+        </button>
       </div>
-      ${ayat.map(ayahCard).join("")}
+      <div class="chapter-body" id="body-${c.id}">${ayat.map(ayahCard).join("")}</div>
     </section>`;
   }
 
@@ -138,14 +157,15 @@
         <div class="hero-text">
           <div class="surah-name" translate="no">${esc(quran.name_ar)}</div>
           <div class="surah-sub">${esc(I18N.lang === "ar" ? "" : name)} ${I18N.lang === "ar" ? "" : "·"} ${rev} · ${count} ${esc(I18N.t("ayat"))}</div>
-          <div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div>
           <div class="scroll-cue">⌄</div>
         </div>
       </section>
+      <section class="surah-about"><div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div></section>
       <nav class="chapter-nav" id="chapter-nav">
         ${story.chapters.map((c) => `<a href="#${c.id}" data-id="${c.id}">${esc(I18N.pick(c, "short") || I18N.pick(c, "title"))}</a>`).join("")}
       </nav>
       <main class="surah">
+        <div class="goto-cta"><button class="btn" data-act="open-goto">☰ ${esc(I18N.t("goto_cta"))}</button></div>
         ${surahNum !== 9 && surahNum !== 1 ? `<div class="basmala" translate="no">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : ""}
         ${story.chapters.map(chapterBlock).join("")}
       </main>
@@ -166,7 +186,7 @@
     heroObserver.observe(heroEl);
     if (window.gsap && !ANIMS.reduce) {
       gsap.from(".surah-name", { opacity: 0, scale: 0.85, duration: 1.6, ease: "power2.out" });
-      gsap.from(".surah-sub, .surah-intro p, .scroll-cue", { opacity: 0, y: 20, duration: 1, stagger: 0.2, delay: 0.6 });
+      gsap.from(".surah-sub, .scroll-cue", { opacity: 0, y: 20, duration: 1, stagger: 0.2, delay: 0.6 });
     }
 
     // lazily mount + play animations only while on screen
@@ -284,6 +304,7 @@
     if (!n) return;
     const card = document.getElementById(`a${n}`);
     if (!card) return;
+    setChapterOpen(card.closest(".chapter"), true);
     card.classList.add("playing");
     const r = card.getBoundingClientRect();
     if (r.top < 60 || r.top > innerHeight * 0.5) jumpTo(card);
@@ -340,7 +361,19 @@
         else PLAYER.play(n);
         break;
       case "play-chapter":
+        setChapterOpen(btn.closest(".chapter"), true);
         PLAYER.play(+btn.dataset.from, +btn.dataset.to);
+        break;
+      case "toggle-chapter": {
+        const ch = btn.closest(".chapter");
+        const open = ch.classList.contains("collapsed");
+        setChapterOpen(ch, open);
+        // folding a chapter you were reading inside: come back to its header
+        if (!open && ch.getBoundingClientRect().top < 0) jumpTo(ch, false);
+        break;
+      }
+      case "open-goto":
+        openGoto();
         break;
       case "replay": {
         const m = mounted.get(btn.closest(".ayah-anim"));
@@ -379,7 +412,13 @@
     if (visible) jumpTo(document.getElementById(visible.id), false);
   });
 
+  openChapters.add(story.chapters[0].id);
   I18N.apply();
   render();
-  if (/^#[\w-]+$/.test(location.hash)) setTimeout(() => jumpTo(document.querySelector(location.hash), false), 300);
+  if (/^#[\w-]+$/.test(location.hash)) {
+    // jump again once the fonts are in, as they change the height of everything above
+    const go = () => jumpTo(document.querySelector(location.hash), false);
+    setTimeout(go, 300);
+    document.fonts && document.fonts.ready.then(() => setTimeout(go, 400));
+  }
 })();

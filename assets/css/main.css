@@ -18,7 +18,7 @@
 html[lang="en"] { --font-ui: "Inter", "Cairo", system-ui, sans-serif; }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+html { scroll-behavior: smooth; scroll-padding-top: 126px; }
 html, body { overflow-x: clip; }
 body {
   margin: 0;
@@ -90,8 +90,17 @@ html[dir="rtl"] .surah-card svg.card-anim { inset: auto auto -20px -20px; }
 .surah-hero .hero-text { position: relative; z-index: 2; padding: max(17vw, 29vh) 20px 28px; }
 /* the name sits just under the hanging lamp, in its light */
 .surah-hero .surah-name { font-family: var(--font-quran); font-size: clamp(4rem, 14vw, 9rem); color: var(--gold); line-height: 1.2; text-shadow: 0 0 60px rgba(246,223,164,.6); }
-.surah-hero .surah-sub { margin-top: 26px; color: #d6dcf5; font-size: 1.1rem; text-shadow: 0 1px 12px rgba(7,11,31,.9); }
-.surah-hero .surah-intro { max-width: 720px; margin: 16px auto; font-size: 1.12rem; text-shadow: 0 1px 14px rgba(7,11,31,.95), 0 0 2px rgba(7,11,31,.8); }
+.surah-hero .surah-sub {
+  display: inline-block; margin-top: 26px; padding: 4px 16px; border-radius: 999px;
+  color: #e6eaff; font-size: 1.1rem; background: rgba(7,11,31,.62); border: 1px solid var(--border);
+}
+/* the surah's introduction sits below the lamp scene, on its own card, so it is easy to read */
+.surah-about {
+  position: relative; max-width: 760px; margin: 8px auto 26px; padding: 18px 24px; text-align: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.surah-about .surah-intro p { margin: 8px 0; font-size: 1.1rem; }
+@media (max-width: 800px) { .surah-about { margin-inline: 16px; padding: 14px 18px; } }
 .scroll-cue { margin-top: 26px; color: var(--gold); font-size: 1.6rem; animation: bob 2s infinite; }
 @keyframes bob { 50% { transform: translateY(8px); } }
 
@@ -108,6 +117,8 @@ html[dir="rtl"] .surah-card svg.card-anim { inset: auto auto -20px -20px; }
 }
 .chapter-nav a.active { color: var(--night); background: var(--gold); border-color: var(--gold); }
 
+.goto-cta { display: flex; justify-content: center; margin: 30px 0 0; }
+.goto-cta .btn { padding: 10px 22px; font-size: 1rem; border-color: var(--gold); color: var(--gold-soft); background: rgba(232,194,110,.08); }
 .basmala { text-align: center; font-family: var(--font-quran); font-size: 2.1rem; color: var(--gold-soft); margin: 40px 0 10px; }
 
 main.surah { max-width: 980px; margin: 0 auto; padding: 0 16px; }
@@ -125,6 +136,18 @@ main.surah { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 .chapter-title { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 2px 0 6px; color: var(--gold-soft); }
 .chapter-range { color: var(--muted); font-size: .9rem; }
 .chapter-intro p { margin: 10px 0; font-size: 1.07rem; }
+/* folded chapters: the header stays, the ayat open with the bar at its foot */
+.chapter.collapsed { margin: 26px 0; }
+.chapter.collapsed .chapter-body, .chapter.collapsed .chapter-intro { display: none; }
+.chapter-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  padding: 12px 16px; border: 0; border-top: 1px solid var(--border); cursor: pointer;
+  background: rgba(232,194,110,.1); color: var(--gold-soft); font: inherit; font-weight: 700; font-size: 1rem;
+}
+.chapter-toggle:hover { background: rgba(232,194,110,.2); }
+.chapter-toggle .n { color: var(--muted); font-weight: 400; }
+.chapter-toggle .arrow { font-size: 1.3rem; line-height: 1; transition: transform .3s; transform: translateY(-3px); }
+.chapter:not(.collapsed) .chapter-toggle .arrow { transform: rotate(180deg) translateY(-3px); }
 .chapter-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 /* the chapter's ayat as numbers, to jump straight to one */
 .chapter-ayat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
