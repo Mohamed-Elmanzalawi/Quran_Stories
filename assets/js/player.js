@@ -1,12 +1,19 @@
 // Recitation player: streams Abdul Basit Abdul Samad (murattal) per ayah from EveryAyah.com.
+// Nothing is saved on the device: audio is streamed and left to the browser's own cache,
+// which the browser trims by itself.
 (function () {
-  const BASE = "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/";
+  // Phones and data-saver / slow connections get the 64 kbps files (about a third of the size).
+  const conn = navigator.connection || {};
+  const light = conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || "") || matchMedia("(pointer: coarse)").matches;
+  const BASE = `https://everyayah.com/data/Abdul_Basit_Murattal_${light ? 64 : 192}kbps/`;
   const pad = (n) => String(n).padStart(3, "0");
 
   const audio = new Audio();
   audio.preload = "auto";
+  // the next ayah is fetched ahead only during continuous play, so a single tap downloads one file
   const preload = new Audio();
   preload.preload = "auto";
+  const ms = "mediaSession" in navigator ? navigator.mediaSession : null;
 
   const P = {
     surah: 0,
@@ -38,9 +45,17 @@
         if (audio.duration) this.progress.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
       });
       audio.addEventListener("error", () => {
-        console.warn("audio failed for ayah", this.current);
+        if (!this.current) return;
+        document.getElementById("pl-title").textContent = `⚠ ${I18N.t("audio_error")}`;
         this.state();
       });
+      // lock-screen / headphone controls on phones
+      if (ms) {
+        ms.setActionHandler("play", () => audio.play());
+        ms.setActionHandler("pause", () => audio.pause());
+        ms.setActionHandler("nexttrack", () => this.step(1));
+        ms.setActionHandler("previoustrack", () => this.step(-1));
+      }
     },
 
     url(n) {
@@ -52,7 +67,9 @@
       this.rangeEnd = rangeEnd;
       audio.src = this.url(n);
       audio.play().catch(() => {});
-      if (n < this.count) preload.src = this.url(n + 1);
+      if (rangeEnd && n < rangeEnd) preload.src = this.url(n + 1);
+      else preload.removeAttribute("src");
+      if (ms && window.MediaMetadata) ms.metadata = new MediaMetadata({ title: this.titleFor(n), artist: "عبد الباسط عبد الصمد · Abdul Basit Abdul Samad", album: I18N.t("site_title") });
       this.bar.classList.add("visible");
       document.getElementById("pl-title").textContent = this.titleFor(n);
       this.onAyah(n);
@@ -81,6 +98,7 @@
 
     stop() {
       audio.pause();
+      preload.removeAttribute("src");
       this.current = 0;
       this.bar.classList.remove("visible");
       this.onAyah(0);
