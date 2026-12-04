@@ -31,29 +31,29 @@
       [22, 26, "and let a group of believers witness it"],
     ]);
     // the two who sinned: two cracked lanterns that hang their heads
-    const pair = [[470, 162], [540, 162]].map(([x, y]) => {
+    const pair = [[428, 162], [492, 162]].map(([x, y]) => {
       const l = D.lantern(s, x, y, 0.85);
       D.el("path", { d: "M-6 -16 L2 -4 L-4 4 L4 12", stroke: "#3a2a1a", "stroke-width": 2, fill: "none" }, l.body);
       return l;
     });
-    const smoke = D.cloud(s, 505, 104, 0.5, "#3a3550");
-    const sinTag = K.tag(s, 505, 220, L("الزانية والزاني", "the two who sinned"), 13, "#cdbf9c");
+    const smoke = D.cloud(s, 460, 104, 0.5, "#3a3550");
+    const sinTag = K.tag(s, 460, 220, L("الزانية والزاني", "the two who sinned"), 13, "#cdbf9c");
     // the hundred, row by row
-    const rows = tallyRows(s, 300, 130, 100);
-    const num = D.text(s, 300, 206, "0", 26, C.gold);
-    const numTag = K.tag(s, 300, 224, L("جلدة", "lashes"), 13, "#cdbf9c");
+    const rows = tallyRows(s, 322, 130, 100);
+    const num = D.text(s, 322, 206, "0", 26, C.gold);
+    const numTag = K.tag(s, 322, 224, L("جلدة", "lashes"), 13, "#cdbf9c");
     // pity: a soft pink cloud that pleads, and the barrier of Allah's law
-    const pity = D.cloud(s, 96, 128, 0.72, "#f2b8c6");
-    const pityTag = K.tag(s, 96, 176, L("رأفة", "pity"), 15, "#f7cdd8");
-    const wall = K.barrier(s, 214, 212, 124);
-    const wallTag = K.tag(s, 214, 232, L("دين الله", "Allah's law"), 12, C.gold);
-    const noPity = K.mark(s, 118, 128, false, 1.05);
+    const pity = D.cloud(s, 118, 128, 0.72, "#f2b8c6");
+    const pityTag = K.tag(s, 118, 176, L("رأفة", "pity"), 15, "#f7cdd8");
+    const wall = K.barrier(s, 232, 212, 124);
+    const wallTag = K.tag(s, 232, 232, L("دين الله", "Allah's law"), 12, C.gold);
+    const noPity = K.mark(s, 140, 128, false, 1.05);
     // faith
-    const hrt = D.heart(s, 214, 78, 0.7, C.rose);
-    const faith = K.tag(s, 214, 64, L("الإيمان بالله واليوم الآخر", "faith in Allah and the Last Day"), 12, "#f7cdd8");
+    const hrt = D.heart(s, 232, 78, 0.7, C.rose);
+    const faith = K.tag(s, 138, 82, L("الإيمان بالله واليوم الآخر", "faith in Allah and the Last Day"), 12, "#f7cdd8");
     // the believers who witness: a row of small lanterns
     const row = [];
-    for (let i = 0; i < 7; i++) row.push(D.lantern(s, 90 + i * 70, 266, 0.42));
+    for (let i = 0; i < 7; i++) row.push(D.lantern(s, 102 + i * 66, 266, 0.42));
     const rowTag = K.tag(s, 300, 294, L("طائفة من المؤمنين يشهدون", "a group of believers present"), 12, C.goldSoft);
     K.alive(s, pair, row, pity, smoke);
 
@@ -63,7 +63,7 @@
       .from(sinTag, { opacity: 0, duration: 0.4 }, "<");
     pair.forEach((l, i) => K.act(tl, l, "droop", i ? "<0.15" : ">", { deg: i ? -12 : 12 }));
     B(1);
-    K.camera(tl, s, { x: 300, y: 150, zoom: 1.35 }, "<", 0.8);
+    K.camera(tl, s, { x: 322, y: 150, zoom: 1.35 }, "<", 0.8);
     slamRows(tl, rows, "<0.3");
     tl.from([num, numTag], { opacity: 0, duration: 0.3 }, "<");
     K.counter(tl, num, 100, "<", 2);
@@ -91,7 +91,7 @@
     tl.from(faith, { opacity: 0, duration: 0.4 }, "<0.2")
       .to(hrt, { scale: 1.18, transformOrigin: "50% 50%", duration: 0.22, yoyo: true, repeat: 5, ease: "sine.inOut" }, ">")
       .to(wall, { filter: "drop-shadow(0 0 6px #ffd36b)", duration: 0.4 }, "<");
-    K.sparkle(s, tl, 214, 90, "<0.3", { color: C.rose });
+    K.sparkle(s, tl, 232, 90, "<0.3", { color: C.rose });
     B(4);
     row.forEach((l, i) => K.act(tl, l, "dropIn", i ? "<0.12" : "<0.1", { h: 40 }));
     tl.from(rowTag, { opacity: 0, duration: 0.4 }, ">-0.2");
@@ -109,14 +109,14 @@
       [17, 19, "they are the defiantly disobedient"],
     ]);
     // the accusation (left) and the innocent one (right): a pearl in its shell
-    const acc = K.darkBubble(s, 110, 112, 110, L("اتهام!", "Accusation!"));
-    const shell = D.place(s, 490, 190);
+    const acc = K.darkBubble(s, 130, 112, 110, L("اتهام!", "Accusation!"));
+    const shell = D.place(s, 466, 190);
     D.el("path", { d: "M-50 0 Q0 -50 50 0 Q0 16 -50 0 Z", fill: "#cdb9e6", stroke: D.OUT, "stroke-width": 1.4 }, shell);
     D.el("path", { d: "M-30 -2 Q0 -30 30 -2", fill: "none", stroke: "#fff", "stroke-width": 2, opacity: 0.35 }, shell);
-    const prl = D.pearl(s, 490, 172, 13);
-    const prlTag = K.tag(s, 490, 222, L("محصنة بريئة", "chaste & innocent"), 12, "#e9e1ff");
-    const arrow = D.arrow(s, 172, 132, 0, "#8f7bb8");
-    const shd = D.shield(s, 424, 160, 0.9);
+    const prl = D.pearl(s, 466, 172, 13);
+    const prlTag = K.tag(s, 466, 222, L("محصنة بريئة", "chaste & innocent"), 12, "#e9e1ff");
+    const arrow = D.arrow(s, 192, 132, 0, "#8f7bb8");
+    const shd = D.shield(s, 400, 160, 0.9);
     // the four witnesses that never come
     const slots = [0, 1, 2, 3].map((i) => K.witnessSlot(s, 196 + i * 52, 150, i + 1, 0.85));
     const xs = [0, 1, 2, 3].map((i) => K.mark(s, 196 + i * 52, 150, false, 0.8));
@@ -130,7 +130,7 @@
     const st = K.stamp(s, 300, 150, L("مردودة", "REJECTED"), C.red, -12, 17);
     const lock = K.padlock(s, 380, 160, 0.9);
     const ever = K.tag(s, 380, 122, L("أبدًا", "forever"), 13, "#ff9b8f");
-    const bad = K.pill(s, 110, 166, L("الفاسقون", "the defiantly disobedient"), { size: 13, color: "#ffb3a6", stroke: "#d65a5a", fill: "rgba(60,10,14,.8)" });
+    const bad = K.pill(s, 150, 172, L("الفاسقون", "the defiantly disobedient"), { size: 13, color: "#ffb3a6", stroke: "#d65a5a", fill: "rgba(60,10,14,.8)" });
 
     B(0);
     K.act(tl, acc, "popIn", "<", { fy: 0.5 });
@@ -139,15 +139,15 @@
     // winds up… and throws
     K.act(tl, acc, "puffUp", ">", { to: 1.2 });
     tl.fromTo(arrow, { opacity: 0 }, { opacity: 1, duration: 0.1 }, ">-0.35");
-    K.act(tl, arrow, "glide", "<", { path: "M0,0 Q110,-40 222,22", rotate: true, dur: 0.75, ease: "power1.in", dx: 222, dy: 22 });
-    K.speedLines(s, tl, 260, 116, "<0.3", { dir: 1 });
+    K.act(tl, arrow, "glide", "<", { path: "M0,0 Q100,-40 198,22", rotate: true, dur: 0.75, ease: "power1.in", dx: 198, dy: 22 });
+    K.speedLines(s, tl, 272, 116, "<0.3", { dir: 1 });
     K.act(tl, shd, "popIn", "<0.35", { fy: 0.5 });
     K.act(tl, shd, "wobble", ">", { deg: 8 });
     // the arrow bounces off and drops
     tl.to(arrow, { x: "-=40", y: "+=72", rotation: "+=150", duration: 0.7, ease: "power1.in" }, "<");
-    K.puff(s, tl, 350, 232, ">-0.05");
+    K.puff(s, tl, 330, 232, ">-0.05");
     tl.to(arrow, { opacity: 0, duration: 0.3 }, ">");
-    K.sparkle(s, tl, 490, 168, "<", { color: "#e9e1ff" });
+    K.sparkle(s, tl, 466, 168, "<", { color: "#e9e1ff" });
     B(1);
     K.camera(tl, s, { x: 274, y: 158, zoom: 1.55 }, "<", 0.9);
     slots.forEach((sl, i) => K.act(tl, sl, "popIn", i ? "<0.3" : "<0.4", { fy: 0.5 }));
@@ -178,9 +178,12 @@
     K.act(tl, acc, "droop", "<", { deg: -10 });
     K.act(tl, bad, "popIn", "<0.3", { fy: 0.5 });
     tl.to(prl, { scale: 1.25, transformOrigin: "50% 50%", duration: 0.45, yoyo: true, repeat: 1, ease: "sine.inOut" }, "<");
-    K.sparkle(s, tl, 490, 168, "<0.2", { color: "#e9e1ff", n: 9 });
+    K.sparkle(s, tl, 466, 168, "<0.2", { color: "#e9e1ff", n: 9 });
     K.lesson(s, tl, L("لا يُتَّهم أحد في عِرضه بلا بيّنة", "No one's honour may be accused without proof"), ">0.1");
   };
+
+  // designed for the taller frame: everything important stays within x 60…540
+  A.hadd.tall = A.accuse.tall = true;
 
   // 24:5 — the door of repentance
   A.repent = (s, tl, o, ctx) => {

@@ -64,7 +64,7 @@
     const simple = I18N.pick(st, "simple");
     return `
     <article class="ayah" id="a${a.n}" data-n="${a.n}">
-      <div class="ayah-anim" data-anim="${esc(st.anim || "fallback")}" data-opts='${esc(JSON.stringify(st.opts || {}))}'>
+      <div class="ayah-anim${ANIMS.A[st.anim]?.tall ? " tall" : ""}" data-anim="${esc(st.anim || "fallback")}" data-opts='${esc(JSON.stringify(st.opts || {}))}'>
         <button class="btn replay" data-act="replay">↻ ${esc(I18N.t("replay_anim"))}</button>
       </div>
       ${caption ? `<div class="ayah-caption">${esc(caption)}</div>` : ""}

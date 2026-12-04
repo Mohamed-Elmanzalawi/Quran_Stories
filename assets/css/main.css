@@ -135,6 +135,9 @@ main.surah { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 }
 .ayah.playing { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,194,110,.35), 0 0 50px rgba(232,194,110,.18); }
 .ayah-anim { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: radial-gradient(circle at 50% 30%, #1b2760, #0b1130 75%); }
+/* scenes redrawn in the storybook style keep everything important within the middle 80% of
+   the width, so they can use a taller frame: 16:9 on wide screens, 8:5 on phones */
+.ayah-anim.tall { aspect-ratio: 16 / 9; }
 .ayah-anim svg { display: block; width: 100%; height: 100%; }
 .ayah-anim .replay {
   position: absolute; bottom: 10px; inset-inline-end: 10px;
@@ -188,6 +191,9 @@ footer.site .note { color: var(--rose); margin-bottom: 8px; }
 .loading { text-align: center; padding: 120px 20px; color: var(--muted); }
 
 @media (max-width: 640px) {
+  /* on phones the ayah card runs edge to edge, so the scene gets the full screen width */
+  .ayah { margin-inline: -16px; border-radius: 0; border-inline: 0; }
+  .ayah-anim.tall { aspect-ratio: 8 / 5; }
   .ayah-body { padding: 12px 14px 16px; }
   .chapter-head .chapter-text { padding: 16px 16px 18px; }
   .label-text { display: none; }

@@ -77,7 +77,8 @@
       const end = to || next - 1;
       let label = en;
       if (isAr() && words.length) label = words.slice(from - 1, end).join(" ") + (end < next - 1 ? " …" : "");
-      const node = pill(grp, 300, y, label, isAr() && words.length ? { size: 21, font: "quran", max: 580, h: 38 } : { size: 15.5, max: 580, h: 32 });
+      const max = Math.min(580, (hud(s)._vw || 600) - 24);
+      const node = pill(grp, 300, y, label, isAr() && words.length ? { size: 21, font: "quran", max, h: 38 } : { size: 15.5, max, h: 32 });
       node.setAttribute("opacity", 0);
       return { node, w: from, t: 0, read: Math.min(4.2, 1.5 + D.fitWidth(node.text) * 0.0075) };
     });
@@ -105,7 +106,7 @@
 
   // the lesson / outcome line at the bottom of the scene
   function lesson(s, tl, label, pos, o = {}) {
-    const p = pill(hud(s), 300, o.y ?? 276, label, { size: 14.5, color: o.color || C.goldSoft, max: 560, stroke: o.stroke || "rgba(232,194,110,.6)", fill: o.fill || "rgba(30,20,10,.75)" });
+    const p = pill(hud(s), 300, o.y ?? 276, label, { size: 14.5, color: o.color || C.goldSoft, max: Math.min(560, (hud(s)._vw || 600) - 30), stroke: o.stroke || "rgba(232,194,110,.6)", fill: o.fill || "rgba(30,20,10,.75)" });
     tl.from(p, { opacity: 0, y: 10, duration: 0.6 }, pos);
     return p;
   }
@@ -547,6 +548,9 @@
     if (!window.gsap) return { tl: null, svg: s, idle: [] };
     // svg > shake layer > world (camera). Clause line and lesson sit on the svg above them.
     const world = D.g(D.g(s, { class: "cam-shake" }), { class: "world", transform: camT(300, 150, 1) });
+    // how much of the 600-wide scene is visible (a taller frame on phones shows about x 60…540)
+    const box = container.getBoundingClientRect();
+    s._vw = box.width && box.height ? Math.min(600, (300 * box.width) / box.height) : 600;
     const name = spec && A[spec.name] ? spec.name : "fallback";
     const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2 });
     const ctx = { n: spec && spec.n, words: (spec && spec.words) || [], beats: null };
