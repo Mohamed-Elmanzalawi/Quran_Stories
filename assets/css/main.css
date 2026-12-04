@@ -126,6 +126,14 @@ main.surah { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 .chapter-range { color: var(--muted); font-size: .9rem; }
 .chapter-intro p { margin: 10px 0; font-size: 1.07rem; }
 .chapter-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* the chapter's ayat as numbers, to jump straight to one */
+.chapter-ayat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.chapter-ayat .label { color: var(--muted); font-size: .88rem; margin-inline-end: 4px; }
+.chapter-ayat a {
+  display: grid; place-items: center; min-width: 38px; height: 36px; padding: 0 8px; border-radius: 10px;
+  text-decoration: none; color: var(--cream); background: rgba(255,255,255,.05); border: 1px solid var(--border); font-size: .92rem;
+}
+.chapter-ayat a:hover { border-color: var(--gold); background: rgba(232,194,110,.14); }
 
 /* ---------- ayah card ---------- */
 .ayah {

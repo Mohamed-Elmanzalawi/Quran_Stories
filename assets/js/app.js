@@ -107,6 +107,10 @@
           <div class="chapter-range">${range}</div>
           <div class="chapter-intro">${paras(I18N.pick(c, "intro"))}</div>
           <div class="chapter-actions"><button class="btn gold" data-act="play-chapter" data-from="${c.from}" data-to="${c.to}">▶ ${esc(I18N.t("play_chapter"))}</button></div>
+          <div class="chapter-ayat">
+            <span class="label">${esc(I18N.t("goto_ayah"))}</span>
+            ${ayat.map((a) => `<a class="jump" href="#a${a.n}">${I18N.lang === "ar" ? arDigits(a.n) : a.n}</a>`).join("")}
+          </div>
         </div>
       </div>
       ${ayat.map(ayahCard).join("")}
@@ -319,6 +323,13 @@
 
   // clicks (delegated)
   app.addEventListener("click", (e) => {
+    const jump = e.target.closest("a.jump");
+    if (jump) {
+      e.preventDefault();
+      jumpTo(document.querySelector(jump.getAttribute("href")));
+      history.replaceState(null, "", jump.getAttribute("href"));
+      return;
+    }
     const btn = e.target.closest("[data-act]");
     if (!btn) return;
     const card = btn.closest(".ayah");
