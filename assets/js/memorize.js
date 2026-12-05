@@ -2,7 +2,7 @@
 // linked together (the kuttab chain): listen to ayah 1 a few times, say it; ayah 2, say it;
 // then 1 and 2 together, say them; then ayah 3… until the whole surah. The child does not need
 // to read: each ayah's scene plays with the recitation as a picture to remember it by.
-// Progress and settings stay on the device (localStorage).
+// Progress and the reciter chosen for each surah stay on the device (localStorage).
 (async function () {
   const app = document.getElementById("app");
   const params = new URLSearchParams(location.search);
@@ -38,9 +38,11 @@
   // ---------- saved settings and progress ----------
   const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || "{}") }; } catch (e) { return d; } };
   const save = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* works for this visit */ } };
-  const SET_KEY = "qs-hifz-settings", PROG_KEY = `qs-hifz-${surahNum}`;
-  const settings = load(SET_KEY, { repeats: 3, pause: "short", reciter: "basit" });
-  if (!RECITERS[settings.reciter]) settings.reciter = "basit";
+  const PROG_KEY = `qs-hifz-${surahNum}`, REC_KEY = `qs-hifz-reciter-${surahNum}`;
+  // each ayah is heard 3 times, then the child has a short turn; only the reciter is chosen,
+  // and it is remembered for this surah
+  const settings = { repeats: 3, pause: "short", reciter: "basit" };
+  try { const r = localStorage.getItem(REC_KEY); if (RECITERS[r]) settings.reciter = r; } catch (e) { /* default */ }
   const progress = load(PROG_KEY, { stage: 1, learned: 0 });
   progress.stage = Math.min(Math.max(1, progress.stage | 0), N);
   progress.learned = Math.min(Math.max(0, progress.learned | 0), N);
@@ -130,17 +132,11 @@
           <p>${esc(I18N.t("well_done_sub"))}</p>
           <button class="btn gold" data-act="restart">↻ ${esc(I18N.t("restart"))}</button>
         </div>
-        <details class="block hifz-settings">
-          <summary>${esc(I18N.t("settings"))}</summary>
-          <div class="content">
-            <p class="tip">${esc(I18N.t("parent_tip"))}</p>
-            <div class="row"><span>${esc(I18N.t("repeats"))}</span>${[1, 3, 5].map((r) => opt("repeats", r, num(r))).join("")}</div>
-            <div class="row"><span>${esc(I18N.t("pause_len"))}</span>${opt("pause", "short", I18N.t("short"))}${opt("pause", "long", I18N.t("long"))}</div>
-            <div class="row"><span>${esc(I18N.t("reciter_label"))}</span>${opt("reciter", "basit", I18N.t("r_basit"))}${opt("reciter", "husary", I18N.t("r_husary"))}${opt("reciter", "minshawi", I18N.t("r_minshawi"))}</div>
-            <p class="tip" id="reciter-tip">${esc(I18N.t(`tip_${settings.reciter}`))}</p>
-            <button class="btn" data-act="restart">↻ ${esc(I18N.t("restart"))}</button>
-          </div>
-        </details>
+        <section class="hifz-reciter">
+          <div class="label">${esc(I18N.t("reciter_label"))}</div>
+          <div class="row">${opt("reciter", "basit", I18N.t("r_basit"))}${opt("reciter", "husary", I18N.t("r_husary"))}${opt("reciter", "minshawi", I18N.t("r_minshawi"))}</div>
+          <p class="tip" id="reciter-tip">${esc(I18N.t(`tip_${settings.reciter}`))}</p>
+        </section>
       </main>`;
     I18N.apply();
     sceneN = 0;
@@ -408,8 +404,8 @@
     const set = e.target.closest("[data-set]");
     if (set) {
       const g = set.dataset.set;
-      settings[g] = g === "repeats" ? +set.dataset.val : set.dataset.val;
-      save(SET_KEY, settings);
+      settings[g] = set.dataset.val;
+      try { localStorage.setItem(REC_KEY, settings.reciter); } catch (e) { /* works for this visit */ }
       app.querySelectorAll(`[data-set="${g}"]`).forEach((b) => b.setAttribute("aria-pressed", b === set));
       if (g === "reciter") document.getElementById("reciter-tip").textContent = I18N.t(`tip_${settings.reciter}`);
       // a new plan, starting again at the same ayah

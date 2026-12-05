@@ -59,10 +59,10 @@
 .finish h2 span { font-family: var(--font-quran); color: var(--gold); font-size: 1.3em; }
 .finish p { margin: 0 0 14px; color: var(--muted); }
 
-.hifz-settings { margin-top: 22px; }
-.hifz-settings .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
-.hifz-settings .row > span { min-width: 120px; color: var(--muted); font-size: .92rem; }
-.hifz-settings .tip { color: var(--muted); font-size: .9rem; margin: 6px 0; }
+.hifz-reciter { margin-top: 22px; text-align: center; }
+.hifz-reciter .label { color: var(--muted); font-size: .92rem; margin-bottom: 6px; }
+.hifz-reciter .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.hifz-reciter .tip { color: var(--muted); font-size: .88rem; margin: 10px auto 0; max-width: 520px; }
 
 @media (max-width: 640px) {
   .hifz { padding: 8px 12px 24px; }
