@@ -31,7 +31,7 @@
       .from(".hero-copy .ornament", { opacity: 0, scaleX: 0, duration: 1 }, 2.9)
       .from(".hero-verse", { opacity: 0, y: 14, duration: 1.4 }, 3.2)
       .from(".hero-verse-tr", { opacity: 0, duration: 1.2 }, 3.7)
-      .from(".home-tagline, #explore-btn", { opacity: 0, y: 16, stagger: 0.25, duration: 1.2 }, 3.9);
+      .from(".home-tagline, #explore-btn, #latest", { opacity: 0, y: 16, stagger: 0.25, duration: 1.2 }, 3.9);
 
     // gentle, endless life: the lantern sways, the flame flickers, the light breathes
     gsap.to(".lantern", { rotation: 1.6, svgOrigin: "200 52", duration: 4, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 2.8 });
@@ -101,10 +101,74 @@
     }
   }
 
+  // ---------- what's new ----------
+  // data/news.json lists the site's updates, newest first. Items added since the reader's last
+  // look are marked "New" (on a first visit: those from the last two weeks), and the bell in the
+  // top bar shows a dot until the reader has seen the list.
+  const SEEN_KEY = "qs-news-seen";
+  const NEWS_SHOWN = 3;
+  let news = [], unseen = new Set(), newsOpen = false;
+  try {
+    news = await (await fetch(`data/news.json${window.QS_VERSION ? `?v=${window.QS_VERSION}` : ""}`)).json();
+  } catch (e) { news = []; }
+  {
+    let seen = null;
+    try { seen = localStorage.getItem(SEEN_KEY); } catch (e) { /* no storage: treat as a first visit */ }
+    const at = seen ? news.findIndex((n) => n.id === seen) : -1;
+    const recent = (n) => Date.now() - new Date(n.date).getTime() < 14 * 864e5;
+    news.forEach((n, i) => { if (at >= 0 ? i < at : recent(n)) unseen.add(n.id); });
+  }
+  function markSeen() {
+    if (!news.length) return;
+    try { localStorage.setItem(SEEN_KEY, news[0].id); } catch (e) { /* this visit only */ }
+    document.querySelector("#news-btn .dot").hidden = true;
+  }
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function dateText(d) {
+    try {
+      return new Intl.DateTimeFormat(I18N.lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${d}T12:00:00`));
+    } catch (e) { return d; }
+  }
+  function renderNews() {
+    const box = document.getElementById("news-list");
+    const section = document.getElementById("news");
+    section.hidden = !news.length;
+    document.getElementById("news-btn").hidden = !news.length;
+    if (!news.length) return;
+    const shown = newsOpen ? news : news.slice(0, NEWS_SHOWN);
+    box.innerHTML = shown.map((n) => `
+      <article class="news-item kind-${esc(n.kind)}">
+        <div class="news-meta">
+          <span class="kind">${esc(I18N.t(`kind_${n.kind}`))}</span>
+          ${unseen.has(n.id) ? `<span class="badge">${esc(I18N.t("new_badge"))}</span>` : ""}
+          <time datetime="${esc(n.date)}">${esc(dateText(n.date))}</time>
+        </div>
+        <h3>${esc(I18N.pick(n, "title"))}</h3>
+        <p>${esc(I18N.pick(n, "text"))}</p>
+        ${(n.links || []).length ? `<div class="news-links">${n.links.map((l) => `<a class="btn" href="${esc(l.href)}">${esc(I18N.pick(l, "label"))} ${I18N.lang === "ar" ? "←" : "→"}</a>`).join("")}</div>` : ""}
+      </article>`).join("");
+    const more = document.getElementById("news-more");
+    more.hidden = news.length <= NEWS_SHOWN;
+    more.textContent = I18N.t(newsOpen ? "news_less" : "news_more");
+    document.querySelector("#news-btn .dot").hidden = !unseen.size || seenNow;
+    // under the hero: the newest update in one line
+    const latest = document.getElementById("latest");
+    latest.hidden = false;
+    latest.innerHTML = `<span class="tag">${esc(I18N.t("news_latest"))}</span> ${esc(I18N.pick(news[0], "title"))}`;
+  }
+  let seenNow = false;
+  document.getElementById("news-more").onclick = () => { newsOpen = !newsOpen; renderNews(); };
+  // the list counts as seen once it has been on screen for a moment
+  const newsIO = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) setTimeout(() => { seenNow = true; markSeen(); newsIO.disconnect(); }, 1500);
+  }, { threshold: 0.3 });
+  newsIO.observe(document.getElementById("news-list"));
+
   render();
+  renderNews();
   hero();
   motes();
   // nothing needs to move while the tab is in the background
   document.addEventListener("visibilitychange", () => window.gsap && (document.hidden ? gsap.globalTimeline.pause() : gsap.globalTimeline.resume()));
-  document.addEventListener("langchange", render);
+  document.addEventListener("langchange", () => { render(); renderNews(); });
 })();

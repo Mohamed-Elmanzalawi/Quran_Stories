@@ -30,6 +30,7 @@
   <header class="topbar home-topbar">
     <a class="brand" href="./" data-i18n="site_title">Quran Stories</a>
     <span class="spacer"></span>
+    <a class="btn news-btn" id="news-btn" href="#news">🔔 <span data-i18n="news_short"></span><i class="dot" hidden></i></a>
     <button class="btn" id="lang-btn" data-i18n="lang_switch">عربي</button>
   </header>
 
@@ -72,6 +73,14 @@
     </div>
     <p class="home-tagline" data-i18n="site_tagline"></p>
     <a class="btn gold big" href="#stories" id="explore-btn"></a>
+    <a class="latest" id="latest" href="#news" hidden></a>
+  </section>
+
+  <section id="news" class="news">
+    <h2 class="section-title" data-i18n="news_title"></h2>
+    <div class="ornament"><span></span><i>◆</i><span></span></div>
+    <div class="news-list" id="news-list"></div>
+    <button class="btn" id="news-more" hidden></button>
   </section>
 
   <section id="stories" class="stories">

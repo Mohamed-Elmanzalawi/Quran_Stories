@@ -1,0 +1,52 @@
+[
+  {
+    "id": "2026-12-05-memorize",
+    "date": "2026-12-05",
+    "kind": "feature",
+    "title_ar": "«احفظ معي»: حفظ السور للأطفال",
+    "title_en": "“Memorize with me”: surahs for children to learn by heart",
+    "text_ar": "صفحة تجريبية تساعد الأطفال الصغار على حفظ السور القصيرة: يستمع الطفل إلى الآية مع مشهدها، ثم يرددها في دوره، آيةً بعد آية. ويمكن اختيار القارئ: عبد الباسط، أو الحصري المعلّم، أو المنشاوي مع الأطفال.",
+    "text_en": "A trial page that helps young children memorize short surahs: the child hears each ayah with its scene, then says it in their turn, ayah by ayah. Choose the reciter: Abdul Basit, al-Husary (teaching) or al-Minshawi with children.",
+    "links": [
+      { "href": "memorize.html?s=112", "label_ar": "احفظ سورة الإخلاص", "label_en": "Memorize Al-Ikhlas" },
+      { "href": "memorize.html?s=114", "label_ar": "احفظ سورة الناس", "label_en": "Memorize An-Nas" }
+    ]
+  },
+  {
+    "id": "2026-12-05-ikhlas-nas",
+    "date": "2026-12-05",
+    "kind": "surah",
+    "title_ar": "سورتان جديدتان: الإخلاص والناس",
+    "title_en": "Two new surahs: Al-Ikhlas and An-Nas",
+    "text_ar": "لكل آية مشهد متحرك مع تلاوة عبد الباسط، والتفسير الميسر، والمعنى باختصار.",
+    "text_en": "Every ayah has its own animated scene with Abdul Basit's recitation, Tafsir al-Muyassar and the meaning in simple words.",
+    "links": [
+      { "href": "surah.html?s=112", "label_ar": "سورة الإخلاص", "label_en": "Surah Al-Ikhlas" },
+      { "href": "surah.html?s=114", "label_ar": "سورة الناس", "label_en": "Surah An-Nas" }
+    ]
+  },
+  {
+    "id": "2026-12-04-nur-scenes",
+    "date": "2026-12-04",
+    "kind": "update",
+    "title_ar": "مشاهد جديدة لسورة النور كلها",
+    "title_en": "New scenes for all of Surah An-Nur",
+    "text_ar": "رُسمت مشاهد الآيات الأربع والستين من جديد بأسلوب أوضح وأكبر على الهاتف، وكل جملة تظهر مع تلاوتها.",
+    "text_en": "All 64 ayat have new, clearer scenes that are bigger on phones, and each phrase appears as it is recited.",
+    "links": [
+      { "href": "surah.html?s=24", "label_ar": "سورة النور", "label_en": "Surah An-Nur" }
+    ]
+  },
+  {
+    "id": "2026-12-04-goto",
+    "date": "2026-12-04",
+    "kind": "feature",
+    "title_ar": "انتقل إلى أي فصل أو آية",
+    "title_en": "Go straight to any chapter or ayah",
+    "text_ar": "زر «انتقل إلى» في أعلى صفحة السورة يفتح قائمة الفصول والآيات، والفصول مطوية حتى تفتحها.",
+    "text_en": "The “Go to” button at the top of a surah page opens a list of its chapters and ayat, and chapters stay folded until you open them.",
+    "links": [
+      { "href": "surah.html?s=24", "label_ar": "جرّبها في سورة النور", "label_en": "Try it in Surah An-Nur" }
+    ]
+  }
+]
