@@ -162,7 +162,8 @@
       </section>
       <section class="surah-about">
         <div class="surah-sub">${esc(I18N.lang === "ar" ? "" : name)} ${I18N.lang === "ar" ? "" : "·"} ${rev} · ${count} ${esc(I18N.t("ayat"))}</div>
-        <div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div></section>
+        <div class="surah-intro">${paras(I18N.pick(story, "intro"))}</div>
+        ${story.memorize ? `<div class="memorize-cta"><a class="btn gold" href="memorize.html?s=${surahNum}">🌱 ${esc(I18N.t("memorize"))}</a></div>` : ""}</section>
       <nav class="chapter-nav" id="chapter-nav">
         ${story.chapters.map((c) => `<a href="#${c.id}" data-id="${c.id}">${esc(I18N.pick(c, "short") || I18N.pick(c, "title"))}</a>`).join("")}
       </nav>

@@ -1,0 +1,73 @@
+/* "Memorize with me": big, calm, phone-first. */
+.hifz-page { padding-bottom: 40px; }
+.hifz { max-width: 760px; margin: 0 auto; padding: 14px 16px 30px; }
+
+.hifz-head { text-align: center; margin: 4px 0 8px; }
+.hifz-name { font-family: var(--font-quran); color: var(--gold); font-size: clamp(2.6rem, 10vw, 4rem); line-height: 1.3; text-shadow: 0 0 30px rgba(246,223,164,.45); }
+.hifz-title { margin-top: 14px; color: var(--gold-soft); font-weight: 700; font-size: 1.05rem; }
+
+/* progress: a small tree and one stone per ayah */
+.hifz-progress { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 14px; }
+.tree { width: 64px; height: 64px; flex: none; }
+.tree.big { width: 150px; height: 150px; display: block; margin: 0 auto 6px; }
+.tree .leaf { fill: #6fcf7a; stroke: #2f6b3a; stroke-width: .8; opacity: 0; transform-box: fill-box; transform-origin: center; scale: .2; transition: opacity .6s, scale .6s cubic-bezier(.3,1.6,.5,1); }
+.tree .leaf.on { opacity: 1; scale: 1; }
+.stones { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.stones button {
+  width: 42px; height: 42px; border-radius: 14px; cursor: pointer;
+  font: 700 1.05rem var(--font-ui); color: var(--cream);
+  background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.14);
+  transition: background .3s, border-color .3s, transform .2s;
+}
+.stones button.learned { background: rgba(111,207,122,.22); border-color: #6fcf7a; color: #dff7e2; }
+.stones button.current { border-color: var(--gold); background: rgba(232,194,110,.22); color: #fff3cf; transform: scale(1.08); }
+
+/* the scene, with the cue (listen / your turn) under it */
+.stage { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--card); }
+.hifz-scene { border-radius: 0; }
+.cue {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px;
+  min-height: 64px; padding: 10px 16px; font-size: 1.15rem; font-weight: 800; color: var(--gold-soft);
+  background: rgba(7,11,31,.55); transition: background .35s, color .35s;
+}
+.cue:not(.turn) .cue-bar { visibility: hidden; }
+.cue.idle { color: var(--muted); font-weight: 700; font-size: 1.05rem; }
+.cue-icon { font-size: 1.8rem; line-height: 1; }
+.cue-bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.cue-bar i { display: block; height: 100%; width: 0; background: var(--teal); border-radius: inherit; transition: width .1s linear; }
+.cue.turn { background: rgba(95,198,184,.22); color: #dffaf5; font-size: 1.35rem; }
+.cue.error { color: var(--rose); font-size: 1rem; }
+
+/* the ayat of the current step: shown for the parent, the word being recited lights up */
+.hifz-text { margin: 14px 0 6px; }
+.hifz-line {
+  font-family: var(--font-quran); direction: rtl; text-align: center; margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 2.1; color: rgba(255,248,230,.55); transition: color .3s;
+}
+.hifz-line.on { color: #fff8e6; }
+.hifz-line .w { border-radius: 8px; transition: color .25s, background-color .25s, text-shadow .25s; }
+.hifz-line .w.now { color: #ffe39a; background: rgba(232,194,110,.14); text-shadow: 0 0 18px rgba(246,223,164,.55); }
+
+/* big round controls a small child can press */
+.hifz-controls { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 16px 0 4px; }
+.btn.round { width: 58px; height: 58px; padding: 0; justify-content: center; border-radius: 50%; font-size: 1.4rem; }
+.btn.round.big { width: 92px; height: 92px; font-size: 2.4rem; box-shadow: 0 8px 30px rgba(232,194,110,.35); }
+.hifz-start { text-align: center; color: var(--gold-soft); font-weight: 700; min-height: 1.8em; }
+
+.finish { text-align: center; margin: 18px 0; padding: 22px 16px; border-radius: var(--radius); background: rgba(111,207,122,.1); border: 1px solid rgba(111,207,122,.5); }
+.finish h2 { margin: 0 0 6px; color: #dff7e2; font-size: 1.4rem; }
+.finish h2 span { font-family: var(--font-quran); color: var(--gold); font-size: 1.3em; }
+.finish p { margin: 0 0 14px; color: var(--muted); }
+
+.hifz-settings { margin-top: 22px; }
+.hifz-settings .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.hifz-settings .row > span { min-width: 120px; color: var(--muted); font-size: .92rem; }
+.hifz-settings .tip { color: var(--muted); font-size: .9rem; margin: 6px 0; }
+
+@media (max-width: 640px) {
+  .hifz { padding: 8px 12px 24px; }
+  .stage { margin-inline: -12px; border-radius: 0; border-inline: 0; }
+  .ayah-anim.tall.hifz-scene { aspect-ratio: 8 / 5; }
+  .tree { width: 54px; height: 54px; }
+  .stones button { width: 38px; height: 38px; }
+}

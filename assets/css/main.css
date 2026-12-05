@@ -120,6 +120,9 @@ html[dir="rtl"] .surah-card svg.card-anim { inset: auto auto -20px -20px; }
 
 .goto-cta { display: flex; justify-content: center; margin: 30px 0 0; }
 .goto-cta .btn { padding: 10px 22px; font-size: 1rem; border-color: var(--gold); color: var(--gold-soft); background: rgba(232,194,110,.08); }
+/* surahs with a memorization page */
+.memorize-cta { text-align: center; margin: 18px 0 4px; }
+.memorize-cta .btn { padding: 10px 22px; font-size: 1.02rem; text-decoration: none; }
 .basmala { text-align: center; font-family: var(--font-quran); font-size: 2.1rem; color: var(--gold-soft); margin: 40px 0 10px; }
 
 main.surah { max-width: 980px; margin: 0 auto; padding: 0 16px; }

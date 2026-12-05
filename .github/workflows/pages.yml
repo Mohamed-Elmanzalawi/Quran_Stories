@@ -32,8 +32,8 @@ jobs:
         run: |
           V="${GITHUB_SHA::8}"
           printf '{"version":"%s"}\n' "$V" > version.json
-          sed -i -E "s#(assets/[^\"]+\.(js|css))\"#\1?v=$V\"#g; s#name=\"qs-version\" content=\"dev\"#name=\"qs-version\" content=\"$V\"#" index.html surah.html
-          grep -c "?v=$V" index.html surah.html
+          sed -i -E "s#(assets/[^\"]+\.(js|css))\"#\1?v=$V\"#g; s#name=\"qs-version\" content=\"dev\"#name=\"qs-version\" content=\"$V\"#" index.html surah.html memorize.html
+          grep -c "?v=$V" index.html surah.html memorize.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

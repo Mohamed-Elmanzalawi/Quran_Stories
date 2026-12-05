@@ -2,7 +2,8 @@
 """Fetch word timings of Abdul Basit's murattal recitation from Quran.com.
 
 Usage:
-    python3 scripts/fetch_timings.py 24
+    python3 scripts/fetch_timings.py 24        # Abdul Basit -> timings.json
+    python3 scripts/fetch_timings.py 112 12    # another Quran.com reciter id -> timings-12.json
 
 Writes data/<NN>/timings.json: for every ayah, the moment each word starts,
 as a fraction of the ayah's recitation (0 = start, 1 = end). Fractions are used
@@ -19,8 +20,27 @@ from fetch_surah import get, ROOT  # noqa: E402
 RECITER_ID = 2  # AbdulBaset AbdulSamad, murattal (same reciter as EveryAyah's Abdul_Basit_Murattal)
 
 
+def other_reciter(surah, reciter):
+    """Word start times in milliseconds within EveryAyah's per-ayah files, for reciters whose
+    files hold more than the recitation (e.g. al-Husary's teaching recitation leaves a silence
+    for the learner after each ayah). The page turns them into fractions once it knows each
+    file's length. Written as {"ms": true, "<ayah>": [start, ...], "<ayah>_end": last word end}."""
+    data = get(f"https://api.quran.com/api/v4/recitations/{reciter}/by_chapter/{surah}?fields=segments&per_page=300")
+    out = {"ms": True}
+    for f in data["audio_files"]:
+        n = f["verse_key"].split(":")[1]
+        segs = sorted((s for s in f.get("segments") or [] if len(s) >= 4), key=lambda s: s[0])
+        out[n] = [s[2] for s in segs]
+        out[f"{n}_end"] = max((s[3] for s in segs), default=0)
+    path = ROOT / "data" / f"{surah:02d}" / f"timings-{reciter}.json"
+    path.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    print(f"wrote {path} ({len(data['audio_files'])} ayat)")
+
+
 def main():
     surah = int(sys.argv[1]) if len(sys.argv) > 1 else 24
+    if len(sys.argv) > 2 and int(sys.argv[2]) != RECITER_ID:
+        return other_reciter(surah, int(sys.argv[2]))
     url = f"https://api.qurancdn.com/api/qdc/audio/reciters/{RECITER_ID}/audio_files?chapter={surah}&segments=true"
     data = get(url)["audio_files"][0]
     out = {}
